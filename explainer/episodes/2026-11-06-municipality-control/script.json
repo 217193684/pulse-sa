@@ -1,0 +1,656 @@
+{
+  "id": "2026-11-06-municipality-control",
+  "title": "What does your municipality actually control, and why does it matter?",
+  "caseNo": "PSA-2026-1106",
+  "date": "2026.11.06",
+  "voice": "af_heart",
+  "thumb": {
+    "big": "257",
+    "line": "Who fixes your tap?",
+    "stamp": "EXPLAINED",
+    "sub": "+ what you can do"
+  },
+  "hashtags": [
+    "#LocalElections2026",
+    "#Municipality",
+    "#Joburg",
+    "#Tshwane",
+    "#WaterCrisis"
+  ],
+  "scenes": [
+    {
+      "type": "hook",
+      "value": "257",
+      "label": "municipalities",
+      "lines": [
+        "Two hundred and fifty seven.",
+        "That's how many municipalities there are in South Africa.",
+        "A municipality is your local council, the part of government closest to your home.",
+        "It decides if your tap runs, your lights stay on, and your rubbish gets picked up.",
+        "So what does your municipality really control, and why does it matter?"
+      ]
+    },
+    {
+      "type": "title",
+      "tag": [
+        "CASE",
+        "FILE"
+      ],
+      "headline": "Your Municipality",
+      "sub": "What it controls and why it matters",
+      "stamp": "UNDER INVESTIGATION",
+      "lines": [
+        "Case file: what your municipality really controls."
+      ]
+    },
+    {
+      "type": "scenario",
+      "tag": [
+        "MEET",
+        "MAMA LINDIWE"
+      ],
+      "name": "Mama Lindiwe",
+      "place": "Soweto, Johannesburg",
+      "look": "woman",
+      "mood": "worried",
+      "bubbles": [
+        {
+          "text": "The tap is dry again. Who must fix this?",
+          "at": 1,
+          "who": "person"
+        },
+        {
+          "text": "Is it the police? The clinic? Or the council?",
+          "at": 2,
+          "who": "person"
+        },
+        {
+          "text": "Taps and pipes are the city's job.",
+          "at": 3,
+          "who": "narrator"
+        }
+      ],
+      "lines": [
+        "Let's meet Mama Lindiwe in Soweto. She is an example, not a real person.",
+        "Her tap has been dry since morning.",
+        "She is angry, and she wants to know who to shout at.",
+        "In Johannesburg, the city buys water and sends it to homes, so fixing the pipes is the city's job."
+      ]
+    },
+    {
+      "type": "stats",
+      "tag": [
+        "THE",
+        "ELECTION"
+      ],
+      "items": [
+        {
+          "value": "29.2M",
+          "label": "registered voters, a record",
+          "color": "yellow",
+          "at": 1
+        },
+        {
+          "value": "257",
+          "label": "municipalities with councils",
+          "color": "pink",
+          "at": 2
+        },
+        {
+          "value": "136K+",
+          "label": "people stood as candidates",
+          "color": "blue",
+          "at": 3
+        }
+      ],
+      "lines": [
+        "This week, South Africans voted in local elections, on Wednesday the fourth of November.",
+        "A record twenty nine point two million people were registered to vote.",
+        "They were choosing councils in two hundred and fifty seven municipalities.",
+        "More than one hundred and thirty six thousand people stood as candidates.",
+        "The results are still provisional, so the final numbers can still change.",
+        "These are the first local elections since the ANC lost its national majority in 2024.",
+        "So many councils may again need coalitions, where parties join together to run things."
+      ]
+    },
+    {
+      "type": "court",
+      "tag": [
+        "WHO DOES",
+        "WHAT"
+      ],
+      "steps": [
+        {
+          "date": "YOUR COUNCIL",
+          "title": "Water, lights, rubbish",
+          "text": "Also roads, stormwater, fire, graves",
+          "at": 1
+        },
+        {
+          "date": "NOT COUNCIL",
+          "title": "Police, clinics, schools",
+          "text": "National and provincial government",
+          "at": 3
+        },
+        {
+          "date": "SHARED",
+          "title": "Power and water",
+          "text": "Councils buy in bulk, then sell to you",
+          "at": 6
+        }
+      ],
+      "stamp": "KNOW WHO TO ASK",
+      "lines": [
+        "First, what does a municipality actually run?",
+        "The Constitution gives your council water, sewage and electricity lines.",
+        "It also gives it rubbish removal, roads, stormwater drains, firefighting and cemeteries.",
+        "But police, clinics and schools are not the council's job.",
+        "Those belong to national and provincial government, so your councillor cannot fix crime or hospitals.",
+        "Municipal health, by the way, means things like disease control and sanitation, not hospitals.",
+        "Power and water are shared. Johannesburg, for example, buys its water from Rand Water, then sends it to homes.",
+        "Councils buy their electricity in bulk from Eskom in the same way."
+      ]
+    },
+    {
+      "type": "voices",
+      "tag": [
+        "WHAT PEOPLE",
+        "ARE SAYING"
+      ],
+      "headline": "What people are saying",
+      "items": [
+        {
+          "text": "\"the sphere of government closest to people's daily lives\"",
+          "who": "Higher education ministry (The Citizen)",
+          "at": 1
+        },
+        {
+          "text": "Why can't my councillor fix crime or the clinic?",
+          "who": "A question many people ask",
+          "at": 2
+        },
+        {
+          "text": "Where did our rates and taxes go?",
+          "who": "A question many people ask",
+          "at": 3
+        }
+      ],
+      "lines": [
+        "Now, what are people saying?",
+        "This week, the higher education ministry described local government as the sphere of government closest to people's daily lives.",
+        "Many people ask: why can't my councillor fix crime or the clinic?",
+        "And the big question on everyone's lips: where did our money go?"
+      ]
+    },
+    {
+      "type": "suspects",
+      "tag": [
+        "THE",
+        "SUSPECTS"
+      ],
+      "headline": "Three reasons services fail",
+      "cards": [
+        {
+          "n": "01",
+          "title": "Old pipes",
+          "sub": "Built long ago, not replaced",
+          "color": "yellow",
+          "at": 1
+        },
+        {
+          "n": "02",
+          "title": "Weak controls",
+          "sub": "Audits find money rules broken",
+          "color": "pink",
+          "at": 2
+        },
+        {
+          "n": "03",
+          "title": "Leaks",
+          "sub": "Water and power lost, bills unpaid",
+          "color": "blue",
+          "at": 3
+        }
+      ],
+      "lines": [
+        "So why do taps run dry and lights fail, even when councils run them?",
+        "There are three main suspects. Old pipes.",
+        "Weak control of money.",
+        "And money that leaks away.",
+        "There is a fourth problem too, which is too few skilled staff and shaky politics, and we'll look at that as well."
+      ]
+    },
+    {
+      "type": "bars",
+      "tag": [
+        "SUSPECT 01",
+        "OLD PIPES"
+      ],
+      "headline": "Joburg Water: need vs budget",
+      "bars": [
+        {
+          "label": "Needed to repair and upgrade",
+          "value": 27,
+          "show": "R27bn+",
+          "color": "pink",
+          "at": 5
+        },
+        {
+          "label": "Joburg Water budget (2026)",
+          "value": 1.7,
+          "show": "R1.7bn",
+          "color": "yellow",
+          "at": 6
+        }
+      ],
+      "lines": [
+        "Suspect number one: old pipes.",
+        "Large parts of Joburg's water network were built about eighty years ago.",
+        "The network stretches over twelve thousand, three hundred and sixty four kilometres.",
+        "Of ninety eight reservoirs, the big tanks that store water, twenty one urgently need repair.",
+        "Spending on replacing old pipes has also dropped fast over the last fifteen years.",
+        "Joburg Water needs more than twenty seven billion rand to repair and upgrade.",
+        "But its budget for the current year is only one point seven billion rand.",
+        "That's like needing about sixteen rand of repairs, and having one rand to pay for them.",
+        "At this pace, one report says, replacing the old pipes would take two hundred years."
+      ]
+    },
+    {
+      "type": "stats",
+      "tag": [
+        "OLD PIPES",
+        "NATIONWIDE"
+      ],
+      "items": [
+        {
+          "value": "~50%",
+          "label": "sewage systems critical",
+          "color": "pink",
+          "at": 1
+        },
+        {
+          "value": "14",
+          "label": "Green Drops, down from 22",
+          "color": "yellow",
+          "at": 3
+        },
+        {
+          "value": "8%",
+          "label": "water critical, was 10%",
+          "color": "blue",
+          "at": 6
+        }
+      ],
+      "lines": [
+        "It's not just Joburg.",
+        "The water department's reports show nearly half of the country's sewage systems are in a critical state.",
+        "Sewage systems clean the dirty water from toilets and drains.",
+        "Only fourteen systems earned a Green Drop, a certificate for well-run sewage plants.",
+        "That is down from twenty two in 2022.",
+        "There is a little good news on drinking water.",
+        "In the Blue Drop checks, systems at critical risk fell from ten percent to eight percent."
+      ]
+    },
+    {
+      "type": "stats",
+      "tag": [
+        "SUSPECT 02",
+        "MONEY RULES"
+      ],
+      "items": [
+        {
+          "value": "39",
+          "label": "clean audits: only 15%",
+          "color": "yellow",
+          "at": 3
+        },
+        {
+          "value": "38",
+          "label": "worse than in 2020/21",
+          "color": "pink",
+          "at": 4
+        },
+        {
+          "value": "0",
+          "label": "metros with a clean audit",
+          "color": "blue",
+          "at": 5
+        }
+      ],
+      "lines": [
+        "Suspect number two: weak control of money.",
+        "Every year, the Auditor-General, a government watchdog, checks the books of every council.",
+        "A clean audit means the books are in order and the rules were followed.",
+        "In 2024-25, only thirty nine councils got a clean audit, about fifteen percent.",
+        "Thirty eight councils did worse than they did in 2020-21.",
+        "And none of the big city metros got a clean audit.",
+        "The Auditor-General points to weak record keeping, weak controls, broken rules, and too few consequences when things go wrong."
+      ]
+    },
+    {
+      "type": "compare",
+      "tag": [
+        "SUSPECT 02",
+        "BROKEN RULES"
+      ],
+      "headline": "Mpumalanga irregular spending",
+      "left": {
+        "label": "2020-21",
+        "value": 1.26,
+        "show": "R1.26bn"
+      },
+      "right": {
+        "label": "2024-25",
+        "value": 1.75,
+        "show": "R1.75bn"
+      },
+      "gap": "+R490m",
+      "noteTitle": "Careful",
+      "note": "Irregular means rules broken, not proven theft",
+      "leftAt": 1,
+      "rightAt": 2,
+      "gapAt": 3,
+      "lines": [
+        "Here is one example, from Mpumalanga.",
+        "In 2020-21, irregular spending there was about one point two six billion rand.",
+        "By 2024-25, it was about one point seven five billion rand.",
+        "That is about four hundred and ninety million rand more.",
+        "Irregular means the rules were broken, and on its own it does not mean money was stolen.",
+        "The Auditor-General says all of it came from not following the rules when buying goods and services.",
+        "Across the country, the Auditor-General checked over ten thousand awards, worth about sixty five billion rand.",
+        "President Ramaphosa has raised allegations of tender manipulation and councillors being bought by business.",
+        "Those are allegations, and wrongdoing must be proven by the Auditor-General, the SIU or a court.",
+        "There is some progress, though: one analyst says councils with the worst audit result, where auditors could not give an opinion, fell from twenty two to eight."
+      ]
+    },
+    {
+      "type": "bars",
+      "tag": [
+        "SUSPECT 03",
+        "LEAKS"
+      ],
+      "headline": "Money lost to leaks",
+      "bars": [
+        {
+          "label": "Joburg: electricity lost",
+          "value": 5.7,
+          "show": "R5.7bn",
+          "color": "yellow",
+          "at": 4
+        },
+        {
+          "label": "Joburg: water lost",
+          "value": 2.8,
+          "show": "R2.8bn",
+          "color": "blue",
+          "at": 5
+        },
+        {
+          "label": "Tshwane water lost a year",
+          "value": 1.7,
+          "show": "R1.7bn",
+          "color": "pink",
+          "at": 8
+        }
+      ],
+      "lines": [
+        "Suspect number three: money that leaks away.",
+        "A council earns money from property rates, fees for water, power and rubbish, and grants from national government.",
+        "When water leaks or bills go unpaid, there is less money to fix things.",
+        "Lost revenue is water or power that goes out, but is never paid for, because of leaks, broken meters, illegal connections and billing problems.",
+        "In 2024-25, Johannesburg lost about five point seven billion rand from electricity.",
+        "And about two point eight billion rand from water.",
+        "Together that's about eight and a half billion rand, around ten percent of the city's budget.",
+        "That's like losing about ten rand out of every hundred the city plans to spend.",
+        "Tshwane loses about one point seven billion rand worth of water every year."
+      ]
+    },
+    {
+      "type": "compare",
+      "tag": [
+        "SUSPECT 03",
+        "WATER LOST"
+      ],
+      "headline": "Water lost before it's paid for",
+      "left": {
+        "label": "Treasury's top guideline",
+        "value": 30,
+        "show": "30%"
+      },
+      "right": {
+        "label": "Tshwane",
+        "value": 39,
+        "show": "39%"
+      },
+      "gap": "+9%",
+      "noteTitle": "Nationally",
+      "note": "47.3% of water is lost or not billed",
+      "leftAt": 1,
+      "rightAt": 2,
+      "gapAt": 3,
+      "lines": [
+        "Here is how big the water problem is.",
+        "Treasury says a council should lose between fifteen and thirty percent of its water.",
+        "Tshwane loses about thirty nine percent.",
+        "That is nine points above the highest guideline.",
+        "Across the country, about forty seven percent of water is lost or never billed.",
+        "That's like filling ten buckets and watching almost five leak away or go unpaid for.",
+        "Forty six municipalities are in a critical state on water loss.",
+        "And twenty five of the one hundred and forty four councils that must supply water did not even take part in the review."
+      ]
+    },
+    {
+      "type": "court",
+      "tag": [
+        "THE EXTRA",
+        "SUSPECT"
+      ],
+      "steps": [
+        {
+          "date": "STAFF",
+          "title": "Tshwane water testing",
+          "text": "Short of samplers, vehicles, technicians",
+          "at": 1
+        },
+        {
+          "date": "MONEY",
+          "title": "Joburg Water",
+          "text": "Doesn't control its own budget",
+          "at": 2
+        },
+        {
+          "date": "POLITICS",
+          "title": "Coalitions",
+          "text": "Blame is still disputed",
+          "at": 5
+        }
+      ],
+      "stamp": "NOT SETTLED",
+      "lines": [
+        "There is a fourth problem: too few skilled people, and shaky politics.",
+        "In Tshwane, water testing is hit by a shortage of samplers, vehicles and technical staff.",
+        "In Joburg, the water company does not control its own budget.",
+        "One newspaper describes Joburg as having coalition instability, crumbling infrastructure and governance failures.",
+        "A coalition is when parties join together to run a council, because none won enough votes alone.",
+        "The DA blames the coalitions running Tshwane, Joburg and Ekurhuleni, but experts argue about how much is coalitions and how much is old pipes.",
+        "So we won't call that settled, but it is a fair question to ask."
+      ]
+    },
+    {
+      "type": "moneytrail",
+      "tag": [
+        "FOLLOW",
+        "THE MONEY"
+      ],
+      "headline": "Joburg's build-and-fix budget",
+      "promised": {
+        "label": "2025/26 capital budget",
+        "show": "R8.43bn",
+        "value": 8.43
+      },
+      "delivered": {
+        "label": "Spent by end-March (49%)",
+        "show": "~R4.1bn",
+        "value": 4.13
+      },
+      "gap": "R4.3bn?",
+      "reasons": [
+        {
+          "title": "Corruption?",
+          "status": "NO REPORT YET",
+          "color": "pink",
+          "at": 4
+        },
+        {
+          "title": "Slow spending?",
+          "status": "NOT EXPLAINED",
+          "color": "yellow",
+          "at": 5
+        },
+        {
+          "title": "Budget cut?",
+          "status": "NOT ANNOUNCED",
+          "color": "blue",
+          "at": 6
+        }
+      ],
+      "promisedAt": 1,
+      "deliveredAt": 2,
+      "gapAt": 3,
+      "lines": [
+        "Now let's follow the money in Johannesburg.",
+        "The city's capital budget, money to build and fix things, for 2025 and 2026 was about eight point four three billion rand.",
+        "By the end of March, only about forty nine percent was spent, roughly four point one billion rand.",
+        "That leaves a gap of about four point three billion rand that we cannot yet explain.",
+        "Is it corruption? There is no report on that yet, so we cannot say.",
+        "Is it slow spending? That has not been explained.",
+        "Was the budget cut? That has not been announced."
+      ]
+    },
+    {
+      "type": "verdict",
+      "tag": [
+        "THE",
+        "VERDICT"
+      ],
+      "headline": "The short answer",
+      "points": [
+        "Council runs taps, lights, rubbish",
+        "Police and clinics are not council",
+        "Old pipes, weak audits, leaks"
+      ],
+      "pointAt": [
+        1,
+        2,
+        3
+      ],
+      "stamp": "NOW YOU KNOW",
+      "lines": [
+        "So, what does your municipality control?",
+        "Your taps, your lights and your rubbish, along with roads and drains.",
+        "Police and clinics belong to other spheres of government.",
+        "And services fail because of old pipes, weak money controls and leaks."
+      ]
+    },
+    {
+      "type": "howto",
+      "tag": [
+        "WHAT YOU",
+        "CAN DO"
+      ],
+      "headline": "When your service fails",
+      "steps": [
+        {
+          "title": "Check who runs the service",
+          "sub": "Water, lights, rubbish: call the council",
+          "at": 1
+        },
+        {
+          "title": "Report the fault and get a number",
+          "sub": "Use the council call centre or app",
+          "at": 2
+        },
+        {
+          "title": "Keep photos and reference numbers",
+          "sub": "Proof helps when you escalate",
+          "at": 3
+        },
+        {
+          "title": "Ask your ward councillor",
+          "sub": "Escalate if the call centre fails",
+          "at": 4
+        }
+      ],
+      "lines": [
+        "So what can you do when a service fails?",
+        "First, check whether it is a council job, like water, lights or rubbish.",
+        "Then report the fault and write down your reference number.",
+        "Keep photos and dates, because proof helps if you need to push harder.",
+        "If nothing happens, take it to your ward councillor."
+      ]
+    },
+    {
+      "type": "checklist",
+      "tag": [
+        "COMMUNITY",
+        "ACTION"
+      ],
+      "items": [
+        {
+          "title": "Check your ward and councillor",
+          "sub": "Find out who represents your street",
+          "at": 0
+        },
+        {
+          "title": "Read your council's audit result",
+          "sub": "Search the Auditor-General's reports",
+          "at": 1
+        },
+        {
+          "title": "Attend ward and budget meetings",
+          "sub": "Ask how your rates are being spent",
+          "at": 2
+        },
+        {
+          "title": "Organise with neighbours",
+          "sub": "Report one fault together as a street",
+          "at": 3
+        }
+      ],
+      "lines": [
+        "Find out who your ward councillor is and how to reach them.",
+        "Look up your council's audit result from the Auditor-General.",
+        "Go to ward and budget meetings and ask how rates are spent.",
+        "And work with your neighbours, because a street that reports together is harder to ignore."
+      ]
+    },
+    {
+      "type": "outro",
+      "headline": "Know who to ask",
+      "sub": "Follow Pulse SA News for more",
+      "lines": [
+        "Now you know who to ask when your tap runs dry.",
+        "Follow Pulse SA News for more case files like this."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "The Citizen: local government elections coverage, November 2026",
+      "url": "https://www.citizen.co.za"
+    },
+    {
+      "name": "Auditor-General of South Africa: municipal audit outcomes (MFMA 2024-25)",
+      "url": "https://www.agsa.co.za"
+    },
+    {
+      "name": "Department of Water and Sanitation: Blue Drop and Green Drop reports",
+      "url": "https://www.dws.gov.za"
+    }
+  ],
+  "usage": {
+    "input_tokens": 204079,
+    "output_tokens": 50308,
+    "searches": 10
+  }
+}
