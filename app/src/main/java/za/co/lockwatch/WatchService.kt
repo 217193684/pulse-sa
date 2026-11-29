@@ -135,7 +135,9 @@ class WatchService : AccessibilityService() {
     }
 
     private fun shutdown() {
+        if (instance == null) return
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
+        try { Store.tamper(this, "The lock-screen watcher was switched off in Settings") } catch (_: Exception) {}
         try { closeSession() } catch (_: Exception) {}
         instance = null
     }
@@ -222,7 +224,7 @@ class WatchService : AccessibilityService() {
                 "screenOn→unlock=${if (screenOnAt > 0) Fmt.dur(now - screenOnAt) else "?"}"
         )
 
-        if (verdict == "PATTERN") {
+        if (verdict != "YOU") {
             // Give them a second to look at the screen, then take the photo.
             main.postDelayed({ takePhoto(force = true) }, 1500)
         }
@@ -273,9 +275,8 @@ class WatchService : AccessibilityService() {
         val locked = km?.isKeyguardLocked ?: false
         try {
             if (locked) inspectLockScreen(e, pkg)
-            else if (heavy && current != null && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-                pkg != packageName
-            ) recordScreen(e, pkg)
+            else if (heavy && current != null && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+                recordScreen(e, pkg)
         } catch (ex: Exception) {
             Store.debug(this, "error: ${ex.message}")
         }
@@ -383,7 +384,16 @@ class WatchService : AccessibilityService() {
     private fun recordScreen(e: AccessibilityEvent, pkg: String) {
         val s = current ?: return
         if (e.isPassword) return
-        val title = e.text.joinToString(" ").trim().take(80)
+        var title = e.text.joinToString(" ").trim().take(80)
+        if (pkg == packageName) {
+            val cls = (e.className ?: "").toString()
+            if (cls.contains("PhotoActivity") || !cls.contains("MainActivity")) return
+            title = "⚠️ Opened LockWatch"
+            val ev = s.getJSONArray("evidence")
+            var has = false
+            for (i in 0 until ev.length()) if (ev.optString(i).startsWith("They opened LockWatch")) has = true
+            if (!has) ev.put("They opened LockWatch (it stays locked without your fingerprint)")
+        }
         if (pkg == "com.android.systemui" && title.isBlank()) return
         val key = "$pkg|$title"
         if (key == lastScreenKey) return
@@ -447,12 +457,14 @@ class WatchService : AccessibilityService() {
         val title = when {
             hits.any { it.optString("verdict") == "PATTERN" } -> "⚠️ Someone unlocked your phone with the pattern"
             hits.any { it.optString("verdict") == "FAILED" } -> "⚠️ Someone tried to unlock your phone"
+            hits.any { it.optString("verdict") == "TAMPER" } -> "⚠️ LockWatch was switched off"
             else -> "Check: an unlock that may not have been you"
         }
         val lines = hits.takeLast(4).reversed().map { s ->
             val v = s.optString("verdict")
             val what = when (v) {
                 "FAILED" -> "${s.optInt("failed")} wrong attempt(s)"
+                "TAMPER" -> s.optJSONArray("evidence")?.optString(0) ?: "switched off"
                 else -> Fmt.apps(s.optJSONArray("apps"), 3).ifBlank { "no apps opened" } +
                     " (${Fmt.dur(s.optLong("lockAt") - s.optLong("unlockAt"))})"
             }

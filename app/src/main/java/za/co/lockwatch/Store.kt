@@ -106,6 +106,15 @@ object Store {
         save(c, arr)
     }
 
+    /** Saves a "LockWatch was switched off" record. */
+    fun tamper(c: Context, what: String) {
+        val now = System.currentTimeMillis()
+        val s = newSession(now, "TAMPER").put("lockAt", now)
+        s.getJSONArray("evidence").put(what)
+        upsert(c, s)
+        debug(c, "TAMPER $what")
+    }
+
     // ---- debug log (lock-screen events only) ----
     private val clock = SimpleDateFormat("dd/MM HH:mm:ss", Locale.US)
 
@@ -166,6 +175,7 @@ object Fmt {
         "POSSIBLE" -> "🟠 Possibly not you"
         "FAILED" -> "⛔ Failed unlock attempts"
         "REBOOT" -> "🔄 Phone restarted"
+        "TAMPER" -> "🛠️ LockWatch was switched off"
         else -> "🟢 You (fingerprint)"
     }
 
@@ -174,8 +184,12 @@ object Fmt {
         "POSSIBLE" -> 0xFFF5A524.toInt()
         "FAILED" -> 0xFFE5484D.toInt()
         "REBOOT" -> 0xFF8B93A7.toInt()
+        "TAMPER" -> 0xFFF5A524.toInt()
         else -> 0xFF3DDC97.toInt()
     }
 
-    fun flagged(v: String): Boolean = v == "PATTERN" || v == "POSSIBLE" || v == "FAILED"
+    fun flagged(v: String): Boolean = v == "PATTERN" || v == "POSSIBLE" || v == "FAILED" || v == "TAMPER"
+
+    /** Records that are a single moment, not an unlocked period. */
+    fun moment(v: String): Boolean = v == "FAILED" || v == "REBOOT" || v == "TAMPER"
 }

@@ -14,6 +14,9 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.os.CancellationSignal
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
@@ -32,6 +35,12 @@ import android.widget.Toast
 import org.json.JSONObject
 
 class MainActivity : Activity() {
+
+    companion object {
+        /** Unlocked with a fingerprint until this time. */
+        private var unlockedUntil = 0L
+        private var lastAutoPrompt = 0L
+    }
 
     private val BG = 0xFF0B111C.toInt()
     private val CARD = 0xFF151E2E.toInt()
@@ -61,12 +70,63 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        render()
+        if (needsFingerprint()) showLocked() else render()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Short trips to Settings during setup are fine; otherwise lock again.
+        unlockedUntil = minOf(unlockedUntil, System.currentTimeMillis() + 60_000)
+    }
+
+    // ===================== fingerprint lock =====================
+
+    private fun fingerprintReady(): Boolean {
+        if (Build.VERSION.SDK_INT < 29) return false
+        val bm = getSystemService(BiometricManager::class.java) ?: return false
+        return if (Build.VERSION.SDK_INT >= 30) {
+            bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+        } else {
+            @Suppress("DEPRECATION")
+            bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
+        }
+    }
+
+    private fun needsFingerprint(): Boolean =
+        System.currentTimeMillis() > unlockedUntil && fingerprintReady()
+
+    private fun showLocked() {
+        root.removeAllViews()
+        root.addView(text("LockWatch", 28f, TEXT, bold = true))
+        root.addView(text("🔒 Locked", 22f, ACCENT, bold = true).also { it.setPadding(0, dp(40), 0, dp(6)) })
+        root.addView(text("Only your fingerprint opens LockWatch. The pattern and PIN can't, so nobody else can see or delete what was recorded.", 14f, MUTED))
+        root.addView(button("Unlock with fingerprint") { askFingerprint() })
+        val now = System.currentTimeMillis()
+        if (now - lastAutoPrompt > 4000) { lastAutoPrompt = now; askFingerprint() }
+    }
+
+    private fun askFingerprint() {
+        if (Build.VERSION.SDK_INT < 29) { render(); return }
+        val b = BiometricPrompt.Builder(this)
+            .setTitle("Open LockWatch")
+            .setSubtitle("Fingerprint only")
+            .setNegativeButton("Cancel", mainExecutor) { _, _ -> }
+        if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        try {
+            b.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
+                    unlockedUntil = System.currentTimeMillis() + 5 * 60_000
+                    render()
+                }
+            })
+        } catch (e: Exception) {
+            Store.debug(this, "fingerprint prompt failed: ${e.message}")
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        render()
+        if (!needsFingerprint()) render()
     }
 
     // ===================== screen =====================
@@ -205,7 +265,7 @@ class MainActivity : Activity() {
             if (reviewed) MUTED else Fmt.color(v), bold = true))
 
         val whenTxt = when {
-            v == "FAILED" || v == "REBOOT" -> Fmt.dayTime(start)
+            Fmt.moment(v) -> Fmt.dayTime(start)
             end > 0 -> "${Fmt.dayTime(start)} → ${Fmt.time(end)}  (${Fmt.dur(end - start)})"
             else -> "${Fmt.dayTime(start)} → still unlocked"
         }
@@ -243,9 +303,9 @@ class MainActivity : Activity() {
         }
         val start = s.optLong("unlockAt")
         val end = s.optLong("lockAt")
-        box.addView(text(Fmt.dayTime(start) + if (end > 0 && v != "FAILED" && v != "REBOOT") " → ${Fmt.time(end)}" else "", 14f, TEXT, bold = true))
+        box.addView(text(Fmt.dayTime(start) + if (end > 0 && !Fmt.moment(v)) " → ${Fmt.time(end)}" else "", 14f, TEXT, bold = true))
         val delay = s.optLong("delay", -1)
-        if (delay >= 0 && v != "FAILED" && v != "REBOOT") box.addView(text("Unlocked ${Fmt.dur(delay)} after the screen turned on", 12f, MUTED))
+        if (delay >= 0 && !Fmt.moment(v)) box.addView(text("Unlocked ${Fmt.dur(delay)} after the screen turned on", 12f, MUTED))
 
         val photos = s.optJSONArray("photos")
         if (photos != null) for (i in 0 until photos.length()) {
