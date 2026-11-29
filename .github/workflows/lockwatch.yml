@@ -1,0 +1,45 @@
+name: LockWatch APK
+on:
+  push:
+    branches: [lockwatch]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build APK
+        id: build
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug 2>&1 | tee build.log
+      - name: Publish APK
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk LockWatch.apk
+          gh release delete lockwatch-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create lockwatch-latest LockWatch.apk --target "${{ github.sha }}" --latest=false \
+            --title "LockWatch (build ${{ github.run_number }})" \
+            --notes "Download LockWatch.apk on your phone, open it, allow 'install unknown apps' when asked."
+      - name: Save build log
+        if: always()
+        run: |
+          mkdir -p /tmp/lwlog
+          cp build.log /tmp/lwlog/build.log 2>/dev/null || echo "no log" > /tmp/lwlog/build.log
+          echo "${{ steps.build.outcome }} run=${{ github.run_number }} sha=${{ github.sha }}" > /tmp/lwlog/status.txt
+          git config user.name "lockwatch-bot"
+          git config user.email "lockwatch-bot@users.noreply.github.com"
+          git checkout -q --orphan lockwatch-log
+          git rm -rfq . || true
+          cp /tmp/lwlog/* .
+          git add build.log status.txt
+          git commit -qm "build log ${{ github.run_number }}"
+          git push -qf origin lockwatch-log

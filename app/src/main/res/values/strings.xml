@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">LockWatch</string>
+    <string name="a11y_desc">LockWatch watches the lock screen to tell whether the phone was unlocked with your fingerprint or with the pattern/PIN, and records which apps were opened after a pattern unlock. Nothing leaves your phone.</string>
+    <string name="admin_desc">Lets LockWatch notice wrong pattern/PIN attempts so it can take an intruder photo.</string>
+</resources>
