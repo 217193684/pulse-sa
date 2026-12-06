@@ -15,7 +15,7 @@ data class LevelInfo(
 
 /** Unlimited levelling: each level needs a little more XP than the one before, for ever. */
 object Xp {
-    fun needForNext(level: Int): Int = (80.0 * level.toDouble().pow(1.15)).roundToInt()
+    fun needForNext(level: Int): Int = (75.0 * level.toDouble().pow(1.05)).roundToInt()
 
     fun totalForLevel(level: Int): Long {
         var t = 0L

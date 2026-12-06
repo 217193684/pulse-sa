@@ -59,8 +59,8 @@ Bonuses: bonus-slot goal +50 · "something completely new" +50 · whole week com
 weekly streak +25 × streak (max +200) · every achievement has its own XP.
 A goal pays XP once (reopening and re-completing does not pay twice). Missing a goal costs nothing.
 
-Level curve (unlimited): XP needed to go from level L to L+1 = `round(80 × L^1.15)`.
-Roughly: Level 5 after ~3 good weeks, ~Level 20 after a year, Level 50 ≈ 5 years, Level 100 is a long-haul legend.
+Level curve (unlimited): XP needed to go from level L to L+1 = `round(75 × L^1.05)`.
+At ~700 XP a week: Level 5 in the first week or two, Level 20 in ~5 months, ~Level 30 after a year, Level 50 ≈ 3 years, Level 100 ≈ 12 years — a long-haul legend.
 
 Titles: 1 Beginner · 3 Wanderer · 5 Explorer · 10 Adventurer · 15 Pathfinder · 20 Experienced · 30 Seasoned Voyager ·
 40 Trailblazer · 50 Master Explorer · 75 Grand Voyager · 100 Legendary · 150 Mythic · 200 Eternal ·
