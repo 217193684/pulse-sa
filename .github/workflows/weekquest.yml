@@ -1,0 +1,46 @@
+name: WeekQuest APK
+on:
+  push:
+    branches: [weekquest]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build APK
+        id: build
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug 2>&1 | tee build.log
+      - name: Publish APK
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk WeekQuest.apk
+          gh release delete weekquest-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create weekquest-latest WeekQuest.apk --target "${{ github.sha }}" --latest=false \
+            --title "WeekQuest (build ${{ github.run_number }})" \
+            --notes "Download WeekQuest.apk on your phone, open it, and allow 'install unknown apps' when asked. New builds install over the old one and keep your data."
+      - name: Save build log
+        if: always()
+        run: |
+          mkdir -p /tmp/wqlog
+          grep -E "^e: |error:|FAILURE|What went wrong|BUILD" build.log > /tmp/wqlog/errors.txt 2>/dev/null || true
+          tail -c 200000 build.log > /tmp/wqlog/build.log 2>/dev/null || echo "no log" > /tmp/wqlog/build.log
+          echo "${{ steps.build.outcome }} run=${{ github.run_number }} sha=${{ github.sha }}" > /tmp/wqlog/status.txt
+          git config user.name "weekquest-bot"
+          git config user.email "weekquest-bot@users.noreply.github.com"
+          git checkout -q --orphan weekquest-log
+          git rm -rfq . || true
+          cp /tmp/wqlog/* .
+          git add build.log status.txt errors.txt
+          git commit -qm "build log ${{ github.run_number }}"
+          git push -qf origin weekquest-log
