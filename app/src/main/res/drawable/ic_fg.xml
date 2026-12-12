@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- downhill salary line that turns back up -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M30,38 L44,52 L54,58 L64,64 L78,44" />
+    <path android:fillColor="#FFE2B33F" android:pathData="M78,36 L86,48 L72,48 Z" />
+    <path android:fillColor="#FFE2B33F" android:pathData="M30,74 L78,74 L78,78 L30,78 Z" />
+</vector>

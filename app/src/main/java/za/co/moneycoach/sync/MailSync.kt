@@ -1,0 +1,150 @@
+package za.co.moneycoach.sync
+
+import android.content.Context
+import android.text.Html
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import za.co.moneycoach.ai.Claude
+import za.co.moneycoach.data.Prefs
+import za.co.moneycoach.data.Store
+import za.co.moneycoach.data.Txn
+import za.co.moneycoach.notify.Notify
+import za.co.moneycoach.parse.AlertParser
+import za.co.moneycoach.parse.Parsed
+import za.co.moneycoach.ui.Bus
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Date
+import java.util.Properties
+import javax.mail.Folder
+import javax.mail.Message
+import javax.mail.Multipart
+import javax.mail.Part
+import javax.mail.Session
+import javax.mail.search.AndTerm
+import javax.mail.search.ComparisonTerm
+import javax.mail.search.FromStringTerm
+import javax.mail.search.ReceivedDateTerm
+
+/**
+ * Reads Standard Bank alert emails from Gmail over IMAP with a Gmail app password.
+ * Only emails from standardbank are searched; nothing else in the mailbox is read.
+ */
+object MailSync {
+    private val lock = Mutex()
+
+    data class Result(val ok: Boolean, val added: Int, val message: String)
+
+    suspend fun run(ctx: Context, daysBack: Int? = null): Result = lock.withLock {
+        withContext(Dispatchers.IO) {
+            val r = try { sync(ctx, daysBack) } catch (e: Exception) {
+                val msg = when {
+                    e.javaClass.simpleName.contains("Authentication") ->
+                        "Gmail refused the login. Check the address and the 16-letter app password."
+                    else -> "Sync failed: ${e.message ?: e.javaClass.simpleName}"
+                }
+                Result(false, 0, msg)
+            }
+            Prefs.lastSyncMsg = r.message
+            if (r.ok) Prefs.lastSync = System.currentTimeMillis()
+            Bus.bump()
+            r
+        }
+    }
+
+    private suspend fun sync(ctx: Context, daysBack: Int?): Result {
+        if (Prefs.gmail.isBlank() || Prefs.gmailPass.isBlank()) return Result(false, 0, "Add your Gmail address and app password in Settings.")
+        val props = Properties().apply {
+            put("mail.store.protocol", "imaps")
+            put("mail.imaps.host", "imap.gmail.com")
+            put("mail.imaps.port", "993")
+            put("mail.imaps.ssl.enable", "true")
+            put("mail.imaps.connectiontimeout", "20000")
+            put("mail.imaps.timeout", "30000")
+        }
+        val session = Session.getInstance(props)
+        val store = session.getStore("imaps")
+        store.connect("imap.gmail.com", Prefs.gmail, Prefs.gmailPass)
+        try {
+            val folder: Folder = listOf("[Gmail]/All Mail", "[Google Mail]/All Mail", "INBOX")
+                .map { store.getFolder(it) }.firstOrNull { runCatching { it.exists() }.getOrDefault(false) }
+                ?: store.getFolder("INBOX")
+            folder.open(Folder.READ_ONLY)
+            try {
+                val sinceMs = when {
+                    daysBack != null -> System.currentTimeMillis() - daysBack * 86_400_000L
+                    Prefs.lastSync > 0 -> Prefs.lastSync - 3 * 86_400_000L
+                    else -> System.currentTimeMillis() - 35 * 86_400_000L
+                }
+                val term = AndTerm(FromStringTerm("standardbank"), ReceivedDateTerm(ComparisonTerm.GE, Date(sinceMs)))
+                val msgs = folder.search(term)
+                var added = 0
+                var unreadable = 0
+                val fresh = ArrayList<Txn>()
+                for (m in msgs.sortedBy { it.receivedDate?.time ?: 0L }) {
+                    val key = m.getHeader("Message-ID")?.firstOrNull() ?: "${m.receivedDate?.time}-${m.subject}"
+                    if (Store.seen(key)) continue
+                    val ts = m.receivedDate?.time ?: System.currentTimeMillis()
+                    val subject = m.subject ?: ""
+                    val text = AlertParser.clean(textOf(m))
+                    var p: Parsed? = AlertParser.parse(text)
+                    var source = "email"
+                    val looksLikeAlert = subject.contains("MyUpdates", true) || text.contains("Standard Bank account ending", true)
+                    if (p == null && looksLikeAlert && Claude.ready()) {
+                        p = runCatching { Claude.parseAlert(ctx, text) }.getOrNull()
+                        if (p != null) source = "ai"
+                    }
+                    if (p == null) {
+                        Store.markSeen(key, ts, "$subject — $text", parsed = !looksLikeAlert)
+                        if (looksLikeAlert) unreadable++
+                        continue
+                    }
+                    val t = toTxn(p, ts, key, text, source)
+                    if (Store.insertTxn(t)) { added++; fresh += t }
+                    Store.markSeen(key, ts, text, parsed = true)
+                }
+                if (fresh.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) Notify.onNewTxns(ctx, fresh)
+                val extra = if (unreadable > 0) " · $unreadable alert(s) I couldn't read — see Money tab" else ""
+                return Result(true, added, "Synced ${java.text.SimpleDateFormat("d MMM HH:mm").format(Date())} · ${msgs.size} bank emails checked, $added new$extra")
+            } finally { runCatching { folder.close(false) } }
+        } finally { runCatching { store.close() } }
+    }
+
+    fun toTxn(p: Parsed, ts: Long, key: String, raw: String, source: String): Txn {
+        val date = p.date.ifBlank { Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate().toString() }
+        return Txn(ts = ts, date = date, amount = p.amount, account = p.account, merchant = p.merchant, kind = p.kind,
+            balance = p.balance, category = AlertParser.categorize(p), source = source, raw = raw.take(1500), key = key)
+    }
+
+    private fun textOf(p: Part): String {
+        return try {
+            when {
+                p.isMimeType("text/plain") -> p.content as String
+                p.isMimeType("text/html") -> Html.fromHtml(p.content as String, Html.FROM_HTML_MODE_LEGACY).toString()
+                p.isMimeType("multipart/*") -> {
+                    val mp = p.content as Multipart
+                    var html = ""
+                    for (i in 0 until mp.count) {
+                        val bp = mp.getBodyPart(i)
+                        if (bp.isMimeType("text/plain")) {
+                            val s = bp.content as String
+                            if (s.isNotBlank()) return s
+                        } else if (bp.isMimeType("text/html")) {
+                            html = Html.fromHtml(bp.content as String, Html.FROM_HTML_MODE_LEGACY).toString()
+                        } else if (bp.isMimeType("multipart/*")) {
+                            val inner = textOf(bp)
+                            if (inner.isNotBlank()) return inner
+                        }
+                    }
+                    html
+                }
+                else -> ""
+            }
+        } catch (e: Exception) { "" }
+    }
+
+    @Suppress("unused")
+    private fun Message.safeSubject() = runCatching { subject }.getOrNull() ?: ""
+}
