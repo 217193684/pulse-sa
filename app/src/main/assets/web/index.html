@@ -155,6 +155,25 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .mapbox{background:#0b2c22;border-radius:14px;overflow:hidden;margin-top:12px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ok{color:var(--ok)}
+.verd{margin-top:12px;display:grid;gap:6px}
+.verd p{margin:0;padding:9px 12px;border-radius:12px;font-size:14.5px;background:rgba(255,255,255,.08);color:#f3efe2}
+.verd .v2{background:rgba(217,58,38,.28);border-left:4px solid #ff8a78}.verd .v1{border-left:4px solid var(--gold)}.verd .v0{border-left:4px solid #6fd3a6}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6fd3a6;margin-right:6px;box-shadow:0 0 0 3px rgba(111,211,166,.25);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(111,211,166,0)}}
+.grp h3{font-size:19px}
+.bks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.bkb{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}
+.bkb svg,.bk{width:84px;height:auto}
+.bkb b{font-size:13px;line-height:1.2;margin-top:2px}
+.bkb small{font-size:12px;color:var(--mut)}
+.bkb em{font-style:normal;font-size:12px;font-weight:700}
+.unc{border:2px dashed var(--gold)}.unc .stamp{position:static;display:inline-block;margin-bottom:6px}
+.uq{padding:10px 0;border-bottom:1px solid var(--line)}
+.uq .hs{margin-top:6px}.uq .ch{height:34px;font-size:13px;padding:0 10px}
+.trend{border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;gap:2px;font-size:14px}
+.trend b{font:800 18px Archivo}
+.trend.good{background:color-mix(in srgb,var(--ok) 16%,transparent)}.trend.good>b{color:var(--ok)}
+.trend.bad{background:color-mix(in srgb,var(--red) 16%,transparent)}.trend.bad>b{color:var(--red)}
 </style>
 </head>
 <body>
@@ -313,51 +332,151 @@ function render() {
 // =====================================================================
 // MONEY
 // =====================================================================
+const GROUPS = [
+  ['food', 'Food', '🍽️', ['groceries', 'takeaways', 'treats']],
+  ['home', 'Home', '🏠', ['rent', 'electricity', 'water', 'wifi']],
+  ['car', 'Car', '🚗', ['petrol', 'insurance', 'tracker']],
+  ['subs', 'Phone & subscriptions', '📱', ['airtime', 'claude', 'playstation', 'apps']],
+  ['life', 'Going out & shopping', '🎬', ['fun', 'shopping', 'gym', 'care']],
+  ['people', 'People & cash', '🤝', ['people', 'cash']],
+  ['fees', 'Bank fees', '🏦', ['bankfee']],
+];
+const FIXED = new Set(['rent', 'insurance', 'wifi', 'tracker', 'claude', 'playstation']);
+
+function bucketsOf(m) {
+  const all = {}; m.needs.concat(m.wants).forEach(l => all[l.key] = l);
+  const prog = m.dayN / m.daysTotal;
+  return GROUPS.map(([id, label, emoji, keys]) => {
+    const lines = keys.map(k => all[k]).filter(Boolean);
+    const spent = lines.reduce((a, l) => a + l.spent, 0), budget = lines.reduce((a, l) => a + l.budget, 0);
+    const variable = lines.filter(l => !FIXED.has(l.key));
+    const vs = variable.reduce((a, l) => a + l.spent, 0), vb = variable.reduce((a, l) => a + l.budget, 0);
+    const projected = vb > 0 && prog > .1 ? vs / prog : vs;
+    return { id, label, emoji, lines, spent, budget, over: spent - budget, projected, vb, vs };
+  }).filter(g => g.lines.length);
+}
+
+function verdicts(m, groups) {
+  const out = [];
+  for (const g of groups) if (g.budget > 0 && g.over > 0) out.push({ lvl: 2, score: g.over, t: `${g.emoji} ${g.label}: <b>${R(g.spent)}</b> spent — budget was ${R(g.budget)}. <b>Overflowing by ${R(g.over)}</b>${m.daysLeft > 1 ? ` with ${m.daysLeft} days still to go` : ''}.` });
+  for (const g of groups) if (g.over <= 0 && g.vb > 0 && g.projected > g.vb * 1.15) out.push({ lvl: 1, score: g.projected - g.vb, t: `${g.emoji} ${g.label} is filling fast: at this pace you'll hit <b>${R(g.projected)}</b> by salary day (bucket holds ${R(g.vb)}).` });
+  for (const g of groups) if (g.budget <= 0 && g.spent > 0 && g.id !== 'home') out.push({ lvl: 1, score: g.spent / 2, t: `${g.emoji} ${g.label}: <b>${R(g.spent)}</b> spent with no budget set for it.` });
+  out.sort((a, b) => b.lvl - a.lvl || b.score - a.score);
+  if (!out.length) out.push({ lvl: 0, t: '✅ Every bucket is inside its line. Keep it like this until salary day.' });
+  return out.slice(0, 3);
+}
+
+// One bucket: water fills up to the brim, anything over spills out red.
+function bucketSvg(l) {
+  const pct = l.budget > 0 ? l.spent / l.budget : (l.spent > 0 ? 1.2 : 0);
+  const lvl = Math.min(1, pct), over = pct > 1.02;
+  const paid = FIXED.has(l.key) && l.budget > 0 && pct >= .98 && pct <= 1.02;
+  const col = paid ? '#2f9e6a' : over && pct > 1.02 ? '#d93a26' : pct > .85 ? '#e08a1e' : '#3fa9d6';
+  const top = 16, bot = 96, h = bot - top, wy = bot - lvl * h;
+  const path = 'M14 16 L86 16 L76 96 Q50 102 24 96 Z';
+  const spill = over ? `<path d="M14 16 q-6 10 -4 26 q1 6 4 0 q2 -12 2 -20 Z" fill="${col}"/><path d="M86 16 q6 10 4 30 q-1 6 -4 0 q-2 -14 -2 -24 Z" fill="${col}"/><circle cx="8" cy="58" r="3" fill="${col}"/><circle cx="93" cy="64" r="3.5" fill="${col}"/><circle cx="10" cy="74" r="2" fill="${col}"/>` : '';
+  const id = 'b' + l.key;
+  return `<svg viewBox="0 0 100 106" class="bk"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs>
+    <path d="${path}" fill="var(--pp2)"/>
+    <g clip-path="url(#${id})"><rect x="0" y="${wy}" width="100" height="${bot - wy + 8}" fill="${col}" opacity=".9"/>
+    <path d="M0 ${wy} q12 -4 25 0 t25 0 t25 0 t25 0 v6 H0Z" fill="#fff" opacity=".18"/></g>
+    ${spill}<path d="${path}" fill="none" stroke="var(--mut)" stroke-width="2.5"/><path d="M10 16 L90 16" stroke="var(--mut)" stroke-width="4" stroke-linecap="round"/>
+    <text x="50" y="${Math.max(top + 30, Math.min(bot - 8, wy + (bot - wy) / 2 + 6))}" text-anchor="middle" style="font:800 17px Archivo;fill:${lvl > .35 ? '#fff' : 'var(--ink)'}">${paid ? 'PAID' : l.budget > 0 ? Math.round(pct * 100) + '%' : '!'}</text></svg>`;
+}
+
+function weekStats(d) {
+  const mon = dt => { const x = new Date(dt); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
+  const wants = new Set(d.cats.filter(c => c.kind === 'WANT').map(c => c.key));
+  const needs = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
+  const thisMon = mon(Date.now()); const weeks = [];
+  for (let i = 7; i >= 0; i--) weeks.push({ start: thisMon - i * 7 * 864e5, need: 0, want: 0, wantSoFar: 0, soFar: 0 });
+  const nowOff = Date.now() - thisMon;
+  for (const [ts, amt, cat] of d.recent) {
+    if (!wants.has(cat) && !needs.has(cat)) continue;
+    const w = weeks.find(w => ts >= w.start && ts < w.start + 7 * 864e5); if (!w) continue;
+    const v = -amt; if (wants.has(cat)) w.want += v; else w.need += v;
+    if (ts - w.start <= nowOff) { w.soFar += v; if (wants.has(cat)) w.wantSoFar += v; }
+  }
+  return weeks;
+}
+
+function weeksChart(weeks) {
+  const W = 360, H = 160, L = 34, T = 14, B = 24;
+  const max = Math.max(...weeks.map(w => w.need + w.want), 1);
+  const bw = (W - L) / weeks.length; let g = '';
+  for (let i = 0; i <= 2; i++) { const v = max * i / 2, y = T + (H - T - B) * (1 - i / 2); g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)}</text>`; }
+  weeks.forEach((w, i) => {
+    const x = L + i * bw + bw * .2, bwid = bw * .6, sc = v => v / max * (H - T - B), base = H - B, last = i === weeks.length - 1;
+    g += `<rect x="${x}" y="${base - sc(w.need)}" width="${bwid}" height="${sc(w.need)}" rx="3" fill="#8aa39a" ${last ? 'opacity=".55"' : ''}/>`;
+    g += `<rect x="${x}" y="${base - sc(w.need) - sc(w.want)}" width="${bwid}" height="${sc(w.want)}" rx="3" fill="var(--red)" ${last ? 'opacity=".7"' : ''}/>`;
+    const d0 = new Date(w.start); g += `<text x="${x + bwid / 2}" y="${H - 7}" text-anchor="middle" style="${last ? 'font-weight:700;fill:var(--ink)' : ''}">${last ? 'now' : d0.getDate() + ' ' + MON[d0.getMonth()]}</text>`;
+  });
+  // impulse trend line
+  const pts = weeks.map((w, i) => `${L + i * bw + bw / 2},${(H - B) - w.want / max * (H - T - B)}`).join(' ');
+  g += `<polyline points="${pts}" fill="none" stroke="#ffb4a6" stroke-width="2" stroke-dasharray="4 3"/>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
 function renderMoney() {
   const d = MC.d, m = d.month, P = d.prefs;
   const start = pd(m.start), end = pd(m.end); end.setDate(end.getDate() - 1);
   const wantsCats = new Set(d.cats.filter(c => c.kind === 'WANT').map(c => c.key));
   const needCats = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
   const out = m.txns.filter(t => t.amount < 0 && (wantsCats.has(t.cat) || needCats.has(t.cat)));
-  const impulse = m.wantsSpent;
-  const savingPlan = m.pots.filter(p => p.saving).reduce((a, p) => a + p.plan, 0);
-  const free = m.leftover;
-  const used = Math.max(0, m.planned - free);
+  const free = m.leftover, used = Math.max(0, m.planned - free);
+  const groups = bucketsOf(m), verd = verdicts(m, groups);
+  const live = d.live || {};
 
   let h = head(`<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>`,
     `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`,
-    m.salary > 0 ? `still yours after needs, out of <b>${R(m.planned)}</b> this month` : 'Open Settings ⚙ and paste your setup block to start.',
-    `<div class="meter" title="leftover used">
-       <i style="width:${m.planned > 0 ? Math.min(100, used / m.planned * 100) : 0}%;background:#ff8a78"></i>
-       <i style="width:${m.planned > 0 ? Math.max(0, free / m.planned * 100) : 0}%;background:linear-gradient(90deg,var(--gold),#f6d77c)"></i></div>
-     <div class="row" style="justify-content:space-between;font-size:13px;color:#d7e4dc"><span>Used on impulse: <b style="color:#ff8a78">${R(used)}</b></span><span>${m.daysLeft} days to salary</span></div>
-     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div><small>Bank balance</small><b>${m.balance == null ? '—' : R(m.balance)}</b></div><div><small>Needs paid</small><b>${m.needsBudget > 0 ? Math.round(m.needsSpent / m.needsBudget * 100) : 0}%</b></div></div>
-     <div class="syncline">${esc(d.sync.msg)}</div>`);
-
+    m.salary > 0 ? `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} days to salary` : 'Open Settings ⚙ and paste your setup block to start.',
+    `<div class="verd">${verd.map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
+     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div><small>Bank balance</small><b>${m.balance == null ? '—' : R(m.balance)}</b></div><div><small>Impulse so far</small><b style="color:#ff8a78">${R(m.wantsSpent)}</b></div></div>
+     <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc(d.sync.msg)}</div>`);
   h += '<div class="wrap">';
   if (!d.hasTxns) h += `<div class="box"><h3>No transactions yet</h3><p class="note">Connect Gmail in Settings ⚙, and import your 6-month statement file so the charts have history from day one.</p><button class="btn g" data-act="settings">Open Settings</button></div>`;
 
-  // 1. Where the salary went
-  const salary = m.salary || m.landed || 1;
-  const parts = [
-    ['Needs paid', m.needsSpent, '#8aa39a'],
-    ['Impulse & wants', impulse, '#d93a26'],
-    ['Still free', Math.max(0, free), '#e2b33f'],
-    ['Needs still to come', Math.max(0, m.needsBudget - m.needsSpent), 'color-mix(in srgb,#8aa39a 45%,transparent)'],
-  ];
-  const tot = parts.reduce((a, p) => a + p[1], 0) || 1;
-  h += `<div class="sec"><h2>Where ${R(salary)} is going</h2></div>
-   <div class="split">${parts.map(p => `<i style="width:${p[1] / tot * 100}%;background:${p[2]}"></i>`).join('')}</div>
-   <ul class="leg">${parts.map(p => `<li><i style="background:${p[2]}"></i>${p[0]}<b>${R(p[1])}</b></li>`).join('')}</ul>`;
+  // TODAY
+  const tk = dayKey(Date.now());
+  const today = m.txns.filter(t => dayKey(t.ts) === tk && t.amount < 0);
+  const todaySum = today.reduce((a, t) => a - t.amount, 0);
+  h += `<div class="sec"><h2>Today</h2><small>${today.length} spend${today.length === 1 ? '' : 's'}</small></div><div class="card">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font:800 30px Archivo;color:${todaySum > m.perDay ? 'var(--red)' : 'var(--ink)'}">${R(todaySum)}</b><span class="note">${m.perDay > 0 ? 'safe today: ' + R(m.perDay) : 'leftover is used up — needs only'}</span></div>
+    <div class="bar" style="height:12px"><i style="width:${m.perDay > 0 ? Math.min(100, todaySum / m.perDay * 100) : (todaySum ? 100 : 0)}%;background:${todaySum > m.perDay ? 'var(--red)' : 'var(--ok)'}"></i></div>
+    ${today.length ? today.map(t => { const c = CAT[t.cat] || {}; const tm = new Date(t.ts); return `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji || '❓'}</span><span><span class="m">${esc(t.merchant)}</span><small>${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')} · ${esc(c.label || '')}</small></span><span class="a">${R(t.amount, 1)}</span></button>`; }).join('') : '<p class="note">Nothing spent yet today. 👌</p>'}</div>`;
 
-  // 2. Downhill chart
+  // BUCKETS
+  h += `<div class="sec"><h2>Your buckets</h2><small>tap one to see what's in it</small></div>`;
+  for (const g of groups) {
+    const gp = g.budget > 0 ? g.spent / g.budget : 1, gcol = g.budget <= 0 ? 'var(--amb)' : gp > 1 ? 'var(--red)' : gp > .85 ? 'var(--amb)' : 'var(--ok)';
+    h += `<div class="card grp"><div class="row" style="justify-content:space-between"><h3>${g.emoji} ${esc(g.label)}</h3><b class="${g.over > 0 && g.budget > 0 ? 'over' : ''}">${R(g.spent)}${g.budget > 0 ? ' / ' + R(g.budget) : ''}</b></div>
+      <div class="bar"><i style="width:${Math.min(100, gp * 100)}%;background:${gcol}"></i></div>
+      <div class="bks">${g.lines.map(l => `<button class="bkb" data-bucket="${l.key}">${bucketSvg(l)}<b>${esc(l.emoji)} ${esc(l.label)}</b><small class="${l.budget > 0 && l.spent > l.budget ? 'over' : ''}">${R(l.spent)}${l.budget > 0 ? ' of ' + R(l.budget) : ' · no budget'}</small><em class="${l.budget > 0 && l.spent > l.budget * 1.02 ? 'over' : 'ok'}">${l.budget > 0 ? (l.spent > l.budget * 1.02 ? '+' + R(l.spent - l.budget) + ' over' : FIXED.has(l.key) && l.spent >= l.budget * .98 ? 'Paid ✓' : R(l.budget - l.spent) + ' left') : ''}</em></button>`).join('')}</div></div>`;
+  }
+  // UNCLEAR
+  const unclear = m.txns.filter(t => t.cat === 'other' && t.amount < 0);
+  if (unclear.length) {
+    h += `<div class="card unc"><span class="stamp gold">SORT ME</span><h3>❓ ${unclear.length} spend${unclear.length > 1 ? 's' : ''} I couldn't place · ${R(unclear.reduce((a, t) => a - t.amount, 0))}</h3>
+      <p class="note">One tap puts it in a bucket. Tick “always” in the full view to teach the app that shop.</p>
+      ${unclear.slice(0, 6).map(t => `<div class="uq"><div class="row" style="justify-content:space-between"><b>${esc(t.merchant)}</b><b>${R(t.amount, 1)}</b></div>${t.note ? `<small class="note">${esc(t.note)}</small>` : ''}<div class="hs">${['groceries', 'takeaways', 'treats', 'shopping', 'fun', 'petrol', 'people', 'care'].map(k => `<button class="ch" data-quick="${t.id}" data-cat="${k}" data-m="${esc(t.merchant)}">${CAT[k].emoji} ${esc(CAT[k].label)}</button>`).join('')}</div></div>`).join('')}
+      <button class="btn o s" data-act="aisort" ${MC.busy.aisort ? 'disabled' : ''}>${MC.busy.aisort ? 'Sorting…' : '🤖 Let AI sort this month'}</button></div>`;
+  }
+
+  // WEEKS
+  const weeks = weekStats(d), cur = weeks[weeks.length - 1], prev = weeks[weeks.length - 2];
+  const diff = prev.soFar > 0 ? (cur.soFar - prev.soFar) / prev.soFar : 0;
+  const idiff = prev.wantSoFar > 0 ? (cur.wantSoFar - prev.wantSoFar) / prev.wantSoFar : 0;
+  const slowing = cur.wantSoFar <= prev.wantSoFar;
+  h += `<div class="sec"><h2>Week by week</h2><small>Mon–Sun</small></div><div class="card">
+    <div class="trend ${slowing ? 'good' : 'bad'}"><b>${slowing ? '↓ Slowing down' : '↑ Speeding up'}</b><span>Impulse this week so far: <b>${R(cur.wantSoFar)}</b> vs <b>${R(prev.wantSoFar)}</b> by this day last week${prev.wantSoFar > 0 ? ` (${idiff > 0 ? '+' : ''}${Math.round(idiff * 100)}%)` : ''}. Everything: ${R(cur.soFar)} vs ${R(prev.soFar)}${prev.soFar > 0 ? ` (${diff > 0 ? '+' : ''}${Math.round(diff * 100)}%)` : ''}.</span></div>
+    ${weeksChart(weeks)}<p class="note">Grey: needs · Red: impulse · dashed: impulse trend. “now” is this week so far.</p></div>`;
+
+  // DOWNHILL + DAYS
   h += `<div class="sec"><h2>Watching it run downhill</h2></div><div class="card">${downhill(m, out, wantsCats)}
    <div class="row" style="font-size:12.5px;color:var(--mut);gap:14px;margin-top:6px"><span><b style="color:var(--gold)">━</b> what's left of salary</span><span>┅ even pace to zero</span><span><b style="color:var(--red)">●</b> impulse buy over R150</span></div></div>`;
-
-  // 3. Day by day bars
   h += `<div class="sec"><h2>Day by day</h2><small>needs vs impulse</small></div><div class="card">${dayBars(m, out, wantsCats)}</div>`;
 
-  // 4. Coach
+  // COACH
   h += `<div class="sec"><h2>Coach says</h2></div>`;
   for (const c of m.challenges) {
     const st = c.level === 2 ? '<span class="stamp">TOO MUCH</span>' : c.level === 1 ? '<span class="stamp gold">WATCH IT</span>' : '<span class="stamp ok">ON TRACK</span>';
@@ -368,59 +487,53 @@ function renderMoney() {
   }
   h += `<button class="btn r" style="width:100%" data-act="coach" ${MC.busy.coach ? 'disabled' : ''}>${MC.busy.coach ? 'Reading your month…' : '🔥 Challenge my spending (AI)'}</button><p class="note">${esc(d.ai.status)}</p>`;
 
-  // 5. Missing out
   h += missingOut(d);
 
-  // 6. Pots
-  h += `<div class="sec"><h2>Pots from your leftover</h2></div>`;
-  const potsWith = m.pots.filter(p => p.plan > 0 || p.used > 0);
-  if (!potsWith.length) h += `<p class="note">No pots yet. Set them in Settings ⚙.</p>`;
-  for (const p of potsWith) {
-    if (p.saving) {
-      const goal = p.key === 'trip' ? P.tripGoal : P.bufferGoal, have = (P.potSaved || {})[p.key] || 0;
-      const months = p.plan > 0 ? Math.ceil(Math.max(0, goal - have) / p.plan) : null;
-      const eta = months == null ? null : new Date(new Date().getFullYear(), new Date().getMonth() + months, 1);
-      h += `<div class="box"><div class="row" style="justify-content:space-between"><h3>${p.emoji} ${esc(p.label)}</h3><button class="btn s o" data-act="saved" data-k="${p.key}">Update</button></div>
-        <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:800 26px Archivo">${R(have)}</b><span class="note">of ${R(goal)}</span></div>
-        <div class="bar" style="height:14px"><i style="width:${Math.min(100, have / goal * 100)}%;background:${p.key === 'trip' ? 'var(--gold)' : '#4aa3df'}"></i></div>
-        <p class="note">${have >= goal ? 'Goal reached — go book it.' : months == null ? 'No monthly amount set.' : `${R(p.plan)} a month gets you there around <b>${['January','February','March','April','May','June','July','August','September','October','November','December'][eta.getMonth()]} ${eta.getFullYear()}</b>.`}</p></div>`;
-    } else {
-      const pct = p.plan > 0 ? p.used / p.plan : 1, col = pct > 1 ? 'var(--red)' : pct > (m.dayN / m.daysTotal) + .2 ? 'var(--amb)' : 'var(--ok)';
-      h += `<div class="line"><div class="t"><span>${p.emoji} <b>${esc(p.label)}</b></span><b class="${pct > 1 ? 'over' : ''}">${R(p.used)} / ${R(p.plan)}</b></div><div class="bar"><i style="width:${Math.min(100, pct * 100)}%;background:${col}"></i></div>
-        <div class="note">${p.used > p.plan ? `${R(p.used - p.plan)} over — that comes out of your trip money` : `${R(p.plan - p.used)} left for ${m.daysLeft} days`}</div></div>`;
-    }
+  // POTS (saving goals)
+  for (const p of m.pots.filter(p => p.saving && p.plan > 0)) {
+    const goal = p.key === 'trip' ? P.tripGoal : P.bufferGoal, have = (P.potSaved || {})[p.key] || 0;
+    const months = Math.ceil(Math.max(0, goal - have) / p.plan);
+    const eta = new Date(new Date().getFullYear(), new Date().getMonth() + months, 1);
+    h += `<div class="box"><div class="row" style="justify-content:space-between"><h3>${p.emoji} ${esc(p.label)}</h3><button class="btn s o" data-act="saved" data-k="${p.key}">Update</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:800 26px Archivo">${R(have)}</b><span class="note">of ${R(goal)}</span></div>
+      <div class="bar" style="height:14px"><i style="width:${Math.min(100, have / goal * 100)}%;background:${p.key === 'trip' ? 'var(--gold)' : '#4aa3df'}"></i></div>
+      <p class="note">${have >= goal ? 'Goal reached — go book it.' : `${R(p.plan)} a month gets you there around <b>${['January','February','March','April','May','June','July','August','September','October','November','December'][eta.getMonth()]} ${eta.getFullYear()}</b>.`}</p></div>`;
   }
 
-  // 7. Needs and wants
-  const prog = m.dayN / m.daysTotal;
-  const FIXED = new Set(['rent', 'insurance', 'wifi', 'tracker', 'claude', 'playstation']);
-  const wantMax = Math.max(1, ...m.wants.map(w => w.spent));
-  const lineRow = l => { const isWant = (CAT[l.key] || {}).kind === 'WANT';
-    const pct = l.budget > 0 ? l.spent / l.budget : isWant ? l.spent / wantMax : (l.spent > 0 ? 1 : 0);
-    const col = isWant && l.budget <= 0 ? 'color-mix(in srgb,var(--red) 75%,transparent)' : l.budget <= 0 ? 'var(--amb)' : pct > 1.02 ? 'var(--red)' : FIXED.has(l.key) ? 'var(--ok)' : pct > prog + .2 ? 'var(--amb)' : 'var(--ok)';
-    return `<div class="line"><div class="t"><span>${l.emoji} ${esc(l.label)}</span><b class="${pct > 1.02 && l.budget > 0 ? 'over' : ''}">${R(l.spent)}${l.budget > 0 ? ' / ' + R(l.budget) : ''}</b></div><div class="bar"><i style="width:${Math.min(100, pct * 100)}%;background:${col}"></i></div></div>`; };
-  h += `<div class="sec"><h2>Needs</h2><small>${R(m.needsSpent)} of ${R(m.needsBudget)}</small></div><div class="card">${m.needs.map(lineRow).join('') || '<p class="note">No needs set.</p>'}</div>`;
-  if (m.wants.length) h += `<div class="sec"><h2>Everything else</h2><small>${R(m.wantsSpent)}</small></div><div class="card">${m.wants.slice().sort((a, b) => b.spent - a.spent).map(lineRow).join('')}</div>`;
-
-  // 8. Gaps and unreadable
+  // GAPS / UNREAD
   if (m.gaps.length) h += `<div class="sec"><h2>Possibly missing</h2></div><div class="card"><p class="note" style="margin-top:0">Two alerts in a row don't add up, so money moved without an email — usually a fee or debit order.</p>${m.gaps.slice(0, 6).map(g => `<div class="line"><div class="t"><span>…${esc(g.account)} · ${dShort(new Date(g.from))} → ${dShort(new Date(g.to))}</span><b class="${g.amount < 0 ? 'over' : 'ok'}">${R(g.amount, 1)}</b></div></div>`).join('')}</div>`;
   if (d.unread.length) h += `<div class="sec"><h2>Bank emails I couldn't read</h2></div>${d.unread.slice(0, 4).map(u => `<div class="card"><p class="note" style="margin-top:0">${esc(new Date(u.ts).toLocaleString())}</p><p style="font-size:13px;margin:0">${esc(u.text.slice(0, 360))}</p><div class="acts"><button class="btn s o" data-unread="${esc(u.key)}">Dismiss</button></div></div>`).join('')}<p class="note">Send me a screenshot of these and I'll teach the app the format.</p>`;
 
-  // 9. Transactions
-  h += `<div class="sec"><h2>This month</h2><small>${m.txns.length} transactions</small></div>
+  // ALL TRANSACTIONS
+  h += `<div class="sec"><h2>Every transaction</h2><small>${m.txns.length} this month</small></div>
     <div class="row"><button class="btn s g" data-act="cash">+ Add a cash spend</button></div>`;
-  let last = '';
-  for (const t of m.txns.slice(0, MC.allTx ? 999 : 60)) {
-    const k = dayKey(t.ts);
-    if (k !== last) { const dd = new Date(t.ts); h += `<div class="dayh">${DOW[dd.getDay()]} ${dShort(dd)}</div>`; last = k; }
-    const c = CAT[t.cat] || { emoji: '❓', label: t.cat, kind: 'WANT' };
-    h += `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji}</span><span><span class="m">${esc(t.merchant)}</span><small>${esc(c.label)}${c.kind === 'WANT' ? ' · <b style="color:var(--red)">impulse</b>' : ''}</small></span><span class="a ${t.amount > 0 ? 'in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 1)}</span></button>`;
-  }
+  h += txList(m.txns.slice(0, MC.allTx ? 999 : 60));
   if (!MC.allTx && m.txns.length > 60) h += `<button class="btn o" style="width:100%;margin-top:10px" data-act="alltx">Show all ${m.txns.length}</button>`;
   h += '</div>';
   $('#v-money').innerHTML = h;
 }
 
+function txList(list) {
+  let h = '', last = '';
+  for (const t of list) {
+    const k = dayKey(t.ts);
+    if (k !== last) { const dd = new Date(t.ts); h += `<div class="dayh">${DOW[dd.getDay()]} ${dShort(dd)}</div>`; last = k; }
+    const c = CAT[t.cat] || { emoji: '❓', label: t.cat, kind: 'WANT' };
+    const ai = t.note && t.note.startsWith('AI:') ? ' · 🤖' : '';
+    h += `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji}</span><span><span class="m">${esc(t.merchant)}</span><small>${esc(c.label)}${c.kind === 'WANT' && t.cat !== 'other' ? ' · <b style="color:var(--red)">impulse</b>' : ''}${ai}</small></span><span class="a ${t.amount > 0 ? 'in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 1)}</span></button>`;
+  }
+  return h;
+}
+
+function bucketSheet(key) {
+  const m = MC.d.month, l = m.needs.concat(m.wants).find(x => x.key === key) || { key, label: (CAT[key] || {}).label, emoji: (CAT[key] || {}).emoji, budget: 0, spent: 0 };
+  const list = m.txns.filter(t => t.cat === key);
+  const big = list.filter(t => t.amount < 0).slice().sort((a, b) => a.amount - b.amount)[0];
+  openSheet(`<div style="display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center">${bucketSvg(l)}<div><h2>${esc(l.emoji)} ${esc(l.label)}</h2>
+    <p style="margin:0;font:800 24px Archivo" class="${l.budget > 0 && l.spent > l.budget ? 'over' : ''}">${R(l.spent)}${l.budget > 0 ? ' / ' + R(l.budget) : ''}</p>
+    <p class="note">${list.length} spend${list.length === 1 ? '' : 's'} this month${big ? ` · biggest: ${esc(big.merchant)} ${R(big.amount)}` : ''}</p></div></div>
+    ${txList(list)}<p class="note">Tap a spend to move it to another bucket.</p>`);
+}
 // Salary minus everything spent, day by day, against an even run-down.
 function downhill(m, out, wantsCats) {
   const W = 360, H = 190, L = 44, T = 10, B = 24, Rr = 8;
@@ -658,6 +771,8 @@ function renderSettings() {
     <label class="fl">16-letter app password ${P.hasPass ? '<span class="ok">✓ saved</span>' : ''}</label><input class="f" type="password" data-secret="gmailPass" placeholder="${P.hasPass ? '•••• •••• •••• ••••' : 'abcd efgh ijkl mnop'}">
     <div class="row"><button class="btn" data-act="sync-full" ${MC.busy.sync ? 'disabled' : ''}>${MC.busy.sync ? 'Checking…' : 'Connect & sync'}</button><button class="btn o" data-act="open-apppw">Get app password</button></div>
     <p class="note">${esc(d.sync.msg)}</p>
+    <div class="setrow"><span><b>⚡ Live mode</b><br><small class="note">${(MC.d.live || {}).on ? 'On — ' + esc((MC.d.live || {}).status || 'connecting…') : 'Gmail tells the app the second a bank email lands. Shows a small silent notification while on.'}</small></span>${(MC.d.live || {}).on ? '<button class="btn s o" data-live="0">Turn off</button>' : '<button class="btn s g" data-live="1">Turn on</button>'}</div>
+    <div class="setrow"><span><b>🤖 AI sorting</b><br><small class="note">Checkers, Takealot, garages… AI reads the amount, time and any receipt email, then picks the bucket. Unsure → Unclear bucket.</small></span>${(MC.d.live || {}).aiSort ? '<button class="btn s o" data-aisortset="0">Turn off</button>' : '<button class="btn s g" data-aisortset="1">Turn on</button>'}</div>
     <div class="setrow"><span>Background sync allowed ${d.battery ? '<span class="ok">✓</span>' : ''}</span>${d.battery ? '' : '<button class="btn s o" data-perm="battery">Allow</button>'}</div>
     <div class="setrow"><span>Spending alerts (notifications)</span><button class="btn s o" data-perm="notifications">Allow</button></div></div>`;
   h += `<div class="sec"><h2>3 · Your history</h2></div><div class="card"><p class="note" style="margin-top:0">Import the statement file Claude made for you (CSV: date, description, amount, balance). It fills the charts with your past months. Importing twice adds nothing twice.</p><button class="btn g" data-act="import">Import statement CSV</button></div>`;
@@ -669,6 +784,7 @@ function renderSettings() {
     <div class="two"><div><label class="fl">Salary after tax</label>${num('salary', P.salary)}</div><div><label class="fl">Salary day</label>${num('salaryDay', P.salaryDay)}</div></div>
     <div class="two"><div><label class="fl">Your accounts (last 4)</label><input class="f" data-pref="accounts" value="${esc(P.accounts)}"></div><div><label class="fl">Savings account</label><input class="f" data-pref="savingsAccount" value="${esc(P.savingsAccount)}"></div></div>
     <div class="lbl">Needs a month</div><div class="two">${d.cats.filter(c => c.kind === 'NEED').map(c => `<div><label class="fl">${c.emoji} ${esc(c.label)}</label><input class="f" inputmode="decimal" data-budget="${c.key}" value="${P.budgets[c.key] || ''}"></div>`).join('')}</div>
+    <div class="lbl">Bucket caps for wants</div><div class="two">${d.cats.filter(c => c.kind === 'WANT' && c.key !== 'other').map(c => `<div><label class="fl">${c.emoji} ${esc(c.label)}</label><input class="f" inputmode="decimal" data-budget="${c.key}" value="${P.budgets[c.key] || ''}"></div>`).join('')}</div>
     <div class="lbl">Pots from the leftover</div><div class="two">${[['trip', '✈️ Trip fund'], ['buffer', '🛟 Buffer'], ['life', '🎣 Life now'], ['treats', '🍔 Treats'], ['gym', '🥊 Gym']].map(([k, l]) => `<div><label class="fl">${l}</label><input class="f" inputmode="decimal" data-pot="${k}" value="${(P.pots || {})[k] || ''}"></div>`).join('')}</div>
     <div class="two"><div><label class="fl">Trip goal</label>${num('tripGoal', P.tripGoal)}</div><div><label class="fl">Buffer goal</label>${num('bufferGoal', P.bufferGoal)}</div></div>
     <div class="two"><div><label class="fl">Leave days left</label>${num('leaveDays', P.leaveDays)}</div><div></div></div></div>`;
@@ -697,6 +813,7 @@ function txSheet(id) {
   const t = MC.d.month.txns.find(x => x.id == id); if (!t) return;
   MC.sel = { id: t.id, cat: t.cat, merchant: t.merchant, always: true };
   openSheet(`<h2>${R(t.amount, 1)}</h2><p style="margin:0;font-weight:600">${esc(t.merchant)}</p><p class="note">${esc(new Date(t.ts).toLocaleString())}${t.account ? ' · …' + esc(t.account) : ''}${t.balance != null ? ' · balance after ' + R(t.balance, 1) : ''}</p>
+   ${t.note ? `<p class="note">${t.note.startsWith('AI:') ? '🤖 ' : ''}${esc(t.note)}</p>` : ''}
    ${t.raw ? `<p class="note" style="background:var(--pp2);padding:8px 10px;border-radius:10px">${esc(t.raw)}</p>` : ''}
    <div id="catbox">${catButtons(t.cat)}</div>
    <label class="setrow"><span>Always use this for “${esc(t.merchant)}”</span><input type="checkbox" id="always" checked style="width:24px;height:24px"></label>
@@ -735,6 +852,10 @@ document.addEventListener('click', async e => {
   const t = e.target;
   const pick = t.closest('[data-pick]'); if (pick) { MC.sel.cat = pick.dataset.pick; document.querySelectorAll('#catbox [data-pick]').forEach(b => b.classList.toggle('on', b === pick)); return; }
   const tx = t.closest('[data-tx]'); if (tx) return txSheet(tx.dataset.tx);
+  const bk = t.closest('[data-bucket]'); if (bk) return bucketSheet(bk.dataset.bucket);
+  const qk = t.closest('[data-quick]'); if (qk) { N.setCategory(+qk.dataset.quick, qk.dataset.m, qk.dataset.cat, false); toast('Moved to ' + CAT[qk.dataset.cat].label); MC.refresh(); return; }
+  const lv = t.closest('[data-live]'); if (lv) { N.setLive(lv.dataset.live === '1'); setTimeout(MC.refresh, 600); return; }
+  const as = t.closest('[data-aisortset]'); if (as) { N.setAiSort(as.dataset.aisortset === '1'); MC.refresh(); return; }
   const cd = t.closest('[data-card]'); if (cd) { N.card(+cd.dataset.card, cd.dataset.st); toast({ approved: 'Approved — it\'s on your list', declined: 'Declined. Next batch learns from it.', later: 'Saved for later', done: 'Stamped! 🎉' }[cd.dataset.st] || 'Saved'); MC.refresh(); return; }
   const sw = t.closest('[data-swap]'); if (sw) { N.swapDay(+sw.dataset.swap); MC.refresh(); return; }
   const ur = t.closest('[data-unread]'); if (ur) { N.dismissUnread(ur.dataset.unread); MC.refresh(); return; }
@@ -757,6 +878,7 @@ document.addEventListener('click', async e => {
     case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
     case 'quickweek': runJob('quickweek'); break;
     case 'nearby': runJob('nearby'); break;
+    case 'aisort': runJob('aisort'); break;
     case 'tonight': MC.tonight = null; render(); break;
     case 'alltx': MC.allTx = true; render(); break;
     case 'cash': cashSheet(); break;
