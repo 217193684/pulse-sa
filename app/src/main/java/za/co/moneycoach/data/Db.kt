@@ -56,6 +56,11 @@ object Store {
         w.update("txns", ContentValues().apply { put("category", cat) }, "id=?", arrayOf(id.toString()))
     }
 
+    /** An email alert for the same amount on the same account within a few days (so an import doesn't count it twice). */
+    fun hasSimilarAlert(amount: Double, account: String, fromTs: Long, toTs: Long): Boolean =
+        r.rawQuery("SELECT 1 FROM txns WHERE source IN ('email','ai') AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<? LIMIT 1",
+            arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { it.moveToFirst() }
+
     fun setCategoryNote(id: Long, cat: String, note: String) {
         w.update("txns", ContentValues().apply { put("category", cat); put("note", note.take(300)) }, "id=?", arrayOf(id.toString()))
     }

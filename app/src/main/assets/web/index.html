@@ -155,6 +155,14 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .mapbox{background:#0b2c22;border-radius:14px;overflow:hidden;margin-top:12px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ok{color:var(--ok)}
+.rbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
+.stp{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.stp>span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pp2);font-weight:800}
+.stp.done>span{background:var(--ok);color:#fff}.stp.done b{text-decoration:line-through;color:var(--mut)}
+.stp small{display:block;color:var(--mut);font-size:13px}
+.steps{margin:6px 0 12px;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.gsi{display:flex;align-items:center;gap:10px;width:100%;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.gl{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 16px Archivo;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);color:#fff}
 .verd{margin-top:12px;display:grid;gap:6px}
 .verd p{margin:0;padding:9px 12px;border-radius:12px;font-size:14.5px;background:rgba(255,255,255,.08);color:#f3efe2}
 .verd .v2{background:rgba(217,58,38,.28);border-left:4px solid #ff8a78}.verd .v1{border-left:4px solid var(--gold)}.verd .v0{border-left:4px solid #6fd3a6}
@@ -218,13 +226,33 @@ function job(name, extra = '') {
 }
 MC.cb = (id, r) => { const f = MC.cbs[id]; delete MC.cbs[id]; if (f) f(r); };
 MC.refresh = () => {
-  try { MC.d = JSON.parse(N.data()); } catch (e) { toast('Could not load data: ' + e.message); return; }
+  try { MC.d = load(); } catch (e) { toast('Could not load data: ' + e.message); return; }
   if (MC.d.error) { toast(MC.d.error); return; }
   CAT = {}; (MC.d.cats || []).forEach(c => CAT[c.key] = c);
   publishBudget();
   render();
 };
 MC.go = t => { go(t); };
+function load() { return JSON.parse(MC.range ? N.dataFor(MC.range.from, MC.range.to) : N.data()); }
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function setRange(r, label) { MC.range = r; MC.rangeLabel = label || null; MC.allTx = false; MC.refresh(); const v = $('#v-money'); if (v) v.scrollTop = 0; }
+function rangeBar(d) {
+  const now = new Date(), tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const ago = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+  const opts = [['cur', 'This salary month', null]];
+  d.history.slice().reverse().slice(1, 6).forEach(h => { const a = pd(h.start), b = pd(h.end); b.setDate(b.getDate() - 1); opts.push(['h' + h.start, `${dShort(a)} – ${dShort(b)}`, { from: h.start, to: h.end }]); });
+  opts.push(['w', 'Last 7 days', { from: iso(ago(6)), to: iso(tomorrow) }], ['m30', 'Last 30 days', { from: iso(ago(29)), to: iso(tomorrow) }]);
+  const curKey = !MC.range ? 'cur' : (opts.find(o => o[2] && o[2].from === MC.range.from && o[2].to === MC.range.to) || ['custom'])[0];
+  MC._ranges = opts;
+  return `<div class="rbar"><div class="hs">${opts.map(o => `<button class="ch ${curKey === o[0] ? 'on' : ''}" data-range="${o[0]}">${o[1]}</button>`).join('')}<button class="ch ${curKey === 'custom' ? 'on' : ''}" data-act="pickdates">📅 ${curKey === 'custom' ? esc(MC.rangeLabel || 'Custom') : 'Pick dates…'}</button></div></div>`;
+}
+function datesSheet() {
+  const d = MC.d, first = d.firstDate || '2026-01-01', today = iso(new Date());
+  const f = MC.range ? MC.range.from : d.month.start, t = MC.range ? iso(new Date(pd(MC.range.to).getTime() - 864e5)) : today;
+  openSheet(`<h2>Pick dates</h2><p class="note">Everything on the Money tab — buckets, charts, coach and the list — follows these dates.</p>
+    <div class="two"><div><label class="fl">From</label><input class="f" type="date" id="rf" min="${first}" max="${today}" value="${f}"></div><div><label class="fl">To (including)</label><input class="f" type="date" id="rt" min="${first}" max="${today}" value="${t}"></div></div>
+    <button class="btn g" data-act="applydates" style="margin-top:10px">Show these dates</button>`);
+}
 MC.back = () => {
   if ($('#sheet').classList.contains('open')) { closeSheet(); return true; }
   if (MC.tab === 'set') { go(MC.prev || 'money'); return true; }
@@ -326,7 +354,7 @@ function render() {
   else if (t === 'ideas') renderIdeas();
   else if (t === 'week') renderWeek();
   else if (t === 'set') renderSettings();
-  if (v) { v.scrollTop = keep; paintPhotos(v); }
+  if (v) { v.scrollTop = keep; paintPhotos(v); const on = v.querySelector('.rbar .ch.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 }
 
 // =====================================================================
@@ -427,20 +455,31 @@ function renderMoney() {
   const groups = bucketsOf(m), verd = verdicts(m, groups);
   const live = d.live || {};
 
-  let h = head(`<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>`,
-    `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`,
-    m.salary > 0 ? `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} days to salary` : 'Open Settings ⚙ and paste your setup block to start.',
-    `<div class="verd">${verd.map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
+  const setupDone = m.salary > 0, past = !!MC.range && pd(MC.range.to).getTime() <= Date.now();
+  const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
+  let h = head(setupDone ? `<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>` : 'Finish setup first',
+    crest,
+    !setupDone ? 'Your salary and budgets aren\'t in yet, so there\'s nothing to measure against. 3 quick steps below.'
+      : past ? `was left after needs, out of <b>${R(m.planned)}</b>` : `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} days to salary`,
+    `<div class="verd">${(setupDone ? verd : []).map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
      <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div><small>Bank balance</small><b>${m.balance == null ? '—' : R(m.balance)}</b></div><div><small>Impulse so far</small><b style="color:#ff8a78">${R(m.wantsSpent)}</b></div></div>
-     <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc(d.sync.msg)}</div>`);
-  h += '<div class="wrap">';
-  if (!d.hasTxns) h += `<div class="box"><h3>No transactions yet</h3><p class="note">Connect Gmail in Settings ⚙, and import your 6-month statement file so the charts have history from day one.</p><button class="btn g" data-act="settings">Open Settings</button></div>`;
+     <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc((d.sync.msg || '').replace(/^LOGIN: /, '⚠ '))}</div>`);
+  h += rangeBar(d) + '<div class="wrap">';
+  const gmailOk = (d.sync.msg || '').startsWith('Synced'), loginErr = (d.sync.msg || '').startsWith('LOGIN:');
+  if (!setupDone || !d.hasTxns || !gmailOk) {
+    const step = (ok, t, sub, btn) => `<div class="stp ${ok ? 'done' : ''}"><span>${ok ? '✓' : '•'}</span><div><b>${t}</b><small>${sub}</small></div>${ok ? '' : btn}</div>`;
+    h += `<div class="card"><h3>Get it running</h3>
+      ${step(setupDone, '1. Paste your setup block', 'Salary, budgets, pots and shop rules from our chat.', '<button class="btn s g" data-act="settings">Open</button>')}
+      ${step(d.hasTxns, '2. Import your statement', 'The CSV file Claude sent — fills 6 months of history.', '<button class="btn s g" data-act="import">Import</button>')}
+      ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
+  }
 
   // TODAY
   const tk = dayKey(Date.now());
+  const showToday = !past;
   const today = m.txns.filter(t => dayKey(t.ts) === tk && t.amount < 0);
   const todaySum = today.reduce((a, t) => a - t.amount, 0);
-  h += `<div class="sec"><h2>Today</h2><small>${today.length} spend${today.length === 1 ? '' : 's'}</small></div><div class="card">
+  if (showToday) h += `<div class="sec"><h2>Today</h2><small>${today.length} spend${today.length === 1 ? '' : 's'}</small></div><div class="card">
     <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font:800 30px Archivo;color:${todaySum > m.perDay ? 'var(--red)' : 'var(--ink)'}">${R(todaySum)}</b><span class="note">${m.perDay > 0 ? 'safe today: ' + R(m.perDay) : 'leftover is used up — needs only'}</span></div>
     <div class="bar" style="height:12px"><i style="width:${m.perDay > 0 ? Math.min(100, todaySum / m.perDay * 100) : (todaySum ? 100 : 0)}%;background:${todaySum > m.perDay ? 'var(--red)' : 'var(--ok)'}"></i></div>
     ${today.length ? today.map(t => { const c = CAT[t.cat] || {}; const tm = new Date(t.ts); return `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji || '❓'}</span><span><span class="m">${esc(t.merchant)}</span><small>${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')} · ${esc(c.label || '')}</small></span><span class="a">${R(t.amount, 1)}</span></button>`; }).join('') : '<p class="note">Nothing spent yet today. 👌</p>'}</div>`;
@@ -766,11 +805,15 @@ function renderSettings() {
   let h = `<header class="top"><button class="gear" data-act="close-set" aria-label="Close">✕</button><div class="crest">${CREST}<span>Money Coach · settings</span></div><h1>Set it up once</h1><p class="sub">Everything saves as you type. Secrets stay encrypted on this phone.</p></header><div class="wrap">`;
   h += `<div class="sec"><h2>1 · Setup paste</h2></div><div class="card"><p class="note" style="margin-top:0">Paste the block from Claude: salary, budgets, pots, shop rules. Paste again any time.</p><textarea class="f" id="paste" placeholder='{"salary": ...}'></textarea><button class="btn g" data-act="apply">Apply</button></div>`;
   h += `<div class="sec"><h2>2 · Bank alerts from Gmail</h2></div><div class="card">
-    <p class="note" style="margin-top:0">Uses a Gmail <b>app password</b> (not your normal one) and only searches emails from Standard Bank. Make one at myaccount.google.com/apppasswords — needs 2-Step Verification on.</p>
+    ${(d.sync.msg || '').startsWith('LOGIN:') ? `<div class="chal l2 card" style="margin-top:0"><span class="stamp">NOT CONNECTED</span><p>${esc(d.sync.msg.slice(7))}</p></div>` : (d.sync.msg || '').startsWith('Synced') ? '<p class="ok" style="margin-top:0;font-weight:700">✓ Connected to Gmail</p>' : ''}
+    <p class="note" style="margin-top:0">Google doesn't let a home-made app use your normal Gmail password, so you make a separate 16-letter <b>app password</b> once. It can only be used for mail, and you can delete it any time. The app only searches emails from Standard Bank.</p>
+    <ol class="steps"><li>Tap <b>Sign in &amp; make app password</b> — Google asks you to pick your account and sign in.</li><li>If it says app passwords aren't available, tap <b>Turn on 2-Step Verification</b> first, then come back.</li><li>Name it <b>Money Coach</b>, tap Create, and copy the 16 letters.</li><li>Paste them below and tap <b>Connect &amp; sync</b>.</li></ol>
+    <button class="btn g gsi" data-act="open-apppw"><span class="gl">G</span> Sign in &amp; make app password</button>
+    <button class="btn o s" data-act="open-2sv" style="margin-top:8px">Turn on 2-Step Verification</button>
     <label class="fl">Gmail address</label><input class="f" data-pref="gmail" value="${esc(P.gmail)}" autocomplete="off">
     <label class="fl">16-letter app password ${P.hasPass ? '<span class="ok">✓ saved</span>' : ''}</label><input class="f" type="password" data-secret="gmailPass" placeholder="${P.hasPass ? '•••• •••• •••• ••••' : 'abcd efgh ijkl mnop'}">
-    <div class="row"><button class="btn" data-act="sync-full" ${MC.busy.sync ? 'disabled' : ''}>${MC.busy.sync ? 'Checking…' : 'Connect & sync'}</button><button class="btn o" data-act="open-apppw">Get app password</button></div>
-    <p class="note">${esc(d.sync.msg)}</p>
+    <div class="row"><button class="btn" data-act="sync-full" ${MC.busy.sync ? 'disabled' : ''}>${MC.busy.sync ? 'Checking…' : 'Connect & sync'}</button></div>
+    ${(d.sync.msg || '').startsWith('LOGIN:') ? '' : `<p class="note">${esc(d.sync.msg)}</p>`}
     <div class="setrow"><span><b>⚡ Live mode</b><br><small class="note">${(MC.d.live || {}).on ? 'On — ' + esc((MC.d.live || {}).status || 'connecting…') : 'Gmail tells the app the second a bank email lands. Shows a small silent notification while on.'}</small></span>${(MC.d.live || {}).on ? '<button class="btn s o" data-live="0">Turn off</button>' : '<button class="btn s g" data-live="1">Turn on</button>'}</div>
     <div class="setrow"><span><b>🤖 AI sorting</b><br><small class="note">Checkers, Takealot, garages… AI reads the amount, time and any receipt email, then picks the bucket. Unsure → Unclear bucket.</small></span>${(MC.d.live || {}).aiSort ? '<button class="btn s o" data-aisortset="0">Turn off</button>' : '<button class="btn s g" data-aisortset="1">Turn on</button>'}</div>
     <div class="setrow"><span>Background sync allowed ${d.battery ? '<span class="ok">✓</span>' : ''}</span>${d.battery ? '' : '<button class="btn s o" data-perm="battery">Allow</button>'}</div>
@@ -834,7 +877,7 @@ function savedSheet(k) {
 let saveT = null; const pendingPrefs = {};
 function queuePref(obj) {
   for (const [k, v] of Object.entries(obj)) { if (typeof v === 'object') pendingPrefs[k] = Object.assign(pendingPrefs[k] || {}, v); else pendingPrefs[k] = v; }
-  clearTimeout(saveT); saveT = setTimeout(() => { N.savePrefs(JSON.stringify(pendingPrefs)); for (const k in pendingPrefs) delete pendingPrefs[k]; MC.d = JSON.parse(N.data()); publishBudget(); }, 500);
+  clearTimeout(saveT); saveT = setTimeout(() => { N.savePrefs(JSON.stringify(pendingPrefs)); for (const k in pendingPrefs) delete pendingPrefs[k]; MC.d = load(); publishBudget(); }, 500);
 }
 document.addEventListener('input', e => {
   const el = e.target, v = el.value;
@@ -864,6 +907,7 @@ document.addEventListener('click', async e => {
   const mp = t.closest('[data-map]'); if (mp) { const [la, lo] = mp.dataset.map.split(','); N.map(+la, +lo, mp.dataset.name); return; }
   const lf = t.closest('[data-life]'); if (lf) { go('go'); try { const w = $('#go').contentWindow; w.GS.tab('life'); w.GS.openLife(lf.dataset.life); } catch (err) {} return; }
   const gp = t.closest('[data-gs]'); if (gp) { go('go'); try { const w = $('#go').contentWindow; w.GS.tab('trips'); w.GS.open(gp.dataset.gs); } catch (err) {} return; }
+  const rg = t.closest('[data-range]'); if (rg) { const o = (MC._ranges || []).find(x => x[0] === rg.dataset.range); if (o) setRange(o[2], o[1]); return; }
   const pm = t.closest('[data-perm]'); if (pm) { N.permission(pm.dataset.perm); return; }
   const a = t.closest('[data-act]'); if (!a) return;
   switch (a.dataset.act) {
@@ -890,6 +934,9 @@ document.addEventListener('click', async e => {
     case 'apply': { const r = N.applySetup($('#paste').value); toast(r); if (!r.startsWith('ERROR')) { $('#paste').value = ''; MC.refresh(); } break; }
     case 'import': { const id = 'imp' + Date.now(); MC.cbs[id] = r => { toast(r.msg); MC.refresh(); }; N.importCsv(id); break; }
     case 'open-apppw': N.open('https://myaccount.google.com/apppasswords'); break;
+    case 'open-2sv': N.open('https://myaccount.google.com/signinoptions/twosv'); break;
+    case 'pickdates': datesSheet(); break;
+    case 'applydates': { const f = $('#rf').value, t = $('#rt').value; if (!f || !t || f > t) { toast('Pick a start date before the end date'); break; } const to = iso(new Date(pd(t).getTime() + 864e5)); closeSheet(); setRange({ from: f, to }, `${dShort(pd(f))} – ${dShort(pd(t))}`); break; }
     case 'moves-off': N.movesOff(); MC.refresh(); break;
     case 'home': toast(N.setHome() ? 'Home set to your last known spot' : 'No location yet — turn on movement first and wait 15 minutes'); MC.refresh(); break;
   }

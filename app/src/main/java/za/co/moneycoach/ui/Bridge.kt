@@ -58,8 +58,13 @@ class Bridge(private val act: MainActivity) {
         .put("txns", JSONArray().apply { m.txns.forEach { put(txnJson(it)) } })
 
     @JavascriptInterface
-    fun data(): String = try {
-        val m = Month.build()
+    fun data(): String = dataFor("", "")
+
+    /** Same as data(), for any date range (yyyy-MM-dd, end exclusive). Blank = the current salary month. */
+    @JavascriptInterface
+    fun dataFor(from: String, to: String): String = try {
+        val range = if (from.isNotBlank() && to.isNotBlank()) LocalDate.parse(from) to LocalDate.parse(to) else null
+        val m = Month.build(LocalDate.now(), range)
         val o = JSONObject()
         o.put("setup", Prefs.isSetup)
         o.put("prefs", JSONObject()
@@ -108,6 +113,8 @@ class Bridge(private val act: MainActivity) {
         })
         o.put("live", JSONObject().put("on", Prefs.liveOn).put("status", Prefs.liveStatus).put("aiSort", Prefs.aiSortOn))
         o.put("hasTxns", Store.hasTxns())
+        o.put("range", if (range == null) JSONObject.NULL else JSONObject().put("from", from).put("to", to))
+        o.put("firstDate", Store.allTxns().firstOrNull()?.date ?: "")
         o.put("bgLocation", MoveWorker.hasBackground(act))
         o.put("battery", act.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(act.packageName) == true)
         o.toString()

@@ -67,6 +67,8 @@ object Importer {
             val key = "stmt-${r.date}-${"%.2f".format(r.amount)}-${r.balance?.let { "%.2f".format(it) } ?: i.toString()}"
             val t = Txn(ts = ts, date = r.date.toString(), amount = r.amount, account = r.account, merchant = merchant, kind = kind,
                 balance = r.balance, category = AlertParser.categorize(p), source = "import", raw = r.desc, key = key)
+            val day = 86_400_000L
+            if (Store.hasSimilarAlert(t.amount, t.account, ts - 3 * day, ts + 3 * day)) return@forEachIndexed
             if (Store.insertTxn(t)) added++
         }
         return added to rows.size

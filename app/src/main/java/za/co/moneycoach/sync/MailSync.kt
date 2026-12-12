@@ -44,8 +44,18 @@ object MailSync {
         withContext(Dispatchers.IO) {
             val r = try { sync(ctx, daysBack) } catch (e: Exception) {
                 val msg = when {
-                    e.javaClass.simpleName.contains("Authentication") ->
-                        "Gmail refused the login. Check the address and the 16-letter app password."
+                    e.javaClass.simpleName.contains("Authentication") -> {
+                        val g = e.message ?: ""
+                        "LOGIN: " + when {
+                            g.contains("Application-specific password required", true) ->
+                                "Gmail wants an app password, not your normal Gmail password. Tap 'Sign in & make app password'."
+                            g.contains("Invalid credentials", true) ->
+                                "Gmail says the app password is wrong. Make a new one and paste it (16 letters, spaces don't matter)."
+                            g.contains("Web login required", true) || g.contains("Please log in via your web browser", true) ->
+                                "Google blocked the sign-in as unusual. Open Gmail in your browser once, approve it, then try again."
+                            else -> "Gmail refused the login ($g)."
+                        }
+                    }
                     else -> "Sync failed: ${e.message ?: e.javaClass.simpleName}"
                 }
                 Result(false, 0, msg)

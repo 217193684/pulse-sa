@@ -105,8 +105,9 @@ object Month {
         return start to if (next.isAfter(start.plusDays(20))) next else start.plusMonths(1)
     }
 
-    fun build(today: LocalDate = LocalDate.now()): MonthView {
-        val (start, end) = period(today)
+    fun build(now: LocalDate = LocalDate.now(), range: Pair<LocalDate, LocalDate>? = null): MonthView {
+        val (start, end) = range ?: period(now)
+        val today = if (now.isBefore(end)) now else end.minusDays(1)
         val txns = Store.txnsBetween(startTs(start), startTs(end))
         val budgets = Prefs.budgets
         val spentBy = txns.filter { it.amount < 0 }.groupBy { it.category }.mapValues { e -> e.value.sumOf { -it.amount } }

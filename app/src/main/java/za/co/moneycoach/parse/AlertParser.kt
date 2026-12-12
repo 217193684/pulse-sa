@@ -67,7 +67,11 @@ object AlertParser {
         }
         P2.find(t)?.let { m ->
             val what = m.groupValues[1].lowercase()
-            val kind = if ("electric" in what) "electricity" else "prepaid"
+            val ref = m.groupValues[3].uppercase()
+            // Standard Bank calls both airtime and electricity a "prepaid recharge". Airtime references name the network
+            // (VAS...VODA0647...); electricity references are just VAS numbers.
+            val phone = Regex("VODA|MTN|CELL|TELKOM|RAIN|AIRTIME|DATA|0[678]\\d{8}").containsMatchIn(ref + " " + what.uppercase())
+            val kind = if ("electric" in what || !phone) "electricity" else "prepaid"
             val merchant = if (kind == "electricity") "Prepaid electricity" else "Airtime / data"
             return Parsed(-num(m.groupValues[2]), m.groupValues[4], merchant, kind, m.groupValues[5], balance(t))
         }
