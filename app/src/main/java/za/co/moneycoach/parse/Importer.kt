@@ -1,0 +1,76 @@
+package za.co.moneycoach.parse
+
+import za.co.moneycoach.data.Store
+import za.co.moneycoach.data.Txn
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Imports a bank history CSV: date,description,amount,balance[,account]
+ * (dates yyyy-MM-dd or dd/MM/yyyy). Re-importing the same file adds nothing twice.
+ */
+object Importer {
+    private fun splitCsv(line: String): List<String> {
+        val out = ArrayList<String>(); val sb = StringBuilder(); var q = false
+        for (ch in line) when {
+            ch == '"' -> q = !q
+            ch == ',' && !q -> { out += sb.toString(); sb.clear() }
+            else -> sb.append(ch)
+        }
+        out += sb.toString()
+        return out.map { it.trim() }
+    }
+
+    private fun date(s: String): LocalDate? = runCatching { LocalDate.parse(s) }.getOrNull()
+        ?: Regex("(\\d{1,2})/(\\d{1,2})/(\\d{4})").find(s)?.let { m ->
+            runCatching { LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull()
+        }
+
+    fun import(text: String, defaultAccount: String = ""): Pair<Int, Int> {
+        val lines = text.lines().filter { it.isNotBlank() }
+        if (lines.isEmpty()) return 0 to 0
+        val body = if (lines[0].lowercase().contains("date")) lines.drop(1) else lines
+        val rows = body.mapNotNull { l ->
+            val c = splitCsv(l)
+            if (c.size < 3) return@mapNotNull null
+            val d = date(c[0]) ?: return@mapNotNull null
+            val amt = c[2].replace(" ", "").replace(",", "").toDoubleOrNull() ?: return@mapNotNull null
+            val bal = c.getOrNull(3)?.replace(" ", "")?.replace(",", "")?.toDoubleOrNull()
+            val acc = c.getOrNull(4)?.takeIf { it.isNotBlank() } ?: defaultAccount
+            Row(d, c[1], amt, bal, acc)
+        }
+        var added = 0
+        rows.forEachIndexed { i, r ->
+            val desc = r.desc.uppercase()
+            val next = rows.getOrNull(i + 1)?.desc?.uppercase() ?: ""
+            // Prepaid purchases show as "VAS000..." and the fee on the next line says what they were.
+            val kind = when {
+                desc.startsWith("VAS") && (next.contains("ELECTRICITY") ) -> "electricity"
+                desc.startsWith("VAS") && next.contains("WATER") -> "water"
+                desc.startsWith("VAS") && next.contains("LOTTERY") -> "lottery"
+                desc.startsWith("VAS") -> "prepaid"
+                desc.startsWith("FEE") -> "fee"
+                r.amount > 0 -> "deposit"
+                else -> "card"
+            }
+            val own = za.co.moneycoach.data.Prefs.trackedAccounts().firstOrNull { it != r.account && it.isNotEmpty() && desc.contains(it) }
+            val merchant = if (own != null) (if (r.amount > 0) "From my account …$own" else "To my account …$own") else when (kind) {
+                "electricity" -> "Prepaid electricity"
+                "water" -> "Prepaid water"
+                "lottery" -> "Lottery"
+                "prepaid" -> "Airtime / data"
+                else -> AlertParser.cleanMerchant(r.desc).ifBlank { r.desc }
+            }
+            val p = Parsed(r.amount, r.account, merchant, kind, r.date.toString(), r.balance)
+            // Spread same-day rows a minute apart so the order on the statement is kept.
+            val ts = r.date.atTime(8, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + i * 60_000L % 86_000_000L
+            val key = "stmt-${r.date}-${"%.2f".format(r.amount)}-${r.balance?.let { "%.2f".format(it) } ?: i.toString()}"
+            val t = Txn(ts = ts, date = r.date.toString(), amount = r.amount, account = r.account, merchant = merchant, kind = kind,
+                balance = r.balance, category = AlertParser.categorize(p), source = "import", raw = r.desc, key = key)
+            if (Store.insertTxn(t)) added++
+        }
+        return added to rows.size
+    }
+
+    private data class Row(val date: LocalDate, val desc: String, val amount: Double, val balance: Double?, val account: String)
+}

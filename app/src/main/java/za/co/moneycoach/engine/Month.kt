@@ -49,7 +49,42 @@ data class MonthView(
     val daysLeft get() = max(1, (end.toEpochDay() - today.toEpochDay()).toInt())
 }
 
+data class PastMonth(val start: LocalDate, val end: LocalDate, val income: Double, val needs: Double, val wants: Double,
+                     val byCat: Map<String, Double>, val count: Int, val complete: Boolean)
+
 object Month {
+    /** Salary months back in time, for the "what you've been missing" picture. */
+    fun history(maxMonths: Int = 8): List<PastMonth> {
+        val all = Store.allTxns()
+        if (all.isEmpty()) return emptyList()
+        val salary = Prefs.salary
+        val first = dateOf(all.first().ts)
+        val starts = all.filter { it.category == "income" && salary > 0 && it.amount >= salary * 0.5 }
+            .map { LocalDate.parse(it.date) }.distinct().sorted().toMutableList()
+        // Fill months with no detected salary using the usual salary day.
+        var d = LocalDate.now()
+        val fill = ArrayList<LocalDate>()
+        for (i in 0 until maxMonths + 1) {
+            val s0 = d.withDayOfMonth(minOf(Prefs.salaryDay, d.lengthOfMonth()))
+            if (starts.none { kotlin.math.abs(it.toEpochDay() - s0.toEpochDay()) < 20 }) fill += s0
+            d = d.minusMonths(1)
+        }
+        val bounds = (starts + fill).filter { !it.isAfter(LocalDate.now()) }.distinct().sorted()
+        val out = ArrayList<PastMonth>()
+        for (i in bounds.indices) {
+            val s = bounds[i]; val e = bounds.getOrNull(i + 1) ?: period().second
+            if (e.isBefore(first)) continue
+            val tx = all.filter { it.ts >= startTs(s) && it.ts < startTs(e) }
+            if (tx.isEmpty()) continue
+            val byCat = tx.filter { it.amount < 0 }.groupBy { it.category }.mapValues { en -> en.value.sumOf { -it.amount } }
+            val needs = byCat.filterKeys { Cats.get(it).kind == Kind.NEED }.values.sum()
+            val wants = byCat.filterKeys { Cats.get(it).kind == Kind.WANT }.values.sum()
+            out += PastMonth(s, e, tx.filter { it.category == "income" }.sumOf { it.amount }, needs, wants, byCat, tx.size,
+                complete = !s.isBefore(first) && !e.isAfter(LocalDate.now()))
+        }
+        return out.takeLast(maxMonths)
+    }
+
     private val zone = ZoneId.systemDefault()
     fun startTs(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
     fun dateOf(ts: Long): LocalDate = Instant.ofEpochMilli(ts).atZone(zone).toLocalDate()

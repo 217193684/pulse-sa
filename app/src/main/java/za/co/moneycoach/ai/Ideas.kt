@@ -36,6 +36,9 @@ Never invent his balances. Reply with JSON only, no prose around it."""
         val saved = Prefs.potSaved
         sb.appendLine("Saved so far: trip fund ${r(saved["trip"] ?: 0.0)} of ${r(Prefs.tripGoal)} goal; buffer ${r(saved["buffer"] ?: 0.0)} of ${r(Prefs.bufferGoal)}.")
         sb.appendLine("Spent this month: " + (v.needs + v.wants).filter { it.spent > 0 }.joinToString(", ") { "${it.label} ${r(it.spent)}" })
+        val hist = Month.history(6).filter { it.complete }
+        if (hist.isNotEmpty()) sb.appendLine("Past salary months (needs / everything else): " +
+            hist.joinToString("; ") { "${it.start.month.name.take(3)} ${r(it.needs)} / ${r(it.wants)}" })
         if (Prefs.leaveDays > 0) sb.appendLine("Leave days available: ${Prefs.leaveDays}")
         val lw = Holidays.longWeekends(LocalDate.now(), 6)
         if (lw.isNotEmpty()) sb.appendLine("Coming long weekends: " + lw.joinToString("; ") { "${it.start}..${it.end} (${it.days} days, ${it.label})" })
@@ -51,7 +54,7 @@ Never invent his balances. Reply with JSON only, no prose around it."""
         return sb.toString()
     }
 
-    suspend fun lifeIdeas(): Int {
+    suspend fun lifeIdeas(extra: String = ""): Int {
         val v = Month.build()
         val reply = Claude.ask(Claude.SONNET, VOICE, context(v) + """
 
@@ -61,8 +64,9 @@ Give me 6 suggestions for what my leftover money could do — things to experien
 and 2 wild ideas I would never think of myself. Some can be far away like Japan. Each should be honest about cost.
 For each, show how to afford it by challenging one spending line (e.g. "R300 less on takeaways for 2 months").
 
+${if (extra.isNotBlank()) "\nThings already on my Life list app (priced): $extra\nYou may build on these but also go beyond them.\n" else ""}
 JSON array of objects: {"title","emoji","type" (this-week|trip|save-up|gear|wild),"cost": number,"when","months_to_save": number,
-"why","how_to_afford","first_step"}""")
+"why","how_to_afford","first_step","photo" (2-4 words to find a real photo of it, e.g. "Kalk Bay harbour")}""")
         return save("life", reply)
     }
 
@@ -76,7 +80,8 @@ day-job skills; the others should be things I've never considered (machines, ser
 content, anything legal and realistic in South Africa). Give honest returns and risks, and a cheap 30-day test.
 
 JSON array of objects: {"title","emoji","idea","why_you","start_cost": number,"months_to_save": number,"test_30_days",
-"return_low": number,"return_likely": number,"return_high": number,"return_period" (e.g. "per month"),"risk","first_step"}""")
+"return_low": number,"return_likely": number,"return_high": number,"return_period" (e.g. "per month"),"risk","first_step",
+"photo" (2-4 words to find a real photo, e.g. "soil testing kit")}""")
         return save("pitch", reply)
     }
 
@@ -94,7 +99,7 @@ JSON array: {"title","text"}""", 1500)
         return save("coach", reply)
     }
 
-    suspend fun week(): Int {
+    suspend fun week(extra: String = ""): Int {
         val v = Month.build()
         val start = LocalDate.now()
         val days = (0 until 7).map { start.plusDays(it.toLong()) }
@@ -105,7 +110,8 @@ Plan my next 7 days, one thing per day, so life isn't only home and work: ${days
 Weekdays: small things after work (from about 17:30), mostly free or cheap. Weekend: one bigger outing.
 My spending pots have ${r(potLeft)} left for the rest of the salary month; keep the week's total well inside that.
 Prefer the real places near home listed above and include the petrol cost. If money is tight, keep it free.
-JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why"}""", 1800)
+${if (extra.isNotBlank()) "\nCheap things from my Life list app you can use: $extra\n" else ""}
+JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","photo" (2-4 words for a real photo of the place)}""", 2000)
         Store.clearWeek(start.toString())
         return save("week", reply)
     }

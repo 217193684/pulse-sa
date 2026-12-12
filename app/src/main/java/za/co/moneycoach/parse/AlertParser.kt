@@ -101,22 +101,24 @@ object AlertParser {
     /** Picks a category: your own learned rules first, then setup rules, then built-in shop names. */
     fun categorize(p: Parsed): String {
         val m = p.merchant.uppercase()
-        val tracked = Prefs.trackedAccounts().filter { it != p.account }
-        if (tracked.any { it.isNotEmpty() && m.contains(it) }) {
-            return if (p.amount < 0 && m.contains(Prefs.savingsAccount.ifBlank { "####" })) "savings" else "transfer"
-        }
-        for ((pattern, cat) in Store.rules()) if (m.contains(pattern)) return cat
+        val tracked = Prefs.trackedAccounts().filter { it != p.account && it.isNotEmpty() }
+        if (tracked.any { m.contains(it) }) return "transfer"
         when (p.kind) {
             "prepaid" -> return "airtime"
             "electricity" -> return "electricity"
+            "water" -> return "water"
+            "lottery" -> return "fun"
             "fee" -> return "bankfee"
+        }
+        for ((pattern, cat) in Store.rules()) if (m.contains(pattern)) {
+            // Money that comes back from a person or a shop is income or a refund, never "spending".
+            if (p.amount > 0 && cat == "people") return "income"
+            return cat
         }
         for ((re, cat) in Cats.defaultRules) if (re.containsMatchIn(m)) {
             if (cat == "income" && p.amount < 0) continue
             return cat
         }
-        if (p.amount > 0) return if (p.amount >= Prefs.salary * 0.5 && Prefs.salary > 0) "income" else "income"
-        if (p.kind == "cash") return "other"
-        return "other"
+        return if (p.amount > 0) "income" else "other"
     }
 }

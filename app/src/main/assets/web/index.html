@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same passport design as Go Somewhere: green cover, gold crest, red stamps. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a15);--ink:light-dark(#10241d,#e9f2ee);--mut:light-dark(#4d625a,#a9bdb5);--pp:#0f4d3b;--pp2:light-dark(#e7f1ec,#13291f);--gold:#e2b33f;--red:#d93a26;--line:light-dark(#d6e3dd,#24413a);--card:light-dark(#ffffff,#102620);--ok:#2f9e6a;--amb:#e08a1e;--nav:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,h4{font-family:Archivo,Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.nw{white-space:nowrap}
+.view{position:absolute;inset:0 0 var(--nav) 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.view[hidden]{display:none}
+#go{position:absolute;inset:0 0 var(--nav) 0;border:0;width:100%;height:calc(100% - var(--nav));background:var(--bg)}
+#go.off{visibility:hidden;pointer-events:none}
+nav.tb{position:absolute;left:0;right:0;bottom:0;height:var(--nav);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav.tb button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
+nav.tb button svg{width:24px;height:24px}
+nav.tb button.on{color:var(--ink)}
+nav.tb button.on .ic{background:color-mix(in srgb,var(--gold) 40%,transparent)}
+nav.tb .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:15px}
+
+/* header = passport cover */
+.top{background:var(--pp);color:#f3efe2;padding:16px 16px 18px;position:relative}
+.crest{display:flex;gap:8px;align-items:center;color:var(--gold);font-weight:600;font-size:13px;margin-bottom:6px;padding-right:104px;min-height:28px}
+.crest svg{flex:none}
+.top h1{font-size:clamp(28px,8vw,40px);color:#fff}
+.top .sub{color:#d7e4dc;margin:6px 0 0;font-size:14px}
+.gear{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.sync{position:absolute;right:58px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.sync.spin svg{animation:rot 1s linear infinite}@keyframes rot{to{rotate:360deg}}
+.big{font:800 clamp(44px,13vw,60px) Archivo;color:var(--gold);line-height:1;letter-spacing:-.03em}
+.big.neg{color:#ff8a78}
+.jar{background:rgba(255,255,255,.08);border:1px solid rgba(226,179,63,.5);border-radius:16px;padding:14px;margin-top:12px}
+.meter{height:14px;border-radius:7px;background:rgba(255,255,255,.15);margin:10px 0 6px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.stats small{display:block;font-size:11px;color:#c9d8d0;text-transform:uppercase;letter-spacing:.04em}
+.stats b{font:800 19px Archivo;color:#fff}
+.syncline{font-size:12px;color:#b9ccc3;margin-top:10px}
+
+.wrap{padding:6px 16px 28px}
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px}
+.sec h2{font-size:22px;flex:1}
+.sec small{color:var(--mut);font-size:13px}
+.note{font-size:13px;color:var(--mut);margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;position:relative;overflow:hidden}
+.box{background:var(--pp2);border-radius:16px;padding:14px;margin:10px 0;position:relative}
+.btn{min-height:46px;border-radius:12px;border:0;background:var(--pp);color:#fff;font-weight:700;padding:0 16px}
+.btn.g{background:var(--gold);color:#1d1606}.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}.btn.r{background:var(--red)}
+.btn.s{min-height:38px;font-size:14px;padding:0 12px;border-radius:10px}
+.btn[disabled]{opacity:.55}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.hs::-webkit-scrollbar{display:none}
+.ch{flex:none;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.ch.on{background:var(--pp);color:#fff;border-color:var(--pp)}
+.stamp{position:absolute;right:12px;top:12px;border:3px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--bg) 85%,transparent);font:800 13px Archivo;padding:2px 8px;border-radius:6px;rotate:-8deg;letter-spacing:.04em;z-index:2}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}.stamp.gold{border-color:var(--gold);color:#b8860b}
+.price{position:absolute;left:10px;bottom:10px;background:var(--red);color:#fff;font:800 18px Archivo;border-radius:10px;padding:3px 9px;z-index:1}
+.price.free{background:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--pp2);white-space:nowrap}
+.tag.red{background:color-mix(in srgb,var(--red) 18%,transparent);color:light-dark(#8e1f10,#ffb4a6)}
+.tag.gold{background:color-mix(in srgb,var(--gold) 32%,transparent)}
+.split{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:12px 0 8px}
+.split i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0;padding:0;list-style:none}
+.leg li{display:flex;gap:8px;align-items:center;font-size:14px}.leg li i{width:14px;height:14px;border-radius:4px;flex:none}
+.leg b{margin-left:auto;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--pp2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:5px}
+.line{padding:9px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .t{display:flex;gap:8px;align-items:baseline}
+.line .t span{flex:1}
+.line .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.over{color:var(--red)}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{font:11px Inter;fill:var(--mut)}
+.chal{border-left:5px solid var(--amb)}
+.chal.l2{border-left-color:var(--red)}.chal.l0{border-left-color:var(--ok)}
+.chal h3{font-size:17px;margin-bottom:4px}
+.chal .stamp{position:static;display:inline-block;margin:0 0 8px}
+.chal p{margin:0;font-size:14px}
+/* photo cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--pp2)}
+.pic .ph,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .ph{display:flex;align-items:flex-start;padding:10px;color:#fff;font:700 15px Archivo}
+.pic .ph span{font-size:34px}
+.pic img{opacity:0;transition:opacity .4s}.pic img.ok{opacity:1}
+.pc .b{padding:8px 10px 10px}.pc h3{font-size:15px}.pc p{margin:3px 0 0;font-size:12.5px;color:var(--mut)}
+.wide .pic{aspect-ratio:16/9}
+/* transactions */
+.dayh{font:700 13px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 4px}
+.tx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.tx .e{width:40px;height:40px;border-radius:12px;background:var(--pp2);display:grid;place-items:center;font-size:20px}
+.tx>span:nth-child(2){overflow:hidden}
+.tx .m{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{display:block;color:var(--mut);font-size:12px}
+.tx .a{font:700 16px Inter;font-variant-numeric:tabular-nums}
+.tx .a.in{color:var(--ok)}
+.tx.want .e{background:color-mix(in srgb,var(--red) 16%,transparent)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:30;display:none}
+.sheet.open{display:block}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px 30px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.panel h2{font-size:24px;margin-bottom:6px}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--pp2);font-size:22px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cats button{height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14px}
+.cats button.on{background:var(--pp);color:#fff;border-color:var(--pp)}
+.lbl{font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
+input.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;margin:4px 0}
+textarea.f{min-height:110px;font:13px ui-monospace,monospace}
+label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 14px);translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:40;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block}
+/* ideas & pitches */
+.idea .pic{aspect-ratio:16/9}
+.idea .b{padding:12px 14px 14px}
+.idea h3{font-size:20px}
+.kv{margin:8px 0 0}.kv b{display:block;font-size:12px;color:var(--pp);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.kv p{margin:2px 0 0;font-size:14.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pitch .band{background:var(--pp);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font:800 13px Archivo;letter-spacing:.08em}
+.pitch .band span:last-child{color:var(--gold)}
+.ret{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;height:90px;margin-top:8px}
+.ret div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;font-weight:700}
+.ret i{display:block;width:70%;border-radius:6px 6px 0 0;background:var(--gold)}
+.ret div:first-child i{background:color-mix(in srgb,var(--gold) 50%,transparent)}.ret div:last-child i{background:var(--ok)}
+.months{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}.months i{width:22px;height:22px;border-radius:6px;background:var(--gold);display:grid;place-items:center;font:700 11px Inter;color:#1d1606;font-style:normal}
+/* week */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.days span{height:46px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.1;text-align:center;color:#fff}
+.days span.on{background:var(--gold);color:#1d1606}.days span.now{outline:2px solid var(--gold)}
+.dc{display:grid;grid-template-columns:110px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0}
+.dc .pic{aspect-ratio:auto;height:100%;min-height:120px}
+.dc .t{padding:10px 12px}
+.dc h3{font-size:17px}.dc .d{font:700 12px Inter;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
+.dc.done{opacity:.6}.dc.done h3{text-decoration:line-through}
+.dc.today{border:2px solid var(--gold)}
+.mapbox{background:#0b2c22;border-radius:14px;overflow:hidden;margin-top:12px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+
+<iframe id="go" class="off" src="../go/index.html" title="Go Somewhere"></iframe>
+<section class="view" id="v-money"></section>
+<section class="view" id="v-ideas" hidden></section>
+<section class="view" id="v-week" hidden></section>
+<section class="view" id="v-set" hidden></section>
+
+<nav class="tb" id="nav">
+ <button data-t="money"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6 6 4 3 8-8"/><path d="M3 20h18"/></svg></span>Money</button>
+ <button data-t="go"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg></span>Go Somewhere</button>
+ <button data-t="ideas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Ideas</button>
+ <button data-t="week"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Week</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="shade" id="shade"></div><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const N = window.MCN || window.MOCK;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = (n, c) => { const v = Math.abs(n); const s = c ? v.toFixed(2) : Math.round(v).toString(); const [a, b] = s.split('.'); return (n < 0 ? '-R' : 'R') + a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (b ? ',' + b : ''); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dShort = d => d.getDate() + ' ' + MON[d.getMonth()];
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const CREST = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2c3 3 4 6.5 4 10s-1 7-4 10c-3-3-4-6.5-4-10s1-7 4-10z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const GEAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const SYNC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>';
+
+const MC = window.MC = { d: null, tab: 'money', cbs: {}, ideasSeg: 'life', ideaStatus: 'new', busy: {}, gs: null };
+let CAT = {};
+
+// ---------- bridge helpers ----------
+function job(name, extra = '') {
+  return new Promise(res => { const id = 'j' + Date.now() + Math.random().toString(36).slice(2); MC.cbs[id] = res; N.run(name, id, extra || ''); });
+}
+MC.cb = (id, r) => { const f = MC.cbs[id]; delete MC.cbs[id]; if (f) f(r); };
+MC.refresh = () => {
+  try { MC.d = JSON.parse(N.data()); } catch (e) { toast('Could not load data: ' + e.message); return; }
+  if (MC.d.error) { toast(MC.d.error); return; }
+  CAT = {}; (MC.d.cats || []).forEach(c => CAT[c.key] = c);
+  publishBudget();
+  render();
+};
+MC.go = t => { go(t); };
+MC.back = () => {
+  if ($('#sheet').classList.contains('open')) { closeSheet(); return true; }
+  if (MC.tab === 'set') { go(MC.prev || 'money'); return true; }
+  if (MC.tab === 'go') { try { const w = $('#go').contentWindow; const sh = w.document.getElementById('sheet'); if (sh && sh.classList.contains('open')) { w.history.back(); return true; } } catch (e) {} }
+  if (MC.tab !== 'money') { go('money'); return true; }
+  return false;
+};
+window.MC_gsReady = gs => { MC.gs = gs; if (MC.d) render(); };
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
+
+async function runJob(name, label, extra) {
+  if (MC.busy[name]) return;
+  MC.busy[name] = true; render();
+  const r = await job(name, extra);
+  MC.busy[name] = false;
+  toast(r.msg || (r.ok ? 'Done' : 'Failed'));
+  MC.refresh();
+}
+
+// Go Somewhere's week split reads this, so it shows the real month.
+function publishBudget() {
+  const m = MC.d.month, p = MC.d.prefs.pots || {};
+  window.MC_BUD = [['Needs', m.needsBudget || 1, '#8aa39a'], ['Trip jar', p.trip || 0, '#0f4d3b'], ['Life & treats', (p.life || 0) + (p.treats || 0) + (p.gym || 0), '#e2b33f'], ['Buffer', p.buffer || 0, '#d93a26']];
+}
+
+// ---------- photos (Wikimedia Commons, cached) ----------
+const IMGC = (() => { try { return JSON.parse(localStorage.getItem('mc_img') || '{}'); } catch (e) { return {}; } })();
+const pending = {};
+function jsonp(url) {
+  return new Promise((res, rej) => {
+    const cb = 'j' + Math.random().toString(36).slice(2), s = document.createElement('script');
+    const t = setTimeout(() => { done(); rej(new Error('timeout')); }, 12000);
+    function done() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+    window[cb] = d => { done(); res(d); };
+    s.onerror = () => { done(); rej(new Error('net')); };
+    s.src = url + '&callback=' + cb; document.head.appendChild(s);
+  });
+}
+async function findPhoto(q) {
+  if (!q) return null;
+  if (q in IMGC) return IMGC[q];
+  if (pending[q]) return pending[q];
+  pending[q] = (async () => {
+    let url = null;
+    try {
+      const d = await jsonp('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|size&iiurlwidth=700');
+      const ims = Object.values((d.query || {}).pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => p.imageinfo && p.imageinfo[0]).filter(i => i && i.thumburl && i.width >= i.height * 0.9);
+      url = ims.length ? ims[0].thumburl : null;
+    } catch (e) { return null; }
+    IMGC[q] = url; try { localStorage.setItem('mc_img', JSON.stringify(IMGC)); } catch (e) {}
+    return url;
+  })();
+  return pending[q];
+}
+function pic(q, emoji, color, extra = '') {
+  const c = color || '#0f4d3b';
+  const has = IMGC[q];
+  return `<div class="pic" data-q="${esc(q || '')}"><div class="ph" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 40%,#000))"><span>${esc(emoji || '✨')}</span></div>${has ? `<img src="${esc(has)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}${extra}</div>`;
+}
+function paintPhotos(root) {
+  (root || document).querySelectorAll('.pic[data-q]').forEach(async el => {
+    const q = el.dataset.q; if (!q || el.querySelector('img')) return;
+    const u = await findPhoto(q); if (!u || el.querySelector('img')) return;
+    const im = new Image(); im.alt = ''; im.onload = () => im.classList.add('ok'); im.onerror = () => im.remove(); im.src = u;
+    el.insertBefore(im, el.children[1] || null);
+  });
+}
+// Go Somewhere life-list photo, if it has one.
+function lifePic(x, extra) {
+  const gs = MC.gs, u = gs && gs.LIMG[x.id], col = gs && gs.LC[x.cat] ? gs.LC[x.cat][1] : '#0f4d3b';
+  if (u) return `<div class="pic"><div class="ph" style="background:${col}"></div><img src="${esc(u)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">${extra || ''}</div>`;
+  return pic(x.mq || x.wt || x.name, '📍', col, extra);
+}
+
+// ---------- navigation ----------
+function go(t) {
+  if (t !== 'set') MC.prev = t;
+  MC.tab = t;
+  ['money', 'ideas', 'week', 'set'].forEach(k => $('#v-' + k).hidden = k !== t);
+  $('#go').classList.toggle('off', t !== 'go');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (t === 'set' ? MC.prev : t)));
+  if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
+  render();
+  const v = $('#v-' + t); if (v) v.scrollTop = 0;
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
+
+function head(title, crest, sub, inner) {
+  return `<header class="top"><button class="sync ${MC.busy.sync ? 'spin' : ''}" data-act="sync" aria-label="Check bank emails">${SYNC}</button><button class="gear" data-act="settings" aria-label="Settings">${GEAR}</button>
+  <div class="crest">${CREST}<span>${crest}</span></div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}${inner || ''}</header>`;
+}
+
+function render() {
+  if (!MC.d) return;
+  const t = MC.tab;
+  const v = $('#v-' + t); const keep = v ? v.scrollTop : 0;
+  if (t === 'money') renderMoney();
+  else if (t === 'ideas') renderIdeas();
+  else if (t === 'week') renderWeek();
+  else if (t === 'set') renderSettings();
+  if (v) { v.scrollTop = keep; paintPhotos(v); }
+}
+
+// =====================================================================
+// MONEY
+// =====================================================================
+function renderMoney() {
+  const d = MC.d, m = d.month, P = d.prefs;
+  const start = pd(m.start), end = pd(m.end); end.setDate(end.getDate() - 1);
+  const wantsCats = new Set(d.cats.filter(c => c.kind === 'WANT').map(c => c.key));
+  const needCats = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
+  const out = m.txns.filter(t => t.amount < 0 && (wantsCats.has(t.cat) || needCats.has(t.cat)));
+  const impulse = m.wantsSpent;
+  const savingPlan = m.pots.filter(p => p.saving).reduce((a, p) => a + p.plan, 0);
+  const free = m.leftover;
+  const used = Math.max(0, m.planned - free);
+
+  let h = head(`<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>`,
+    `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`,
+    m.salary > 0 ? `still yours after needs, out of <b>${R(m.planned)}</b> this month` : 'Open Settings ⚙ and paste your setup block to start.',
+    `<div class="meter" title="leftover used">
+       <i style="width:${m.planned > 0 ? Math.min(100, used / m.planned * 100) : 0}%;background:#ff8a78"></i>
+       <i style="width:${m.planned > 0 ? Math.max(0, free / m.planned * 100) : 0}%;background:linear-gradient(90deg,var(--gold),#f6d77c)"></i></div>
+     <div class="row" style="justify-content:space-between;font-size:13px;color:#d7e4dc"><span>Used on impulse: <b style="color:#ff8a78">${R(used)}</b></span><span>${m.daysLeft} days to salary</span></div>
+     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div><small>Bank balance</small><b>${m.balance == null ? '—' : R(m.balance)}</b></div><div><small>Needs paid</small><b>${m.needsBudget > 0 ? Math.round(m.needsSpent / m.needsBudget * 100) : 0}%</b></div></div>
+     <div class="syncline">${esc(d.sync.msg)}</div>`);
+
+  h += '<div class="wrap">';
+  if (!d.hasTxns) h += `<div class="box"><h3>No transactions yet</h3><p class="note">Connect Gmail in Settings ⚙, and import your 6-month statement file so the charts have history from day one.</p><button class="btn g" data-act="settings">Open Settings</button></div>`;
+
+  // 1. Where the salary went
+  const salary = m.salary || m.landed || 1;
+  const parts = [
+    ['Needs paid', m.needsSpent, '#8aa39a'],
+    ['Impulse & wants', impulse, '#d93a26'],
+    ['Still free', Math.max(0, free), '#e2b33f'],
+    ['Needs still to come', Math.max(0, m.needsBudget - m.needsSpent), 'color-mix(in srgb,#8aa39a 45%,transparent)'],
+  ];
+  const tot = parts.reduce((a, p) => a + p[1], 0) || 1;
+  h += `<div class="sec"><h2>Where ${R(salary)} is going</h2></div>
+   <div class="split">${parts.map(p => `<i style="width:${p[1] / tot * 100}%;background:${p[2]}"></i>`).join('')}</div>
+   <ul class="leg">${parts.map(p => `<li><i style="background:${p[2]}"></i>${p[0]}<b>${R(p[1])}</b></li>`).join('')}</ul>`;
+
+  // 2. Downhill chart
+  h += `<div class="sec"><h2>Watching it run downhill</h2></div><div class="card">${downhill(m, out, wantsCats)}
+   <div class="row" style="font-size:12.5px;color:var(--mut);gap:14px;margin-top:6px"><span><b style="color:var(--gold)">━</b> what's left of salary</span><span>┅ even pace to zero</span><span><b style="color:var(--red)">●</b> impulse buy over R150</span></div></div>`;
+
+  // 3. Day by day bars
+  h += `<div class="sec"><h2>Day by day</h2><small>needs vs impulse</small></div><div class="card">${dayBars(m, out, wantsCats)}</div>`;
+
+  // 4. Coach
+  h += `<div class="sec"><h2>Coach says</h2></div>`;
+  for (const c of m.challenges) {
+    const st = c.level === 2 ? '<span class="stamp">TOO MUCH</span>' : c.level === 1 ? '<span class="stamp gold">WATCH IT</span>' : '<span class="stamp ok">ON TRACK</span>';
+    h += `<div class="card chal l${c.level}">${st}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`;
+  }
+  for (const c of d.cards.coach.filter(c => c.status === 'new')) {
+    h += `<div class="card chal l2"><span class="stamp">COACH</span><h3>${esc(c.title)}</h3><p>${esc(c.d.text || '')}</p><div class="acts"><button class="btn s o" data-card="${c.id}" data-st="done">Got it</button></div></div>`;
+  }
+  h += `<button class="btn r" style="width:100%" data-act="coach" ${MC.busy.coach ? 'disabled' : ''}>${MC.busy.coach ? 'Reading your month…' : '🔥 Challenge my spending (AI)'}</button><p class="note">${esc(d.ai.status)}</p>`;
+
+  // 5. Missing out
+  h += missingOut(d);
+
+  // 6. Pots
+  h += `<div class="sec"><h2>Pots from your leftover</h2></div>`;
+  const potsWith = m.pots.filter(p => p.plan > 0 || p.used > 0);
+  if (!potsWith.length) h += `<p class="note">No pots yet. Set them in Settings ⚙.</p>`;
+  for (const p of potsWith) {
+    if (p.saving) {
+      const goal = p.key === 'trip' ? P.tripGoal : P.bufferGoal, have = (P.potSaved || {})[p.key] || 0;
+      const months = p.plan > 0 ? Math.ceil(Math.max(0, goal - have) / p.plan) : null;
+      const eta = months == null ? null : new Date(new Date().getFullYear(), new Date().getMonth() + months, 1);
+      h += `<div class="box"><div class="row" style="justify-content:space-between"><h3>${p.emoji} ${esc(p.label)}</h3><button class="btn s o" data-act="saved" data-k="${p.key}">Update</button></div>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:800 26px Archivo">${R(have)}</b><span class="note">of ${R(goal)}</span></div>
+        <div class="bar" style="height:14px"><i style="width:${Math.min(100, have / goal * 100)}%;background:${p.key === 'trip' ? 'var(--gold)' : '#4aa3df'}"></i></div>
+        <p class="note">${have >= goal ? 'Goal reached — go book it.' : months == null ? 'No monthly amount set.' : `${R(p.plan)} a month gets you there around <b>${['January','February','March','April','May','June','July','August','September','October','November','December'][eta.getMonth()]} ${eta.getFullYear()}</b>.`}</p></div>`;
+    } else {
+      const pct = p.plan > 0 ? p.used / p.plan : 1, col = pct > 1 ? 'var(--red)' : pct > (m.dayN / m.daysTotal) + .2 ? 'var(--amb)' : 'var(--ok)';
+      h += `<div class="line"><div class="t"><span>${p.emoji} <b>${esc(p.label)}</b></span><b class="${pct > 1 ? 'over' : ''}">${R(p.used)} / ${R(p.plan)}</b></div><div class="bar"><i style="width:${Math.min(100, pct * 100)}%;background:${col}"></i></div>
+        <div class="note">${p.used > p.plan ? `${R(p.used - p.plan)} over — that comes out of your trip money` : `${R(p.plan - p.used)} left for ${m.daysLeft} days`}</div></div>`;
+    }
+  }
+
+  // 7. Needs and wants
+  const prog = m.dayN / m.daysTotal;
+  const FIXED = new Set(['rent', 'insurance', 'wifi', 'tracker', 'claude', 'playstation']);
+  const wantMax = Math.max(1, ...m.wants.map(w => w.spent));
+  const lineRow = l => { const isWant = (CAT[l.key] || {}).kind === 'WANT';
+    const pct = l.budget > 0 ? l.spent / l.budget : isWant ? l.spent / wantMax : (l.spent > 0 ? 1 : 0);
+    const col = isWant && l.budget <= 0 ? 'color-mix(in srgb,var(--red) 75%,transparent)' : l.budget <= 0 ? 'var(--amb)' : pct > 1.02 ? 'var(--red)' : FIXED.has(l.key) ? 'var(--ok)' : pct > prog + .2 ? 'var(--amb)' : 'var(--ok)';
+    return `<div class="line"><div class="t"><span>${l.emoji} ${esc(l.label)}</span><b class="${pct > 1.02 && l.budget > 0 ? 'over' : ''}">${R(l.spent)}${l.budget > 0 ? ' / ' + R(l.budget) : ''}</b></div><div class="bar"><i style="width:${Math.min(100, pct * 100)}%;background:${col}"></i></div></div>`; };
+  h += `<div class="sec"><h2>Needs</h2><small>${R(m.needsSpent)} of ${R(m.needsBudget)}</small></div><div class="card">${m.needs.map(lineRow).join('') || '<p class="note">No needs set.</p>'}</div>`;
+  if (m.wants.length) h += `<div class="sec"><h2>Everything else</h2><small>${R(m.wantsSpent)}</small></div><div class="card">${m.wants.slice().sort((a, b) => b.spent - a.spent).map(lineRow).join('')}</div>`;
+
+  // 8. Gaps and unreadable
+  if (m.gaps.length) h += `<div class="sec"><h2>Possibly missing</h2></div><div class="card"><p class="note" style="margin-top:0">Two alerts in a row don't add up, so money moved without an email — usually a fee or debit order.</p>${m.gaps.slice(0, 6).map(g => `<div class="line"><div class="t"><span>…${esc(g.account)} · ${dShort(new Date(g.from))} → ${dShort(new Date(g.to))}</span><b class="${g.amount < 0 ? 'over' : 'ok'}">${R(g.amount, 1)}</b></div></div>`).join('')}</div>`;
+  if (d.unread.length) h += `<div class="sec"><h2>Bank emails I couldn't read</h2></div>${d.unread.slice(0, 4).map(u => `<div class="card"><p class="note" style="margin-top:0">${esc(new Date(u.ts).toLocaleString())}</p><p style="font-size:13px;margin:0">${esc(u.text.slice(0, 360))}</p><div class="acts"><button class="btn s o" data-unread="${esc(u.key)}">Dismiss</button></div></div>`).join('')}<p class="note">Send me a screenshot of these and I'll teach the app the format.</p>`;
+
+  // 9. Transactions
+  h += `<div class="sec"><h2>This month</h2><small>${m.txns.length} transactions</small></div>
+    <div class="row"><button class="btn s g" data-act="cash">+ Add a cash spend</button></div>`;
+  let last = '';
+  for (const t of m.txns.slice(0, MC.allTx ? 999 : 60)) {
+    const k = dayKey(t.ts);
+    if (k !== last) { const dd = new Date(t.ts); h += `<div class="dayh">${DOW[dd.getDay()]} ${dShort(dd)}</div>`; last = k; }
+    const c = CAT[t.cat] || { emoji: '❓', label: t.cat, kind: 'WANT' };
+    h += `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji}</span><span><span class="m">${esc(t.merchant)}</span><small>${esc(c.label)}${c.kind === 'WANT' ? ' · <b style="color:var(--red)">impulse</b>' : ''}</small></span><span class="a ${t.amount > 0 ? 'in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 1)}</span></button>`;
+  }
+  if (!MC.allTx && m.txns.length > 60) h += `<button class="btn o" style="width:100%;margin-top:10px" data-act="alltx">Show all ${m.txns.length}</button>`;
+  h += '</div>';
+  $('#v-money').innerHTML = h;
+}
+
+// Salary minus everything spent, day by day, against an even run-down.
+function downhill(m, out, wantsCats) {
+  const W = 360, H = 190, L = 44, T = 10, B = 24, Rr = 8;
+  const start = pd(m.start).getTime(), endT = pd(m.end).getTime(), span = endT - start;
+  const top = Math.max(m.salary || 0, m.landed || 0, 1);
+  const x = ts => L + (ts - start) / span * (W - L - Rr);
+  const sorted = out.slice().sort((a, b) => a.ts - b.ts);
+  let left = top; const pts = [[x(start), left]];
+  for (const t of sorted) { pts.push([x(t.ts), left]); left += t.amount; pts.push([x(t.ts), left]); }
+  const now = Math.min(Date.now(), endT); pts.push([x(now), left]);
+  const lo = Math.min(0, ...pts.map(p => p[1]));
+  const y = v => T + (top - v) / (top - lo) * (H - T - B);
+  let path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+  const area = path + ` L${x(now).toFixed(1)} ${y(lo).toFixed(1)} L${x(start).toFixed(1)} ${y(lo).toFixed(1)} Z`;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = lo + (top - lo) * i / 4; g += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v >= 1000 || v <= -1000 ? (v / 1000).toFixed(0) + 'k' : Math.round(v)}</text>`; }
+  // date ticks
+  for (let i = 0; i <= 4; i++) { const ts = start + span * i / 4; g += `<text x="${x(ts)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}">${dShort(new Date(ts))}</text>`; }
+  // today marker
+  g += `<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H - B}" stroke="var(--mut)" stroke-dasharray="2 3"/>`;
+  // impulse dots
+  let leftNow = top; let dots = '';
+  for (const t of sorted) { leftNow += t.amount; if (wantsCats.has(t.cat) && -t.amount >= 150) dots += `<circle cx="${x(t.ts).toFixed(1)}" cy="${y(leftNow).toFixed(1)}" r="5" fill="var(--red)" stroke="var(--card)" stroke-width="2"><title>${esc(t.merchant)} ${R(t.amount)}</title></circle>`; }
+  const ideal = `<line x1="${x(start)}" y1="${y(top)}" x2="${x(endT)}" y2="${y(0)}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/>`;
+  const ahead = left - top * (1 - (now - start) / span);
+  const label = `<text x="${W - Rr}" y="${T + 12}" text-anchor="end" style="font:700 12px Inter;fill:${ahead >= 0 ? 'var(--ok)' : 'var(--red)'}">${ahead >= 0 ? R(ahead) + ' ahead of pace' : R(-ahead) + ' behind pace'}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2b33f" stop-opacity=".45"/><stop offset="1" stop-color="#e2b33f" stop-opacity="0"/></linearGradient></defs>${g}${ideal}<path d="${area}" fill="url(#dg)"/><path d="${path}" fill="none" stroke="#e2b33f" stroke-width="3" stroke-linejoin="round"/>${dots}${label}</svg>`;
+}
+
+function dayBars(m, out, wantsCats) {
+  const W = 360, H = 150, L = 34, T = 8, B = 22;
+  const start = pd(m.start), n = m.daysTotal;
+  const days = Array.from({ length: n }, () => [0, 0]);
+  for (const t of out) { const i = Math.floor((new Date(dayKey(t.ts)).getTime() - new Date(dayKey(start.getTime())).getTime()) / 864e5); if (i >= 0 && i < n) days[i][wantsCats.has(t.cat) ? 1 : 0] += -t.amount; }
+  // Rent day dwarfs everything; cap the scale so small spends stay visible.
+  const vals = days.map(d => d[0] + d[1]).filter(v => v > 0).sort((a, b) => a - b);
+  const cap = vals.length ? Math.max(200, vals[Math.floor(vals.length * 0.9)] * 1.15) : 500;
+  const bw = (W - L - 4) / n;
+  let g = '';
+  for (let i = 0; i <= 2; i++) { const v = cap * i / 2, yy = T + (H - T - B) * (1 - i / 2); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L - 5}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  days.forEach((d, i) => {
+    const xx = L + 2 + i * bw, sc = v => Math.min(v, cap) / cap * (H - T - B);
+    const hn = sc(d[0]), hw = sc(Math.min(d[1], Math.max(0, cap - d[0])));
+    const base = H - B;
+    if (d[0] > 0) g += `<rect x="${xx + 1}" y="${base - hn}" width="${Math.max(2, bw - 2)}" height="${hn}" rx="2" fill="#8aa39a"/>`;
+    if (d[1] > 0) g += `<rect x="${xx + 1}" y="${base - hn - hw}" width="${Math.max(2, bw - 2)}" height="${hw}" rx="2" fill="var(--red)"/>`;
+    if (d[0] + d[1] > cap) g += `<text x="${xx + bw / 2}" y="${T + 9}" text-anchor="middle" style="font:700 9px Inter;fill:var(--ink)">▲</text>`;
+    if (i % 5 === 0) { const dd = new Date(start); dd.setDate(dd.getDate() + i); g += `<text x="${xx + bw / 2}" y="${H - 6}" text-anchor="middle">${dd.getDate()}</text>`; }
+  });
+  const imp = days.filter(d => d[1] > 0).length;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg><p class="note">Grey: needs · Red: impulse. Impulse spending on <b>${imp}</b> of ${Math.min(n, m.dayN)} days so far.${days.some(d => d[0] + d[1] > cap) ? ' ▲ = bigger day, bar cut off.' : ''}</p>`;
+}
+
+// What the impulse money of past months could have been, from Go Somewhere's real prices.
+function missingOut(d) {
+  const hist = d.history.filter(h => h.count > 5);
+  if (!hist.length) return '';
+  const W = 360, H = 170, L = 40, T = 10, B = 26;
+  const max = Math.max(...hist.map(h => h.needs + h.wants), 1);
+  const bw = (W - L) / hist.length;
+  let g = '';
+  hist.forEach((h, i) => {
+    const xx = L + i * bw + bw * .18, w = bw * .64, sc = v => v / max * (H - T - B);
+    const hn = sc(h.needs), hw = sc(h.wants), base = H - B;
+    g += `<rect x="${xx}" y="${base - hn}" width="${w}" height="${hn}" rx="3" fill="#8aa39a"/><rect x="${xx}" y="${base - hn - hw}" width="${w}" height="${hw}" rx="3" fill="var(--red)"/>`;
+    g += `<text x="${xx + w / 2}" y="${base - hn - hw - 4}" text-anchor="middle" style="font:700 10px Inter;fill:var(--red)">${R(h.wants).replace('R', '')}</text>`;
+    const sd = pd(h.start); g += `<text x="${xx + w / 2}" y="${H - 8}" text-anchor="middle">${MON[sd.getMonth()]}${h.complete ? '' : '*'}</text>`;
+  });
+  const done = hist.filter(h => h.complete);
+  const totalW = done.reduce((a, h) => a + h.wants, 0), avg = done.length ? totalW / done.length : 0;
+  let h = `<div class="sec"><h2>Have you been missing out?</h2></div><div class="card"><svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>
+    <p class="note">Each salary month: grey is needs, red is everything else. * = month still running or only partly recorded.</p>
+    ${done.length ? `<p style="margin:8px 0 0;font-size:15px">In ${done.length} full month${done.length > 1 ? 's' : ''}, <b class="over">${R(totalW)}</b> went on things outside your needs — about <b>${R(avg)}</b> a month.</p>` : ''}</div>`;
+  if (!totalW || !MC.gs) return h + (totalW ? '<p class="note">Open the Go Somewhere tab once so I can show what that money buys.</p>' : '');
+  const gs = MC.gs;
+  // A trip: the cheapest full trip in Go Somewhere.
+  const trips = gs.P.filter(p => !p.c.road).map(p => { const m = gs.cheapest(p); return { p, m, t: gs.cost(p, m).t }; }).sort((a, b) => a.t - b.t);
+  const pick = trips.find(o => o.p.c.reg === 'asia') || trips[0];
+  // Life list things that fit inside one average month of impulse spending.
+  let budget = avg; const fits = [], usedCat = {};
+  const cand = gs.L.filter(x => x.p >= 100 && x.p <= Math.min(3000, avg) && x.cat !== 'eve' && x.cat !== 'abr').sort((a, b) => b.p - a.p);
+  for (const pass of [1, 2]) for (const x of cand) {
+    if (fits.length >= 6 || fits.includes(x) || x.p > budget) continue;
+    if (pass === 1 && usedCat[x.cat]) continue;
+    fits.push(x); usedCat[x.cat] = 1; budget -= x.p;
+  }
+  h += `<div class="box"><h3 style="font-size:19px">That money could have been…</h3>
+    ${pick ? `<p style="margin:6px 0 10px">${totalW >= pick.t ? `${R(totalW)} was enough for <b>${(totalW / pick.t).toFixed(1).replace('.0', '')} full 7-day trips</b> to` : `${R(totalW)} is <b>${(totalW / pick.t * 100).toFixed(0)}%</b> of a full 7-day trip to`} <b>${esc(pick.p.name)}, ${esc(pick.p.c.n)}</b> — ${R(pick.t)} all-in, flights included, in ${gs.ML[pick.m - 1]}.</p>
+      <button class="pc wide" style="width:100%" data-gs="${pick.p.id}">${(() => { const u = gs.IMG[pick.p.id]; return u ? `<div class="pic"><div class="ph" style="background:var(--pp)"></div><img src="${esc(u)}" alt="" onload="this.classList.add('ok')"><span class="price">${R(pick.t)}</span></div>` : pic(pick.p.name + ' ' + pick.p.c.n, '✈️', '#0f4d3b', `<span class="price">${R(pick.t)}</span>`); })()}<div class="b"><h3>${esc(pick.p.name)}</h3><p>${esc(pick.p.line || '')}</p></div></button>` : ''}
+    ${fits.length ? `<p style="margin:14px 0 8px">Or <b>every single month</b>, all of these:</p><div class="grid">${fits.map(x => `<button class="pc" data-life="${x.id}">${lifePic(x, `<span class="price">${R(x.p)}</span>`)}<div class="b"><h3>${esc(x.name)}</h3></div></button>`).join('')}</div>` : ''}
+    <p class="note" style="margin-top:10px">Not to make you feel bad — to show what the R${Math.round(avg / 100) * 100 >= 1000 ? (Math.round(avg / 100) * 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : Math.round(avg)} a month can do when you point it somewhere.</p></div>`;
+  return h;
+}
+
+// =====================================================================
+// IDEAS (life ideas + pitches)
+// =====================================================================
+function lifeListText() {
+  if (!MC.gs) return '';
+  return MC.gs.L.filter(x => x.cat !== 'abr').slice(0, 60).map(x => `${x.name} R${x.p}`).join('; ');
+}
+function renderIdeas() {
+  const d = MC.d, seg = MC.ideasSeg, all = d.cards[seg === 'life' ? 'life' : 'pitch'];
+  const st = MC.ideaStatus, list = all.filter(c => c.status === st);
+  const counts = {}; all.forEach(c => counts[c.status] = (counts[c.status] || 0) + 1);
+  const left = d.month.planned;
+  let h = head(seg === 'life' ? 'Ideas for your leftover' : 'Pitches for your money',
+    'Shoot at targets far away · one or two will land',
+    seg === 'life' ? `About <b>${R(left)}</b> a month after needs. Approve what excites you, decline the rest — the next batch learns.`
+      : `Your investor budget is <b>${R(left)}</b> a month. Every pitch says how many months of saving it needs.`,
+    `<div class="hs" style="margin-top:12px"><button class="ch ${seg === 'life' ? 'on' : ''}" data-seg="life" style="${seg === 'life' ? 'background:var(--gold);color:#1d1606;border-color:var(--gold)' : 'background:none;color:#fff;border-color:rgba(255,255,255,.35)'}">✨ Life ideas</button><button class="ch ${seg === 'pitch' ? 'on' : ''}" data-seg="pitch" style="${seg === 'pitch' ? 'background:var(--gold);color:#1d1606;border-color:var(--gold)' : 'background:none;color:#fff;border-color:rgba(255,255,255,.35)'}">💼 Money pitches</button></div>`);
+  h += '<div class="wrap">';
+  const job = seg === 'life' ? 'life' : 'pitch';
+  h += `<button class="btn g" style="width:100%;margin-top:14px" data-act="${job}" ${MC.busy[job] ? 'disabled' : ''}>${MC.busy[job] ? 'Thinking up ideas…' : seg === 'life' ? '✨ Give me 6 new ideas (AI)' : '💼 Pitch me 3 ways to make money (AI)'}</button>
+    <p class="note">${esc(d.ai.status)}</p>`;
+  if (seg === 'life' && d.weekends.length) {
+    h += `<div class="sec"><h2>Long weekends coming</h2></div><div class="hs">${d.weekends.map(w => { const s = pd(w.start), e = pd(w.end); return `<div class="box" style="flex:0 0 170px;margin:0"><div style="font:800 17px Archivo;color:var(--red)">${dShort(s)} – ${dShort(e)}</div><b>${w.days} days off</b>${w.leave ? `<span class="tag gold" style="margin-left:6px">${w.leave} leave</span>` : ''}<p class="note">${esc(w.label)}</p></div>`; }).join('')}</div>`;
+  }
+  h += `<div class="hs" style="margin-top:14px">${[['new', 'New'], ['approved', 'Approved'], ['later', 'Later'], ['done', 'Done'], ['declined', 'Declined']].map(([k, l]) => `<button class="ch ${st === k ? 'on' : ''}" data-ist="${k}">${l} ${counts[k] || 0}</button>`).join('')}</div>`;
+  if (!list.length) h += `<div class="box" style="margin-top:14px;text-align:center"><p style="font-size:34px;margin:4px">${seg === 'life' ? '🎯' : '💡'}</p><p class="note">${st === 'new' ? (d.prefs.hasKey ? 'Tap the gold button for a fresh batch.' : 'Add your Claude key in Settings ⚙ to get ideas.') : 'Nothing here yet.'}</p>${seg === 'life' ? '<p class="note">Meanwhile the Go Somewhere tab has 100+ priced trips and things to do.</p>' : ''}</div>`;
+  for (const c of list) h += seg === 'life' ? ideaCard(c) : pitchCard(c, left);
+  h += '</div>';
+  $('#v-ideas').innerHTML = h;
+}
+const stampOf = s => s === 'approved' ? '<span class="stamp ok">APPROVED</span>' : s === 'declined' ? '<span class="stamp">DECLINED</span>' : s === 'later' ? '<span class="stamp gold">LATER</span>' : s === 'done' ? '<span class="stamp ok">DONE ✓</span>' : '';
+function actions(c) {
+  const b = [];
+  if (c.status !== 'approved' && c.status !== 'done') b.push(`<button class="btn s" data-card="${c.id}" data-st="approved">Approve</button>`);
+  if (c.status === 'new') b.push(`<button class="btn s o" data-card="${c.id}" data-st="later">Later</button>`);
+  if (c.status === 'approved') b.push(`<button class="btn s g" data-card="${c.id}" data-st="done">I did it ✓</button>`);
+  if (c.status !== 'declined') b.push(`<button class="btn s o" data-card="${c.id}" data-st="declined">Decline</button>`);
+  return `<div class="acts">${b.join('')}</div>`;
+}
+function ideaCard(c) {
+  const x = c.d, cost = +x.cost || 0;
+  const typeCol = { 'this-week': '#2f7a3b', trip: '#0f4d3b', 'save-up': '#b8860b', gear: '#6b4fa0', wild: '#b0397a' }[x.type] || '#0f4d3b';
+  const kv = [['When', x.when], ['Why', x.why], ['How to afford it', x.how_to_afford], ['First step', x.first_step]].filter(p => p[1]);
+  return `<div class="card idea" style="padding:0">${stampOf(c.status)}${pic(x.photo || c.title, x.emoji, typeCol, `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
+    <div class="b"><div class="row"><span class="tag">${esc((x.type || 'idea').replace('-', ' '))}</span>${x.months_to_save ? `<span class="tag gold">save ${x.months_to_save} month${x.months_to_save == 1 ? '' : 's'}</span>` : ''}</div>
+    <h3 style="margin-top:8px">${esc(x.emoji || '')} ${esc(c.title)}</h3>
+    <div class="kv">${kv.map(([k, v]) => `<b>${k}</b><p>${esc(v)}</p>`).join('')}</div>${actions(c)}</div></div>`;
+}
+function pitchCard(c, left) {
+  const x = c.d, lo = +x.return_low || 0, li = +x.return_likely || 0, hi = +x.return_high || 0, mx = Math.max(lo, li, hi, 1);
+  const months = +x.months_to_save || (left > 0 ? Math.ceil((+x.start_cost || 0) / left) : 0);
+  const kv = [['The idea', x.idea], ['Why you', x.why_you], ['30-day test', x.test_30_days], ['Risk', x.risk], ['First step', x.first_step]].filter(p => p[1]);
+  return `<div class="card idea pitch" style="padding:0"><div class="band"><span>PITCH #${c.id}</span><span>${R(+x.start_cost || 0)} TO START</span></div>${stampOf(c.status)}
+   ${pic(x.photo || c.title, x.emoji || '💼', '#6b4fa0')}
+   <div class="b"><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>
+   <div class="lbl">Save for</div><div class="months">${Array.from({ length: Math.min(months, 12) }, (_, i) => `<i>${i + 1}</i>`).join('')}${months > 12 ? `<span class="note">+${months - 12}</span>` : ''}<span class="note" style="margin-left:6px">${months} month${months == 1 ? '' : 's'} of your leftover</span></div>
+   <div class="lbl">Could return ${esc(x.return_period || '')}</div>
+   <div class="ret">${[['Low', lo], ['Likely', li], ['High', hi]].map(([k, v]) => `<div><span>${R(v)}</span><i style="height:${Math.max(4, v / mx * 60)}px"></i><small style="color:var(--mut);font-weight:500">${k}</small></div>`).join('')}</div>
+   <div class="kv">${kv.map(([k, v]) => `<b>${k}</b><p>${esc(v)}</p>`).join('')}</div>${actions(c)}</div></div>`;
+}
+
+// =====================================================================
+// WEEK
+// =====================================================================
+function renderWeek() {
+  const d = MC.d, today = dayKey(Date.now());
+  const plan = d.cards.week.filter(c => c.day >= today).sort((a, b) => a.day < b.day ? -1 : 1);
+  const mv = d.moves, loop = mv && mv.loop && mv.points >= 20;
+  const potLeft = d.month.pots.filter(p => !p.saving).reduce((a, p) => a + Math.max(0, p.plan - p.used), 0);
+  const dots = []; for (let i = 0; i < 7; i++) { const dd = new Date(); dd.setDate(dd.getDate() + i); const k = dayKey(dd.getTime()); const c = plan.find(p => p.day === k); dots.push(`<span class="${c && c.status === 'done' ? 'on' : ''} ${i === 0 ? 'now' : ''}">${DOW[dd.getDay()]}<br>${dd.getDate()}</span>`); }
+  let h = head(loop ? 'Same loop, buddy' : 'Your next 7 days',
+    'Life outside home → work → home',
+    mv ? esc(mv.text) : 'Turn on movement in Settings ⚙ and I\'ll notice when it\'s only home and work.',
+    `<div class="days">${dots.join('')}</div><p class="sub">Spending pots left this month: <b style="color:var(--gold)">${R(potLeft)}</b>. One thing a day — swap or skip anything.</p>`);
+  h += '<div class="wrap">';
+  if (d.points.length >= 5) h += `<div class="sec"><h2>Where you've been</h2><small>last 7 days</small></div>${pointsMap(d)}`;
+
+  // tonight from Go Somewhere's evening list
+  if (MC.gs) {
+    const eves = MC.gs.L.filter(x => x.cat === 'eve');
+    if (!MC.tonight || !eves.includes(MC.tonight)) MC.tonight = eves[Math.floor(Math.random() * eves.length)];
+    const x = MC.tonight;
+    if (x) h += `<div class="sec"><h2>Tonight, after 17:30</h2></div><button class="dc" style="width:100%;text-align:left;padding:0" data-life="${x.id}">${lifePic(x, `<span class="price ${x.p ? '' : 'free'}">${x.p ? R(x.p) : 'Free'}</span>`)}<div class="t"><h3>${esc(x.name)}</h3><p class="note">${esc(x.line)}</p></div></button><button class="btn o s" data-act="tonight">Another idea</button>`;
+  }
+
+  h += `<div class="sec"><h2>The plan</h2></div><div class="row"><button class="btn g" data-act="week" ${MC.busy.week ? 'disabled' : ''}>${MC.busy.week ? 'Planning…' : '🗓 Plan my week (AI)'}</button><button class="btn o" data-act="quickweek">Quick plan (free)</button></div><p class="note">${esc(d.ai.status)}</p>`;
+  for (const c of plan) {
+    const x = c.d, dd = pd(c.day), isToday = c.day === today, cost = +x.cost || 0;
+    h += `<div class="dc ${c.status === 'done' ? 'done' : ''} ${isToday ? 'today' : ''}">${pic(x.photo || (x.where && x.where.indexOf('km') < 0 ? x.where : c.title + ' Cape Town'), x.emoji, '#0f4d3b', `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
+      <div class="t"><div class="d">${isToday ? 'Today · ' : ''}${DOW[dd.getDay()]} ${dShort(dd)}</div><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}
+      <div class="acts">${c.status !== 'done' ? `<button class="btn s" data-card="${c.id}" data-st="done">Did it ✓</button>` : ''}<button class="btn s o" data-swap="${c.id}">Swap</button>${c.status === 'new' ? `<button class="btn s o" data-card="${c.id}" data-st="declined">Skip</button>` : ''}</div></div></div>`;
+  }
+
+  // nearby
+  h += `<div class="sec"><h2>Places near home</h2></div>`;
+  const hasHome = d.prefs.homeLat !== 0 || d.points.length;
+  if (!hasHome) h += `<p class="note">I need your home spot first: turn on movement in Settings ⚙, or open Settings and tap “Use my current spot as home”.</p>`;
+  else h += `<p class="note">Real places from OpenStreetMap. Red tag = petrol for the round trip at ${R(d.prefs.petrolPrice, 1)}/L. Tap to open in Maps.</p><button class="btn o s" data-act="nearby" ${MC.busy.nearby ? 'disabled' : ''}>${MC.busy.nearby ? 'Searching the map…' : d.nearby.length ? 'Refresh places' : 'Find places near me'}</button>`;
+  if (d.nearby.length) {
+    const buckets = [['Under R30 petrol', p => p.petrol < 30], ['R30 – R100 petrol', p => p.petrol >= 30 && p.petrol <= 100], ['Day trips', p => p.petrol > 100]];
+    for (const [t, f] of buckets) {
+      const l = d.nearby.filter(f); if (!l.length) continue;
+      const seed = new Date().getDate(); const pickL = l.map((p, i) => [((i * 7919 + seed * 31) % 97), p]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(a => a[1]).sort((a, b) => a.km - b.km);
+      h += `<h3 style="margin:16px 0 8px;font-size:17px">${t}</h3><div class="grid">${pickL.map(p => `<button class="pc" data-map="${p.lat},${p.lng}" data-name="${esc(p.name)}">${pic(p.name + ' ' + (d.prefs.homeArea.split(',').pop() || 'Cape Town').trim(), p.emoji, '#1a8fb0', `<span class="price">${R(p.petrol)}</span>`)}<div class="b"><h3>${esc(p.name)}</h3><p>${esc(p.type)} · ${Math.round(p.km)} km</p></div></button>`).join('')}</div>`;
+    }
+  }
+  h += '</div>';
+  $('#v-week').innerHTML = h;
+}
+
+function pointsMap(d) {
+  const pts = d.points; const W = 360, H = 200, pad = 18;
+  let la0 = Math.min(...pts.map(p => p[0])), la1 = Math.max(...pts.map(p => p[0])), lo0 = Math.min(...pts.map(p => p[1])), lo1 = Math.max(...pts.map(p => p[1]));
+  const sp = Math.max(la1 - la0, (lo1 - lo0) * .85, 0.01); const cla = (la0 + la1) / 2, clo = (lo0 + lo1) / 2;
+  la0 = cla - sp / 2; la1 = cla + sp / 2; lo0 = clo - sp / .85 / 2; lo1 = clo + sp / .85 / 2;
+  const X = lo => pad + (lo - lo0) / (lo1 - lo0) * (W - pad * 2), Y = la => pad + (la1 - la) / (la1 - la0) * (H - pad * 2);
+  // count visits per ~300 m cell
+  const cell = {}; pts.forEach(p => { const k = (Math.round(p[0] / .003)) + ':' + (Math.round(p[1] / .003)); (cell[k] = cell[k] || []).push(p); });
+  const cells = Object.values(cell).sort((a, b) => b.length - a.length);
+  let g = `<rect width="${W}" height="${H}" fill="#0b2c22"/>`;
+  for (let i = 1; i < 6; i++) g += `<line x1="${W * i / 6}" x2="${W * i / 6}" y1="0" y2="${H}" stroke="#16402f"/><line y1="${H * i / 6}" y2="${H * i / 6}" x1="0" x2="${W}" stroke="#16402f"/>`;
+  g += `<polyline points="${pts.map(p => X(p[1]).toFixed(1) + ',' + Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="#e2b33f" stroke-opacity=".35" stroke-width="1.5"/>`;
+  cells.forEach((c, i) => { const la = c.reduce((a, p) => a + p[0], 0) / c.length, lo = c.reduce((a, p) => a + p[1], 0) / c.length; const r = Math.min(18, 4 + Math.sqrt(c.length) * 1.6);
+    g += `<circle cx="${X(lo)}" cy="${Y(la)}" r="${r}" fill="${i === 0 ? '#e2b33f' : i === 1 ? '#5db8f5' : '#d93a26'}" fill-opacity=".85"/>`;
+    if (i < 2) { const right = X(lo) > W * .6; g += `<text x="${right ? X(lo) - r - 4 : X(lo) + r + 4}" y="${Y(la) + 4}" text-anchor="${right ? 'end' : 'start'}" style="font:700 12px Inter;fill:#fff">${i === 0 ? '🏠 most time' : '💼 2nd place'}</text>`; } });
+  const others = d.moves ? d.moves.others : 0;
+  return `<div class="mapbox"><svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg></div><p class="note">${others ? `${others} other place${others > 1 ? 's' : ''} where you stopped this week.` : 'No stops outside your two main places this week.'} Points stay on your phone.</p>`;
+}
+
+// =====================================================================
+// SETTINGS
+// =====================================================================
+function renderSettings() {
+  const d = MC.d, P = d.prefs;
+  const num = (k, v) => `<input class="f" inputmode="decimal" data-pref="${k}" value="${v ? v : ''}">`;
+  let h = `<header class="top"><button class="gear" data-act="close-set" aria-label="Close">✕</button><div class="crest">${CREST}<span>Money Coach · settings</span></div><h1>Set it up once</h1><p class="sub">Everything saves as you type. Secrets stay encrypted on this phone.</p></header><div class="wrap">`;
+  h += `<div class="sec"><h2>1 · Setup paste</h2></div><div class="card"><p class="note" style="margin-top:0">Paste the block from Claude: salary, budgets, pots, shop rules. Paste again any time.</p><textarea class="f" id="paste" placeholder='{"salary": ...}'></textarea><button class="btn g" data-act="apply">Apply</button></div>`;
+  h += `<div class="sec"><h2>2 · Bank alerts from Gmail</h2></div><div class="card">
+    <p class="note" style="margin-top:0">Uses a Gmail <b>app password</b> (not your normal one) and only searches emails from Standard Bank. Make one at myaccount.google.com/apppasswords — needs 2-Step Verification on.</p>
+    <label class="fl">Gmail address</label><input class="f" data-pref="gmail" value="${esc(P.gmail)}" autocomplete="off">
+    <label class="fl">16-letter app password ${P.hasPass ? '<span class="ok">✓ saved</span>' : ''}</label><input class="f" type="password" data-secret="gmailPass" placeholder="${P.hasPass ? '•••• •••• •••• ••••' : 'abcd efgh ijkl mnop'}">
+    <div class="row"><button class="btn" data-act="sync-full" ${MC.busy.sync ? 'disabled' : ''}>${MC.busy.sync ? 'Checking…' : 'Connect & sync'}</button><button class="btn o" data-act="open-apppw">Get app password</button></div>
+    <p class="note">${esc(d.sync.msg)}</p>
+    <div class="setrow"><span>Background sync allowed ${d.battery ? '<span class="ok">✓</span>' : ''}</span>${d.battery ? '' : '<button class="btn s o" data-perm="battery">Allow</button>'}</div>
+    <div class="setrow"><span>Spending alerts (notifications)</span><button class="btn s o" data-perm="notifications">Allow</button></div></div>`;
+  h += `<div class="sec"><h2>3 · Your history</h2></div><div class="card"><p class="note" style="margin-top:0">Import the statement file Claude made for you (CSV: date, description, amount, balance). It fills the charts with your past months. Importing twice adds nothing twice.</p><button class="btn g" data-act="import">Import statement CSV</button></div>`;
+  h += `<div class="sec"><h2>4 · Claude (ideas, pitches, coach)</h2></div><div class="card"><p class="note" style="margin-top:0">Your own API key from console.anthropic.com. Billed per use, separate from your subscription. The app stops at your cap.</p>
+    <label class="fl">Claude API key ${P.hasKey ? '<span class="ok">✓ saved</span>' : ''}</label><input class="f" type="password" data-secret="claudeKey" placeholder="${P.hasKey ? '•••••••• (saved)' : 'sk-ant-...'}">
+    <div class="two"><div><label class="fl">Monthly cap (R)</label>${num('aiCap', P.aiCap)}</div><div><label class="fl">Rands per US$</label>${num('zarUsd', P.zarUsd)}</div></div>
+    <p class="note">${esc(d.ai.status)}</p></div>`;
+  h += `<div class="sec"><h2>5 · Salary & budget</h2></div><div class="card">
+    <div class="two"><div><label class="fl">Salary after tax</label>${num('salary', P.salary)}</div><div><label class="fl">Salary day</label>${num('salaryDay', P.salaryDay)}</div></div>
+    <div class="two"><div><label class="fl">Your accounts (last 4)</label><input class="f" data-pref="accounts" value="${esc(P.accounts)}"></div><div><label class="fl">Savings account</label><input class="f" data-pref="savingsAccount" value="${esc(P.savingsAccount)}"></div></div>
+    <div class="lbl">Needs a month</div><div class="two">${d.cats.filter(c => c.kind === 'NEED').map(c => `<div><label class="fl">${c.emoji} ${esc(c.label)}</label><input class="f" inputmode="decimal" data-budget="${c.key}" value="${P.budgets[c.key] || ''}"></div>`).join('')}</div>
+    <div class="lbl">Pots from the leftover</div><div class="two">${[['trip', '✈️ Trip fund'], ['buffer', '🛟 Buffer'], ['life', '🎣 Life now'], ['treats', '🍔 Treats'], ['gym', '🥊 Gym']].map(([k, l]) => `<div><label class="fl">${l}</label><input class="f" inputmode="decimal" data-pot="${k}" value="${(P.pots || {})[k] || ''}"></div>`).join('')}</div>
+    <div class="two"><div><label class="fl">Trip goal</label>${num('tripGoal', P.tripGoal)}</div><div><label class="fl">Buffer goal</label>${num('bufferGoal', P.bufferGoal)}</div></div>
+    <div class="two"><div><label class="fl">Leave days left</label>${num('leaveDays', P.leaveDays)}</div><div></div></div></div>`;
+  h += `<div class="sec"><h2>6 · About you</h2></div><div class="card"><label class="fl">About me (the AI reads this)</label><textarea class="f" style="font:15px Inter" data-pref="about">${esc(P.about)}</textarea><label class="fl">Where you live</label><input class="f" data-pref="homeArea" value="${esc(P.homeArea)}"></div>`;
+  h += `<div class="sec"><h2>7 · Movement & places</h2></div><div class="card">
+    <div class="setrow"><span><b>Notice home → work → home</b><br><small class="note">A location point every ~15 min, kept on this phone.</small></span>${P.movesOn ? '<button class="btn s o" data-act="moves-off">Turn off</button>' : '<button class="btn s" data-perm="location">Turn on</button>'}</div>
+    ${P.movesOn && !d.bgLocation ? '<div class="setrow"><span class="over">Set Location to “Allow all the time”</span><button class="btn s o" data-perm="appsettings">Open</button></div>' : ''}
+    <div class="setrow"><span>Home spot ${P.homeLat ? `<span class="ok">✓ set</span>` : ''}</span><button class="btn s o" data-act="home">Use my current spot</button></div>
+    <div class="two"><div><label class="fl">Petrol R/litre</label>${num('petrolPrice', P.petrolPrice)}</div><div><label class="fl">Car L/100 km</label>${num('l100', P.l100)}</div></div></div>`;
+  h += `<p class="note" style="margin-top:20px">Money Coach · reads Standard Bank alert emails · prices in Go Somewhere are estimates.</p></div>`;
+  $('#v-set').innerHTML = h;
+}
+
+// =====================================================================
+// SHEETS
+// =====================================================================
+function openSheet(html) { $('#panel').innerHTML = '<button class="x" data-act="close">×</button>' + html; $('#sheet').classList.add('open'); paintPhotos($('#panel')); }
+function closeSheet() { $('#sheet').classList.remove('open'); }
+$('#shade').addEventListener('click', closeSheet);
+
+function catButtons(sel) {
+  const groups = [['NEED', 'Needs'], ['WANT', 'Wants (impulse)'], ['INCOME', 'Money in'], ['MOVE', 'Between my accounts']];
+  return groups.map(([k, l]) => `<div class="lbl">${l}</div><div class="cats">${MC.d.cats.filter(c => c.kind === k).map(c => `<button data-pick="${c.key}" class="${c.key === sel ? 'on' : ''}">${c.emoji} ${esc(c.label)}</button>`).join('')}</div>`).join('');
+}
+function txSheet(id) {
+  const t = MC.d.month.txns.find(x => x.id == id); if (!t) return;
+  MC.sel = { id: t.id, cat: t.cat, merchant: t.merchant, always: true };
+  openSheet(`<h2>${R(t.amount, 1)}</h2><p style="margin:0;font-weight:600">${esc(t.merchant)}</p><p class="note">${esc(new Date(t.ts).toLocaleString())}${t.account ? ' · …' + esc(t.account) : ''}${t.balance != null ? ' · balance after ' + R(t.balance, 1) : ''}</p>
+   ${t.raw ? `<p class="note" style="background:var(--pp2);padding:8px 10px;border-radius:10px">${esc(t.raw)}</p>` : ''}
+   <div id="catbox">${catButtons(t.cat)}</div>
+   <label class="setrow"><span>Always use this for “${esc(t.merchant)}”</span><input type="checkbox" id="always" checked style="width:24px;height:24px"></label>
+   <div class="row" style="margin-top:12px"><button class="btn g" data-act="savecat">Save</button>${t.source === 'manual' ? `<button class="btn r" data-act="deltx">Delete</button>` : ''}</div>`);
+}
+function cashSheet() {
+  MC.sel = { cat: 'treats' };
+  openSheet(`<h2>Add a cash spend</h2><p class="note">Cash doesn't send a bank alert, so add it here.</p><label class="fl">Amount (R)</label><input class="f" id="camt" inputmode="decimal"><label class="fl">What was it?</label><input class="f" id="cwhat"><div id="catbox">${catButtons('treats')}</div><button class="btn g" data-act="savecash" style="margin-top:10px">Add</button>`);
+}
+function savedSheet(k) {
+  const have = (MC.d.prefs.potSaved || {})[k] || 0;
+  openSheet(`<h2>${k === 'trip' ? '✈️ Trip fund' : '🛟 Buffer'}: saved so far</h2><p class="note">What's sitting in your savings account for this.</p><input class="f" id="savedv" inputmode="decimal" value="${Math.round(have)}"><button class="btn g" data-act="savesaved" data-k="${k}">Save</button>`);
+}
+
+// =====================================================================
+// EVENTS
+// =====================================================================
+let saveT = null; const pendingPrefs = {};
+function queuePref(obj) {
+  for (const [k, v] of Object.entries(obj)) { if (typeof v === 'object') pendingPrefs[k] = Object.assign(pendingPrefs[k] || {}, v); else pendingPrefs[k] = v; }
+  clearTimeout(saveT); saveT = setTimeout(() => { N.savePrefs(JSON.stringify(pendingPrefs)); for (const k in pendingPrefs) delete pendingPrefs[k]; MC.d = JSON.parse(N.data()); publishBudget(); }, 500);
+}
+document.addEventListener('input', e => {
+  const el = e.target, v = el.value;
+  const n = parseFloat(String(v).replace(',', '.').replace(/\s/g, ''));
+  if (el.dataset.pref) { const k = el.dataset.pref; const isNum = !['gmail', 'accounts', 'savingsAccount', 'about', 'homeArea'].includes(k); queuePref({ [k]: isNum ? (isNaN(n) ? 0 : n) : v }); }
+  else if (el.dataset.budget) queuePref({ budgets: { [el.dataset.budget]: isNaN(n) ? 0 : n } });
+  else if (el.dataset.pot) queuePref({ pots: { [el.dataset.pot]: isNaN(n) ? 0 : n } });
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.secret && el.value.trim()) { N.setSecret(el.dataset.secret, el.value.trim()); el.value = ''; toast('Saved securely'); MC.refresh(); }
+  if (el.id === 'always' && MC.sel) MC.sel.always = el.checked;
+});
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const pick = t.closest('[data-pick]'); if (pick) { MC.sel.cat = pick.dataset.pick; document.querySelectorAll('#catbox [data-pick]').forEach(b => b.classList.toggle('on', b === pick)); return; }
+  const tx = t.closest('[data-tx]'); if (tx) return txSheet(tx.dataset.tx);
+  const cd = t.closest('[data-card]'); if (cd) { N.card(+cd.dataset.card, cd.dataset.st); toast({ approved: 'Approved — it\'s on your list', declined: 'Declined. Next batch learns from it.', later: 'Saved for later', done: 'Stamped! 🎉' }[cd.dataset.st] || 'Saved'); MC.refresh(); return; }
+  const sw = t.closest('[data-swap]'); if (sw) { N.swapDay(+sw.dataset.swap); MC.refresh(); return; }
+  const ur = t.closest('[data-unread]'); if (ur) { N.dismissUnread(ur.dataset.unread); MC.refresh(); return; }
+  const sg = t.closest('[data-seg]'); if (sg) { MC.ideasSeg = sg.dataset.seg; MC.ideaStatus = 'new'; render(); return; }
+  const is = t.closest('[data-ist]'); if (is) { MC.ideaStatus = is.dataset.ist; render(); return; }
+  const mp = t.closest('[data-map]'); if (mp) { const [la, lo] = mp.dataset.map.split(','); N.map(+la, +lo, mp.dataset.name); return; }
+  const lf = t.closest('[data-life]'); if (lf) { go('go'); try { const w = $('#go').contentWindow; w.GS.tab('life'); w.GS.openLife(lf.dataset.life); } catch (err) {} return; }
+  const gp = t.closest('[data-gs]'); if (gp) { go('go'); try { const w = $('#go').contentWindow; w.GS.tab('trips'); w.GS.open(gp.dataset.gs); } catch (err) {} return; }
+  const pm = t.closest('[data-perm]'); if (pm) { N.permission(pm.dataset.perm); return; }
+  const a = t.closest('[data-act]'); if (!a) return;
+  switch (a.dataset.act) {
+    case 'settings': go('set'); break;
+    case 'close-set': go(MC.prev || 'money'); break;
+    case 'close': closeSheet(); break;
+    case 'sync': runJob('sync'); break;
+    case 'sync-full': runJob('sync', '', 'full'); break;
+    case 'coach': runJob('coach'); break;
+    case 'life': runJob('life', '', lifeListText()); break;
+    case 'pitch': runJob('pitch'); break;
+    case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
+    case 'quickweek': runJob('quickweek'); break;
+    case 'nearby': runJob('nearby'); break;
+    case 'tonight': MC.tonight = null; render(); break;
+    case 'alltx': MC.allTx = true; render(); break;
+    case 'cash': cashSheet(); break;
+    case 'saved': savedSheet(a.dataset.k); break;
+    case 'savesaved': { const v = parseFloat($('#savedv').value.replace(',', '.')); if (!isNaN(v)) N.setSaved(a.dataset.k, v); closeSheet(); MC.refresh(); break; }
+    case 'savecat': N.setCategory(+MC.sel.id, MC.sel.merchant, MC.sel.cat, $('#always').checked); closeSheet(); toast('Saved'); MC.refresh(); break;
+    case 'deltx': N.deleteTxn(+MC.sel.id); closeSheet(); MC.refresh(); break;
+    case 'savecash': { const v = parseFloat($('#camt').value.replace(',', '.')); if (v > 0) { N.addCash(v, $('#cwhat').value, MC.sel.cat); closeSheet(); toast('Added'); MC.refresh(); } else toast('Type the amount first'); break; }
+    case 'apply': { const r = N.applySetup($('#paste').value); toast(r); if (!r.startsWith('ERROR')) { $('#paste').value = ''; MC.refresh(); } break; }
+    case 'import': { const id = 'imp' + Date.now(); MC.cbs[id] = r => { toast(r.msg); MC.refresh(); }; N.importCsv(id); break; }
+    case 'open-apppw': N.open('https://myaccount.google.com/apppasswords'); break;
+    case 'moves-off': N.movesOff(); MC.refresh(); break;
+    case 'home': toast(N.setHome() ? 'Home set to your last known spot' : 'No location yet — turn on movement first and wait 15 minutes'); MC.refresh(); break;
+  }
+});
+
+// ---------- start ----------
+MC.refresh();
+const startTab = location.hash.slice(1);
+go(['money', 'go', 'ideas', 'week', 'set'].includes(startTab) ? startTab : (MC.d && !MC.d.setup ? 'set' : 'money'));
+</script>
+</body>
+</html>
