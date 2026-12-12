@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.launch
 import za.co.moneycoach.data.Cats
 import za.co.moneycoach.data.Prefs
@@ -60,13 +59,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var syncing by remember { mutableStateOf(false) }
     var pasteMsg by remember { mutableStateOf("") }
     var paste by remember { mutableStateOf("") }
-    var listenerOn by remember { mutableStateOf(false) }
     var movesOn by remember { mutableStateOf(Prefs.movesOn) }
     var version by remember { mutableStateOf(0) } // forces fields to re-read after a paste
     var batteryOk by remember { mutableStateOf(false) }
 
     LaunchedEffect(tick) {
-        listenerOn = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
         batteryOk = ctx.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(ctx.packageName) == true
         syncMsg = Prefs.lastSyncMsg
     }
@@ -121,11 +118,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
             Note(syncMsg, if (syncMsg.startsWith("Synced")) Mc.green else MaterialTheme.colorScheme.onSurfaceVariant)
             VSpace(8)
-            Text(if (listenerOn) "⚡ Instant alerts: on" else "⚡ Instant alerts: off", fontWeight = FontWeight.Bold)
-            Note("Without this the app checks every 15 minutes. With it, the app fetches the email the moment Gmail shows the bank notification.")
-            if (!listenerOn) OutlinedButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) {
-                Text("Allow notification access")
-            }
+            Note("The app checks for new bank emails every 15 minutes, and every time you open it.")
             VSpace(6)
             if (!batteryOk) {
                 Note("Samsung may pause background syncing. Let it run:")

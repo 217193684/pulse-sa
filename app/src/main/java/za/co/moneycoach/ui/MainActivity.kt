@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import za.co.moneycoach.data.Prefs
+import za.co.moneycoach.sync.Jobs
 import za.co.moneycoach.sync.MailSync
 
 class MainActivity : ComponentActivity() {
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Fresh data whenever you open the app, if the last check is older than 2 minutes.
+        if (Prefs.isSetup && System.currentTimeMillis() - Prefs.lastSync > 2 * 60_000L) Jobs.syncNow(this)
         Bus.bump()
     }
 }

@@ -29,16 +29,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Hears the Gmail notification for a Standard Bank email and fetches it straight away -->
-        <service
-            android:name=".sync.BankNotificationListener"
-            android:exported="false"
-            android:label="Money Coach bank alerts"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
 
         <receiver android:name=".notify.BootReceiver" android:exported="true">
             <intent-filter>
