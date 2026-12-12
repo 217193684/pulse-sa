@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +87,7 @@ private fun AppShell(tab: MutableState<String>) {
     val snack = remember { SnackbarHostState() }
     var settings by remember { mutableStateOf(!Prefs.isSetup) }
     var syncing by remember { mutableStateOf(false) }
+    @Suppress("UNUSED_VARIABLE") val tick by Bus.tick.collectAsState() // re-check setup state after paste / sync
 
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(Unit) {
