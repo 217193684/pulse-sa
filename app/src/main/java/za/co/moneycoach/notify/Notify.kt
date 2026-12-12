@@ -108,5 +108,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Store.init(context); Prefs.init(context)
         Jobs.scheduleAll(context)
+        za.co.moneycoach.sync.LiveService.start(context)
     }
 }

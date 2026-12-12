@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html#$tab")
 
         Bus.listener = { refresh() }
+        za.co.moneycoach.sync.LiveService.start(this)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -133,6 +134,13 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (Bus.listener != null) Bus.listener = null
         super.onDestroy()
+    }
+
+    fun setLive(on: Boolean) = runOnUiThread {
+        if (on) {
+            if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+            za.co.moneycoach.sync.LiveService.start(this)
+        } else za.co.moneycoach.sync.LiveService.stop(this)
     }
 
     fun refresh() { if (ready) js("window.MC && MC.refresh && MC.refresh()") }

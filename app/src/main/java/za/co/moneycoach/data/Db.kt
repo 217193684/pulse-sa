@@ -56,6 +56,12 @@ object Store {
         w.update("txns", ContentValues().apply { put("category", cat) }, "id=?", arrayOf(id.toString()))
     }
 
+    fun setCategoryNote(id: Long, cat: String, note: String) {
+        w.update("txns", ContentValues().apply { put("category", cat); put("note", note.take(300)) }, "id=?", arrayOf(id.toString()))
+    }
+
+    fun txnByKey(key: String): Txn? = r.rawQuery("SELECT * FROM txns WHERE ukey=?", arrayOf(key)).use { c -> readTxns(c).firstOrNull() }
+
     fun recategorizeMerchant(merchant: String, cat: String) {
         w.update("txns", ContentValues().apply { put("category", cat) }, "merchant=?", arrayOf(merchant))
     }

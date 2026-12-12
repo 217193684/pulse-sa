@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import za.co.moneycoach.ai.Claude
+import za.co.moneycoach.ai.Sorter
 import za.co.moneycoach.data.Prefs
 import za.co.moneycoach.data.Store
 import za.co.moneycoach.data.Txn
@@ -24,6 +25,8 @@ import javax.mail.Multipart
 import javax.mail.Part
 import javax.mail.Session
 import javax.mail.search.AndTerm
+import javax.mail.search.BodyTerm
+import javax.mail.search.NotTerm
 import javax.mail.search.ComparisonTerm
 import javax.mail.search.FromStringTerm
 import javax.mail.search.ReceivedDateTerm
@@ -105,7 +108,25 @@ object MailSync {
                     if (Store.insertTxn(t)) { added++; fresh += t }
                     Store.markSeen(key, ts, text, parsed = true)
                 }
-                if (fresh.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) Notify.onNewTxns(ctx, fresh)
+                // Mixed shops (Checkers, Takealot, garages...): look for a receipt email and let AI pick the bucket.
+                val saved = fresh.mapNotNull { Store.txnByKey(it.key) }
+                val unsure = saved.filter { Sorter.needsSorting(it) }
+                if (unsure.isNotEmpty() && Claude.ready() && Prefs.aiSortOn) {
+                    val receipts = HashMap<Long, String>()
+                    for (t in unsure.take(6)) {
+                        val word = t.merchant.split(' ', '*', '-').firstOrNull { w -> w.length >= 4 && w.all { it.isLetter() } } ?: continue
+                        val since = Date(t.ts - 86_400_000L)
+                        val found = runCatching {
+                            folder.search(AndTerm(arrayOf(BodyTerm(word), ReceivedDateTerm(ComparisonTerm.GE, since), NotTerm(FromStringTerm("standardbank")))))
+                        }.getOrNull() ?: continue
+                        found.maxByOrNull { it.receivedDate?.time ?: 0L }?.let { r ->
+                            receipts[t.id] = (r.subject ?: "") + " — " + AlertParser.clean(textOf(r)).take(1500)
+                        }
+                    }
+                    runCatching { Sorter.sort(unsure, receipts) }
+                }
+                val after = fresh.mapNotNull { Store.txnByKey(it.key) }
+                if (after.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) Notify.onNewTxns(ctx, after)
                 val extra = if (unreadable > 0) " · $unreadable alert(s) I couldn't read — see Money tab" else ""
                 return Result(true, added, "Synced ${java.text.SimpleDateFormat("d MMM HH:mm").format(Date())} · ${msgs.size} bank emails checked, $added new$extra")
             } finally { runCatching { folder.close(false) } }

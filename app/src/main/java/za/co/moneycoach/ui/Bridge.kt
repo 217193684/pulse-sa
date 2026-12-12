@@ -31,7 +31,7 @@ class Bridge(private val act: MainActivity) {
 
     private fun txnJson(t: Txn) = JSONObject().put("id", t.id).put("ts", t.ts).put("date", t.date).put("amount", t.amount)
         .put("account", t.account).put("merchant", t.merchant).put("kind", t.kind).put("balance", t.balance ?: JSONObject.NULL)
-        .put("cat", t.category).put("source", t.source).put("raw", t.raw.take(300))
+        .put("cat", t.category).put("source", t.source).put("raw", t.raw.take(300)).put("note", t.note)
 
     private fun cardJson(c: Card) = JSONObject().put("id", c.id).put("tab", c.tab).put("title", c.title).put("status", c.status)
         .put("day", c.day).put("created", c.createdAt).put("d", runCatching { JSONObject(c.json) }.getOrDefault(JSONObject()))
@@ -102,6 +102,11 @@ class Bridge(private val act: MainActivity) {
             Nearby.cached().forEach { put(JSONObject().put("name", it.name).put("type", it.type).put("emoji", it.emoji).put("lat", it.lat).put("lng", it.lng).put("km", it.km).put("petrol", it.petrol)) }
         })
         o.put("unread", JSONArray().apply { Store.unread().forEach { put(JSONObject().put("key", it.key).put("ts", it.ts).put("text", it.text)) } })
+        o.put("recent", JSONArray().apply {
+            Store.txnsBetween(System.currentTimeMillis() - 63L * 86_400_000L, System.currentTimeMillis() + 86_400_000L)
+                .filter { it.amount < 0 }.forEach { put(JSONArray().put(it.ts).put(it.amount).put(it.category)) }
+        })
+        o.put("live", JSONObject().put("on", Prefs.liveOn).put("status", Prefs.liveStatus).put("aiSort", Prefs.aiSortOn))
         o.put("hasTxns", Store.hasTxns())
         o.put("bgLocation", MoveWorker.hasBackground(act))
         o.put("battery", act.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(act.packageName) == true)
@@ -111,7 +116,7 @@ class Bridge(private val act: MainActivity) {
     }
 
     @JavascriptInterface fun setCategory(id: Long, merchant: String, cat: String, always: Boolean) {
-        Store.setCategory(id, cat)
+        Store.setCategoryNote(id, cat, "You: sorted by hand")
         if (always) { Store.putRule(merchant, cat); Store.recategorizeMerchant(merchant, cat) }
     }
 
@@ -170,6 +175,8 @@ class Bridge(private val act: MainActivity) {
     }
     @JavascriptInterface fun permission(kind: String) { act.askPermission(kind) }
     @JavascriptInterface fun importCsv(cb: String) { act.pickCsv(cb) }
+    @JavascriptInterface fun setLive(on: Boolean) { Prefs.liveOn = on; act.setLive(on) }
+    @JavascriptInterface fun setAiSort(on: Boolean) { Prefs.aiSortOn = on }
     @JavascriptInterface fun movesOff() { Prefs.movesOn = false; Jobs.scheduleMoves(act) }
 
     /** Long jobs: sync, coach, life, pitch, week, quickweek, nearby. */
@@ -185,6 +192,7 @@ class Bridge(private val act: MainActivity) {
                     "week" -> { Ideas.week(extra); "New week planned" }
                     "quickweek" -> { Ideas.fallbackWeek(); "Quick week planned" }
                     "nearby" -> "${Nearby.refresh()} places found"
+                    "aisort" -> "${za.co.moneycoach.ai.Sorter.sortMonth()} spends sorted"
                     else -> "Unknown job"
                 }
                 res.put("ok", true).put("msg", msg)

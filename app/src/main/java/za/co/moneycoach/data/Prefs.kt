@@ -90,6 +90,11 @@ object Prefs {
         putDbl("ai_$m", aiSpentZar(m) + zar)
     }
 
+    // ---- live mode (Gmail push) ----
+    var liveOn: Boolean get() = p.getBoolean("live_on", false); set(v) { p.edit().putBoolean("live_on", v).apply() }
+    var liveStatus: String get() = str("live_status", ""); set(v) = putStr("live_status", v)
+    var aiSortOn: Boolean get() = p.getBoolean("ai_sort", true); set(v) { p.edit().putBoolean("ai_sort", v).apply() }
+
     // ---- sync state ----
     var lastSync: Long get() = p.getLong("last_sync", 0); set(v) { p.edit().putLong("last_sync", v).apply() }
     var lastSyncMsg: String get() = str("last_sync_msg", "Not synced yet"); set(v) = putStr("last_sync_msg", v)

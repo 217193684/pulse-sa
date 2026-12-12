@@ -27,7 +27,7 @@ object Cats {
         Cat("apps", "Apps & subscriptions", "📲", Kind.WANT, "life"),
         Cat("people", "Money to people", "🤝", Kind.WANT, "life"),
         Cat("cash", "Cash withdrawals", "🏧", Kind.WANT, "life"),
-        Cat("other", "Other / unknown", "❓", Kind.WANT, "life"),
+        Cat("other", "Unclear — sort me", "❓", Kind.WANT, "life"),
         Cat("income", "Income", "💰", Kind.INCOME),
         Cat("savings", "To savings", "🐷", Kind.MOVE),
         Cat("transfer", "Own transfer", "🔁", Kind.MOVE),
@@ -44,6 +44,12 @@ object Cats {
         Pot("life", "Life now", "🎣", false),
         Pot("treats", "Treats", "🍔", false),
         Pot("gym", "Gym", "🥊", false),
+    )
+
+    /** Shops that sell everything, so the shop name alone can't say what the money was for. */
+    val mixed = Regex(
+        "CHECKERS|SHOPRITE|PNP|PICK N PAY|SPAR|WOOLWORTHS|TAKEALOT|MAKRO|GAME |DISCHEM|DIS-CHEM|CLICKS|SHELL|ENGEN|CALTEX|ASTRON|SASOL|(^|[^A-Z])BP |TOTALENERGIES|PAYFLEX|BOXER|USAVE|OK FOODS|PEP |MR PRICE|AMAZON|TEMU|SHEIN|E AND R MOTOR",
+        RegexOption.IGNORE_CASE,
     )
 
     /** Generic shop-name rules. Personal ones (landlord, people) come from the setup paste. */
