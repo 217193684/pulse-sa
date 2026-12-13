@@ -906,5 +906,11 @@ try{window.parent&&window.parent.MC_gsReady&&window.parent.MC_gsReady(window.GS)
 const h0=location.hash.slice(1);if(h0&&P.some(p=>p.id===h0))open(h0);
 }
 </script>
+<script>
+// Inside Money Coach: outside links (Google Maps, search) open in the Maps app / browser, never inside this frame.
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';
+ if(/^https?:/i.test(h)&&h.indexOf(location.origin)!==0){e.preventDefault();e.stopPropagation();try{if(parent.MCN)parent.MCN.open(h);else parent.MC.openExt(h)}catch(x){}}},true);
+window.open=function(u){try{if(parent.MCN)parent.MCN.open(String(u));else parent.MC.openExt(String(u))}catch(x){}return null};
+</script>
 </body>
 </html>

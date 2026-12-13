@@ -269,6 +269,7 @@ MC.refresh = () => {
   render();
 };
 MC.go = t => { go(t); };
+MC.openExt = u => N.open(u);
 function load() { return JSON.parse(MC.range ? N.dataFor(MC.range.from, MC.range.to) : N.data()); }
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function setRange(r, label) { MC.range = r; MC.rangeLabel = label || null; MC.allTx = false; MC.refresh(); const v = $('#v-money'); if (v) v.scrollTop = 0; }
@@ -418,6 +419,8 @@ function lifePic(x, extra) {
 
 // ---------- navigation ----------
 function go(t) {
+  // If the Go Somewhere frame ever got stuck on an outside page, bring it back to the list.
+  if (t === 'go') { const f = $('#go'); let ok = false; try { ok = !!(f.contentWindow && f.contentWindow.GS); } catch (e) { ok = false; } if (!ok) f.src = '../go/index.html'; }
   if (t !== 'set') MC.prev = t;
   MC.tab = t;
   ['money', 'ideas', 'week', 'set'].forEach(k => $('#v-' + k).hidden = k !== t);

@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
                 if (u.host == "appassets.androidplatform.net") return false
-                if (!request.isForMainFrame) return false
+                // Any outside link — also from inside the Go Somewhere tab — opens in Maps/the browser, never inside the app.
                 openExternal(u.toString()); return true
             }
 
