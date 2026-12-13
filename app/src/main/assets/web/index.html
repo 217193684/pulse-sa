@@ -470,7 +470,7 @@ function renderMoney() {
     const step = (ok, t, sub, btn) => `<div class="stp ${ok ? 'done' : ''}"><span>${ok ? '✓' : '•'}</span><div><b>${t}</b><small>${sub}</small></div>${ok ? '' : btn}</div>`;
     h += `<div class="card"><h3>Get it running</h3>
       ${step(setupDone, '1. Paste your setup block', 'Salary, budgets, pots and shop rules from our chat.', '<button class="btn s g" data-act="settings">Open</button>')}
-      ${step(d.hasTxns, '2. Import your statement', 'The CSV file Claude sent — fills 6 months of history.', '<button class="btn s g" data-act="import">Import</button>')}
+      ${step(d.hasTxns, '2. Import your statement', 'Your 6-month statement PDF from the Standard Bank app.', '<button class="btn s g" data-act="import">Import</button>')}
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
@@ -818,7 +818,7 @@ function renderSettings() {
     <div class="setrow"><span><b>🤖 AI sorting</b><br><small class="note">Checkers, Takealot, garages… AI reads the amount, time and any receipt email, then picks the bucket. Unsure → Unclear bucket.</small></span>${(MC.d.live || {}).aiSort ? '<button class="btn s o" data-aisortset="0">Turn off</button>' : '<button class="btn s g" data-aisortset="1">Turn on</button>'}</div>
     <div class="setrow"><span>Background sync allowed ${d.battery ? '<span class="ok">✓</span>' : ''}</span>${d.battery ? '' : '<button class="btn s o" data-perm="battery">Allow</button>'}</div>
     <div class="setrow"><span>Spending alerts (notifications)</span><button class="btn s o" data-perm="notifications">Allow</button></div></div>`;
-  h += `<div class="sec"><h2>3 · Your history</h2></div><div class="card"><p class="note" style="margin-top:0">Import the statement file Claude made for you (CSV: date, description, amount, balance). It fills the charts with your past months. Importing twice adds nothing twice.</p><button class="btn g" data-act="import">Import statement CSV</button></div>`;
+  h += `<div class="sec"><h2>3 · Your history</h2></div><div class="card"><p class="note" style="margin-top:0">Pick the <b>statement PDF</b> straight from the Standard Bank app (6-month statement), or a CSV. It fills the charts with your past months. Importing twice adds nothing twice, and spends already in from email aren't counted again.</p><button class="btn g" data-act="import">📄 Import statement (PDF or CSV)</button></div>`;
   h += `<div class="sec"><h2>4 · Claude (ideas, pitches, coach)</h2></div><div class="card"><p class="note" style="margin-top:0">Your own API key from console.anthropic.com. Billed per use, separate from your subscription. The app stops at your cap.</p>
     <label class="fl">Claude API key ${P.hasKey ? '<span class="ok">✓ saved</span>' : ''}</label><input class="f" type="password" data-secret="claudeKey" placeholder="${P.hasKey ? '•••••••• (saved)' : 'sk-ant-...'}">
     <div class="two"><div><label class="fl">Monthly cap (R)</label>${num('aiCap', P.aiCap)}</div><div><label class="fl">Rands per US$</label>${num('zarUsd', P.zarUsd)}</div></div>

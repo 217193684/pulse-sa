@@ -42,8 +42,17 @@ class MainActivity : ComponentActivity() {
         if (uri == null) { callback(cb, JSONObject().put("ok", false).put("msg", "No file chosen").toString()); return@registerForActivityResult }
         io.launch {
             val res = try {
-                val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
-                val (added, total) = Importer.import(text, Prefs.trackedAccounts().firstOrNull() ?: "")
+                val type = contentResolver.getType(uri) ?: ""
+                val acc = Prefs.trackedAccounts().firstOrNull() ?: ""
+                val isPdf = type.contains("pdf") || uri.toString().lowercase().endsWith(".pdf") ||
+                    contentResolver.openInputStream(uri)?.use { s -> ByteArray(5).also { s.read(it) }.decodeToString() == "%PDF-" } == true
+                val (added, total) = if (isPdf) {
+                    val text = contentResolver.openInputStream(uri)?.use { za.co.moneycoach.parse.PdfImport.text(this@MainActivity, it) } ?: ""
+                    Importer.importRows(za.co.moneycoach.parse.PdfImport.rows(text, acc))
+                } else {
+                    val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
+                    Importer.import(text, acc)
+                }
                 JSONObject().put("ok", true).put("msg", "Imported $added of $total rows" + if (added < total) " (the rest were already in)" else "")
             } catch (e: Exception) {
                 JSONObject().put("ok", false).put("msg", "Couldn't read that file: ${e.message}")
@@ -155,7 +164,7 @@ class MainActivity : ComponentActivity() {
 
     fun pickCsv(cb: String) = runOnUiThread {
         csvCb = cb
-        csvPicker.launch(arrayOf("text/*", "text/csv", "text/comma-separated-values", "application/csv", "application/vnd.ms-excel", "*/*"))
+        csvPicker.launch(arrayOf("application/pdf", "text/*", "text/csv", "text/comma-separated-values", "application/csv", "application/vnd.ms-excel", "*/*"))
     }
 
     private fun openAppSettings() {

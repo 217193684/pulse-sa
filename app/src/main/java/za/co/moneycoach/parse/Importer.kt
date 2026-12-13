@@ -26,7 +26,9 @@ object Importer {
             runCatching { LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull()
         }
 
-    fun import(text: String, defaultAccount: String = ""): Pair<Int, Int> {
+    fun import(text: String, defaultAccount: String = ""): Pair<Int, Int> = importRows(parseCsv(text, defaultAccount))
+
+    fun parseCsv(text: String, defaultAccount: String): List<Row> {
         val lines = text.lines().filter { it.isNotBlank() }
         if (lines.isEmpty()) return 0 to 0
         val body = if (lines[0].lowercase().contains("date")) lines.drop(1) else lines
@@ -39,12 +41,21 @@ object Importer {
             val acc = c.getOrNull(4)?.takeIf { it.isNotBlank() } ?: defaultAccount
             Row(d, c[1], amt, bal, acc)
         }
+        return rows
+    }
+
+    fun importRows(rows: List<Row>): Pair<Int, Int> {
         var added = 0
         rows.forEachIndexed { i, r ->
             val desc = r.desc.uppercase()
             val next = rows.getOrNull(i + 1)?.desc?.uppercase() ?: ""
             // Prepaid purchases show as "VAS000..." and the fee on the next line says what they were.
             val kind = when {
+                desc.startsWith("FEE") || desc.contains("FEE-") || desc.contains("FEE:") -> "fee"
+                desc.contains("ELECTRICITY PURCHASE") -> "electricity"
+                desc.contains("PREPAID MOBILE PURCHASE") -> "prepaid"
+                desc.contains("WATER PURCHASE") -> "water"
+                desc.contains("LOTTERY PURCHASE") -> "lottery"
                 desc.startsWith("VAS") && (next.contains("ELECTRICITY") ) -> "electricity"
                 desc.startsWith("VAS") && next.contains("WATER") -> "water"
                 desc.startsWith("VAS") && next.contains("LOTTERY") -> "lottery"
@@ -59,7 +70,7 @@ object Importer {
                 "water" -> "Prepaid water"
                 "lottery" -> "Lottery"
                 "prepaid" -> "Airtime / data"
-                else -> AlertParser.cleanMerchant(r.desc).ifBlank { r.desc }
+                else -> AlertParser.cleanMerchant(TYPES.fold(r.desc) { acc, t -> acc.replace(t, " ") }.replace(Regex("\\s+"), " ").trim()).ifBlank { r.desc }
             }
             val p = Parsed(r.amount, r.account, merchant, kind, r.date.toString(), r.balance)
             // Spread same-day rows a minute apart so the order on the statement is kept.
@@ -74,5 +85,10 @@ object Importer {
         return added to rows.size
     }
 
-    private data class Row(val date: LocalDate, val desc: String, val amount: Double, val balance: Double?, val account: String)
+    data class Row(val date: LocalDate, val desc: String, val amount: Double, val balance: Double?, val account: String)
+
+    /** Transaction-type words Standard Bank adds after the shop name. Kept in raw, dropped from the shop name. */
+    val TYPES = listOf("IB TRANSFER FROM", "IB TRANSFER TO", "IMMEDIATE PAYMENT", "OUTSTANDING CARD AUTHORISATION", "PREPAID MOBILE PURCHASE",
+        "ELECTRICITY PURCHASE", "WATER PURCHASE", "LOTTERY PURCHASE", "CREDIT TRANSFER", "DEBIT ORDER", "CARD PURCHASE", "POS PURCHASE",
+        "ATM CASH", "CASH WITHDRAWAL", "IB PAYMENT TO", "INTERNET BANKING PAYMENT")
 }
