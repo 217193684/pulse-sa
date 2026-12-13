@@ -27,6 +27,7 @@ Never invent his balances. Reply with JSON only, no prose around it."""
     fun context(v: MonthView): String {
         val sb = StringBuilder()
         sb.appendLine("Today: ${LocalDate.now().format(dfmt)}")
+        sb.append(runCatching { Weather.forPrompt() }.getOrDefault("Season: ${Weather.season()}.\n"))
         if (Prefs.about.isNotBlank()) sb.appendLine("About me: ${Prefs.about}")
         if (Prefs.homeArea.isNotBlank()) sb.appendLine("I live in: ${Prefs.homeArea}")
         sb.appendLine("Salary: ${r(v.salary)} after tax, paid around day ${Prefs.salaryDay} of the month. Salary month ${v.start} to ${v.end}, day ${v.dayN} of ${v.daysTotal}.")
@@ -112,7 +113,8 @@ Weekdays: small things after work (from about 17:30), mostly free or cheap. Week
 My spending pots have ${r(potLeft)} left for the rest of the salary month; keep the week's total well inside that.
 Prefer the real places near home listed above and include the petrol cost. If money is tight, keep it free.
 ${if (extra.isNotBlank()) "\nCheap things from my Life list app you can use: $extra\n" else ""}
-JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","photo" (2-4 words for a real photo of the place)}""")
+Match each day to that day's weather above.
+JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","weather" (e.g. "🔥 33°C — go after 17:00, take water"),"photo" (2-4 words for a real photo of the place)}""")
         val arr = parse(reply)   // read the answer first, so a bad answer never wipes your current week
         Store.clearWeek(start.toString())
         return save("week", arr)
@@ -154,15 +156,30 @@ JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"wh
         Triple("🥊", "Shadow-box or skip rope for 20 minutes", 0.0),
     )
 
+    private val indoor = listOf(
+        Triple("🎬", "Cinema or a film night at home", 0.0),
+        Triple("🍲", "Cook a big warm pot of something new", 90.0),
+        Triple("📚", "Library or bookshop afternoon", 0.0),
+        Triple("🎮", "PlayStation night with friends online", 0.0),
+        Triple("🛠️", "One hour on a side project or app idea", 0.0),
+    )
+
     fun fallbackWeek() {
         val start = LocalDate.now()
         Store.clearWeek(start.toString())
         val near = Nearby.cached()
         val shuffled = pool.shuffled()
+        val wx = runCatching { Weather.days() }.getOrDefault(emptyList()).associateBy { it.date }
         for (i in 0 until 7) {
             val d = start.plusDays(i.toLong())
             val weekend = d.dayOfWeek.value >= 6
-            val o = if (weekend && near.isNotEmpty()) {
+            val w = wx[d.toString()]
+            val bad = w != null && (w.rain >= 60 || w.code >= 61 || w.max <= 14 || w.wind >= 45)
+            val o = if (bad) {
+                val (e, t, c) = indoor[(i + d.dayOfYear) % indoor.size]
+                JSONObject().put("date", d.toString()).put("title", t).put("emoji", e).put("cost", c.toInt())
+                    .put("where", "Indoors").put("why", "It's ${w!!.label} — stay warm and dry, still break the home-work loop.")
+            } else if (weekend && near.isNotEmpty()) {
                 val p = near[(i + d.dayOfYear) % near.size]
                 JSONObject().put("date", d.toString()).put("title", "Go to ${p.name}").put("emoji", p.emoji)
                     .put("cost", p.petrol.toInt()).put("where", "${"%.0f".format(p.km)} km away · ${p.type}")
@@ -171,6 +188,10 @@ JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"wh
                 val (e, t, c) = shuffled[i % shuffled.size]
                 JSONObject().put("date", d.toString()).put("title", t).put("emoji", e).put("cost", c.toInt())
                     .put("where", "Close to home").put("why", "Small, after work, breaks the home-work loop.")
+            }
+            if (w != null) {
+                o.put("weather", "${w.emoji} ${w.max.toInt()}°C ${w.label}" + if (w.max >= 30) " — go early or after 17:00, take water" else "")
+                if (w.max >= 30 && !bad && o.optString("where").contains("km")) o.put("why", o.optString("why") + " Hot day: go after 17:00 and take water.")
             }
             Store.addCard(Card(tab = "week", title = o.getString("title"), json = o.toString(), day = d.toString()))
         }

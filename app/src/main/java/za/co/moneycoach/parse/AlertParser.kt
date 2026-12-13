@@ -118,6 +118,7 @@ object AlertParser {
             "lottery" -> return "fun"
             "fee" -> return "bankfee"
         }
+        if (Importer.feeName(m) != null || m.endsWith(" FEE") || m.contains(" FEE (")) return "bankfee"
         for ((pattern, cat) in Store.rules()) if (m.contains(pattern)) {
             // Money that comes back from a person or a shop is income or a refund, never "spending".
             if (p.amount > 0 && cat == "people") return "income"

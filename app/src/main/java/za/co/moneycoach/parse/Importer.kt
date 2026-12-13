@@ -65,7 +65,7 @@ object Importer {
                 else -> "card"
             }
             val own = ownAccount(desc, r.account)
-            val merchant = if (own != null) ownLabel(own, r.amount) else when (kind) {
+            val merchant = if (own != null) ownLabel(own, r.amount) else feeName(r.desc) ?: when (kind) {
                 "electricity" -> "Prepaid electricity"
                 "water" -> "Prepaid water"
                 "lottery" -> "Lottery"
@@ -111,6 +111,19 @@ object Importer {
         val masked = Regex("\\*{3,}(\\d{4,})").find(descUpper)?.groupValues?.get(1)?.takeLast(4) ?: return ""
         if (masked !in tracked) za.co.moneycoach.data.Prefs.accounts = (tracked + masked).joinToString(",")
         return masked
+    }
+
+    /** "FEE: ELECTRICITY PURCHASE" -> "Fee: electricity purchase"; "#INTERNATIONAL5222…" -> "International card fee". */
+    fun feeName(desc: String): String? {
+        val u = desc.uppercase().trim()
+        return when {
+            u.startsWith("#INTERNATIONAL") || u.startsWith("INTERNATIONAL") -> "International card fee"
+            u.contains("FIXED MONTHLY FEE") -> "Monthly account fee"
+            u.contains("DECLINED") -> "Declined card fee"
+            u.contains("HONOURING") -> "Honouring fee (debit order)"
+            u.startsWith("FEE") -> "Fee: " + u.removePrefix("FEE").trimStart(':', ' ', '-').lowercase().ifBlank { "bank" }
+            else -> null
+        }
     }
 
     /** "…5410", "*****4505410" or "ending in 5410" — not just any number that happens to contain 5410. */

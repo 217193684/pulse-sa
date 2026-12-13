@@ -29,6 +29,8 @@ object Prefs {
     }
 
     private fun str(k: String, d: String = "") = p.getString(k, d) ?: d
+    fun raw(k: String) = str(k, "")
+    fun putRaw(k: String, v: String) = putStr(k, v)
     private fun putStr(k: String, v: String) = p.edit().putString(k, v).apply()
     private fun dbl(k: String, d: Double) = p.getString(k, null)?.toDoubleOrNull() ?: d
     private fun putDbl(k: String, v: Double) = p.edit().putString(k, v.toString()).apply()

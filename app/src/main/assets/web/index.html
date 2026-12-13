@@ -862,7 +862,7 @@ function renderWeek() {
   for (const c of plan) {
     const x = c.d, dd = pd(c.day), isToday = c.day === today, cost = +x.cost || 0;
     h += `<div class="dc ${c.status === 'done' ? 'done' : ''} ${isToday ? 'today' : ''}">${pic(x.photo || (x.where && x.where.indexOf('km') < 0 ? x.where : c.title + ' Cape Town'), x.emoji, '#0f4d3b', `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
-      <div class="t"><div class="d">${isToday ? 'Today · ' : ''}${DOW[dd.getDay()]} ${dShort(dd)}</div><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}
+      <div class="t"><div class="d">${isToday ? 'Today · ' : ''}${DOW[dd.getDay()]} ${dShort(dd)}</div><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.weather ? `<p class="note"><b>${esc(x.weather)}</b></p>` : ''}${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}
       <div class="acts">${c.status !== 'done' ? `<button class="btn s" data-card="${c.id}" data-st="done">Did it ✓</button>` : ''}<button class="btn s o" data-swap="${c.id}">Swap</button>${c.status === 'new' ? `<button class="btn s o" data-card="${c.id}" data-st="declined">Skip</button>` : ''}</div></div></div>`;
   }
 

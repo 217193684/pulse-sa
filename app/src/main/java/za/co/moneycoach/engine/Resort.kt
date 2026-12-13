@@ -10,7 +10,7 @@ import za.co.moneycoach.parse.Parsed
  * Never touches a spend you sorted yourself.
  */
 object Resort {
-    const val VERSION = 6
+    const val VERSION = 7
 
     fun run(): Int {
         var n = 0
@@ -23,6 +23,7 @@ object Resort {
             if (own != null && !merchant.startsWith("To my") && !merchant.startsWith("From my")) {
                 merchant = Importer.ownLabel(own, t.amount)
             }
+            if (own == null && t.source == "import") Importer.feeName(t.raw)?.let { merchant = it }
             var cat = if (own != null) "transfer" else AlertParser.categorize(Parsed(t.amount, t.account, merchant, t.kind, t.date, t.balance))
             // Keep the AI's call unless the rules now give a firm answer.
             // Keep the AI's (receipt-based) call for mixed shops unless it's clearly a transfer, fee or income.

@@ -194,7 +194,12 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun setCategory(id: Long, merchant: String, cat: String, always: Boolean) {
         runCatching {
         Store.setCategoryNote(id, cat, "You: sorted by hand")
-        if (always) { Store.putRule(merchant, cat); Store.recategorizeMerchant(merchant, cat) }
+        if (cat == "transfer" && merchant.isNotBlank() && !merchant.startsWith("To my") && !merchant.startsWith("From my")) {
+            // "KHUMALO" is you: remember that exact payee name (not every name containing it) as your own account.
+            val acc = Prefs.externalAccounts.firstOrNull() ?: "other"
+            Prefs.accountAliases = Prefs.accountAliases + (merchant.trim().uppercase() to acc)
+            za.co.moneycoach.engine.Resort.run()
+        } else if (always) { Store.putRule(merchant, cat); Store.recategorizeMerchant(merchant, cat) }
         }
     }
 
