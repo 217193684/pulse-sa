@@ -88,8 +88,16 @@ object Importer {
 
     /** "*****4505410 ... IB TRANSFER" -> "5410". Learns your other accounts as it sees them. */
     fun ownAccount(descUpper: String, account: String): String? {
+        if (Regex("(^|[^A-Z])FEE|DECLINED|UNPAID|HONOURING").containsMatchIn(descUpper)) return null  // a bank fee, not a transfer
         val tracked = za.co.moneycoach.data.Prefs.trackedAccounts()
         tracked.firstOrNull { it != account && it.isNotEmpty() && descUpper.contains(it) }?.let { return it }
+        val rules = za.co.moneycoach.data.Store.rules()
+        for ((alias, acc) in za.co.moneycoach.data.Prefs.accountAliases.entries.sortedByDescending { it.key.length }) {
+            if (!descUpper.contains(alias)) continue
+            // A longer name rule (e.g. a person who shares the surname) wins over the alias.
+            if (rules.any { it.first.length > alias.length && descUpper.contains(it.first) }) continue
+            return acc
+        }
         if (!descUpper.contains("IB TRANSFER") && !descUpper.contains("INTER-ACCOUNT")) return null
         val masked = Regex("\\*{3,}(\\d{4,})").find(descUpper)?.groupValues?.get(1)?.takeLast(4) ?: return ""
         if (masked !in tracked) za.co.moneycoach.data.Prefs.accounts = (tracked + masked).joinToString(",")

@@ -963,7 +963,7 @@ document.addEventListener('click', async e => {
     case 'open-2sv': N.open('https://myaccount.google.com/signinoptions/twosv'); break;
     case 'pickdates': datesSheet(); break;
     case 'accounts': accountsSheet(); break;
-    case 'saveacc': { const v = parseFloat($('#abal').value.replace(/\s/g, '').replace(',', '.')); const nm = $('#aname').value.trim(); if (nm) N.setAccountName(a.dataset.acc, nm); if (!isNaN(v)) N.setAnchor(a.dataset.acc, v); closeSheet(); toast('Saved'); MC.refresh(); break; }
+    case 'saveacc': { const v = parseFloat($('#abal').value.replace(/\s/g, '').replace(',', '.')); const nm = $('#aname').value.trim(); if (nm) N.setAccountName(a.dataset.acc, nm); let msg = 'Saved'; if (!isNaN(v)) msg = N.setAnchor(a.dataset.acc, v); closeSheet(); toast(msg); MC.refresh(); break; }
     case 'applydates': { const f = $('#rf').value, t = $('#rt').value; if (!f || !t || f > t) { toast('Pick a start date before the end date'); break; } const to = iso(new Date(pd(t).getTime() + 864e5)); closeSheet(); setRange({ from: f, to }, `${dShort(pd(f))} – ${dShort(pd(t))}`); break; }
     case 'moves-off': N.movesOff(); MC.refresh(); break;
     case 'home': toast(N.setHome() ? 'Home set to your last known spot' : 'No location yet — turn on movement first and wait 15 minutes'); MC.refresh(); break;

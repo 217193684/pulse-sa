@@ -147,8 +147,10 @@ object MailSync {
 
     fun toTxn(p: Parsed, ts: Long, key: String, raw: String, source: String): Txn {
         val date = p.date.ifBlank { Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate().toString() }
-        return Txn(ts = ts, date = date, amount = p.amount, account = p.account, merchant = p.merchant, kind = p.kind,
-            balance = p.balance, category = AlertParser.categorize(p), source = source, raw = raw.take(1500), key = key)
+        val own = za.co.moneycoach.parse.Importer.ownAccount(p.merchant.uppercase(), p.account)
+        return Txn(ts = ts, date = date, amount = p.amount, account = p.account,
+            merchant = if (own != null) za.co.moneycoach.parse.Importer.ownLabel(own, p.amount) else p.merchant, kind = p.kind,
+            balance = p.balance, category = if (own != null) "transfer" else AlertParser.categorize(p), source = source, raw = raw.take(1500), key = key)
     }
 
     private fun textOf(p: Part): String {

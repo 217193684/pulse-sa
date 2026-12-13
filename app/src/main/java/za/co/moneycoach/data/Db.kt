@@ -101,8 +101,11 @@ object Store {
     }
 
     // ---------- merchant rules learned from you ----------
+    fun removeRule(pattern: String) { w.delete("rules", "pattern=?", arrayOf(pattern.uppercase())) }
+
+    /** Longest pattern first, so "SIPHESIHLE ZULU KHUMALO" beats "KHUMALO". */
     fun rules(): List<Pair<String, String>> =
-        r.rawQuery("SELECT pattern, category FROM rules", null).use { c ->
+        r.rawQuery("SELECT pattern, category FROM rules ORDER BY LENGTH(pattern) DESC", null).use { c ->
             val out = ArrayList<Pair<String, String>>()
             while (c.moveToNext()) out += c.getString(0) to c.getString(1)
             out

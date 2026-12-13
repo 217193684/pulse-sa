@@ -145,8 +145,25 @@ class Bridge(private val act: MainActivity) {
         return out
     }
 
-    @JavascriptInterface fun setAnchor(acc: String, balance: Double) {
+    @JavascriptInterface fun setAnchor(acc: String, balance: Double): String {
+        var msg = "Saved"
+        if (acc in Prefs.externalAccounts) {
+            // What should be there = last balance + what you moved in since. Anything less was spent at that bank.
+            val a = accountsJson()
+            val now = (0 until a.length()).map { a.getJSONObject(it) }.firstOrNull { it.getString("acc") == acc }
+            val expected = now?.optDouble("balance", Double.NaN) ?: Double.NaN
+            if (!expected.isNaN() && now?.optString("source") != "unknown" && expected - balance >= 1.0) {
+                val spent = Math.round((expected - balance) * 100) / 100.0
+                val ts = System.currentTimeMillis()
+                val name = Prefs.accountNames[acc] ?: "other bank"
+                Store.insertTxn(Txn(ts = ts, date = LocalDate.now().toString(), amount = -spent, account = acc,
+                    merchant = "Spent from $name since last update", kind = "other", balance = null, category = "other",
+                    source = "recon", key = "recon-$acc-$ts", note = "Worked out from your $name balance — tap to say what it was"))
+                msg = "R%.2f left $name since last time — it's in the Unclear bucket to sort".format(spent)
+            }
+        }
         Prefs.anchors = Prefs.anchors + (acc to "$balance|${System.currentTimeMillis()}")
+        return msg
     }
 
     @JavascriptInterface fun setAccountName(acc: String, name: String) {

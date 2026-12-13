@@ -98,6 +98,14 @@ object Prefs {
     var anchors: Map<String, String>
         get() = try { val o = JSONObject(str("anchors", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
         set(v) = putStr("anchors", JSONObject(v).toString())
+    /** Names a payment shows that really mean "my own account", e.g. {"S KHUMALO":"7558"} for your Capitec. */
+    var accountAliases: Map<String, String>
+        get() = try { val o = JSONObject(str("acc_alias", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
+        set(v) = putStr("acc_alias", JSONObject(v).toString())
+    /** Accounts at other banks (no alerts): spending there shows up when you update the balance. */
+    var externalAccounts: Set<String>
+        get() = str("ext_acc", "").split(',').filter { it.isNotBlank() }.toSet()
+        set(v) = putStr("ext_acc", v.joinToString(","))
     var resortVersion: Int get() = p.getInt("resort_v", 0); set(v) { p.edit().putInt("resort_v", v).apply() }
 
     // ---- live mode (Gmail push) ----
@@ -132,6 +140,9 @@ object Prefs {
         if (o.has("salary_day")) { salaryDay = o.getInt("salary_day"); done += "salary day" }
         if (o.has("accounts")) { accounts = o.getString("accounts"); done += "accounts" }
         if (o.has("savings_account")) { savingsAccount = o.getString("savings_account"); done += "savings account" }
+        o.optJSONObject("account_aliases")?.let { n -> accountAliases = accountAliases + n.keys().asSequence().associate { it.uppercase() to n.getString(it) }; done += "own-account names" }
+        o.optJSONArray("external_accounts")?.let { a -> externalAccounts = externalAccounts + (0 until a.length()).map { a.getString(it) }; done += "other-bank accounts" }
+        o.optJSONArray("remove_rules")?.let { a -> for (i in 0 until a.length()) Store.removeRule(a.getString(i)); done += "removed ${a.length()} rules" }
         o.optJSONObject("account_names")?.let { n -> accountNames = accountNames + n.keys().asSequence().associateWith { n.getString(it) }; done += "account names" }
         o.optJSONObject("budgets")?.let { b -> budgets = budgets + readMap(b.toString()); done += "budgets" }
         o.optJSONObject("pots")?.let { b -> potPlan = readMap(b.toString()); done += "pots" }
