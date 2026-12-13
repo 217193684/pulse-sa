@@ -185,6 +185,7 @@ object Store {
     fun clearWeek(fromDay: String) { w.delete("cards", "tab='week' AND day>=?", arrayOf(fromDay)) }
 
     fun deleteCards(tab: String, status: String) { w.delete("cards", "tab=? AND status=?", arrayOf(tab, status)) }
+    fun deleteCards(tab: String, status: String, day: String) { w.delete("cards", "tab=? AND status=? AND day=?", arrayOf(tab, status, day)) }
 
     // ---------- movement ----------
     fun addPoint(p: Point) {

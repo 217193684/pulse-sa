@@ -156,6 +156,9 @@ class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result {
         Store.init(applicationContext); Prefs.init(applicationContext)
         Notify.daily(applicationContext)
+        // Once a day: look for live events coming up (only with a Claude key, inside your monthly cap).
+        if (za.co.moneycoach.ai.Claude.ready() && Prefs.raw("events_day") != java.time.LocalDate.now().toString())
+            runCatching { za.co.moneycoach.ai.Ideas.events() }
         return Result.success()
     }
 }

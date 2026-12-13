@@ -75,7 +75,7 @@ class Bridge(private val act: MainActivity) {
             .put("movesOn", Prefs.movesOn).put("petrolPrice", Prefs.petrolPrice).put("l100", Prefs.litresPer100)
             .put("aiCap", Prefs.aiCapZar).put("zarUsd", Prefs.zarPerUsd).put("gmail", Prefs.gmail)
             .put("hasPass", Prefs.gmailPass.isNotBlank()).put("hasKey", Prefs.claudeKey.isNotBlank())
-            .put("goal", Prefs.goal).put("homeLat", Prefs.homeLat).put("homeLng", Prefs.homeLng))
+            .put("goal", Prefs.goal).put("eventsDay", Prefs.raw("events_day")).put("homeLat", Prefs.homeLat).put("homeLng", Prefs.homeLng))
         o.put("ai", JSONObject().put("status", Claude.status()).put("spent", Prefs.aiSpentZar()).put("cap", Prefs.aiCapZar).put("ready", Claude.ready()))
         o.put("sync", JSONObject().put("msg", Prefs.lastSyncMsg).put("last", Prefs.lastSync))
         o.put("month", monthJson(m))
@@ -89,7 +89,7 @@ class Bridge(private val act: MainActivity) {
             Cats.all.forEach { put(JSONObject().put("key", it.key).put("label", it.label).put("emoji", it.emoji).put("kind", it.kind.name).put("pot", it.pot)) }
         })
         o.put("cards", JSONObject().apply {
-            listOf("life", "pitch", "week", "coach").forEach { t -> put(t, JSONArray().apply { Store.cards(t).forEach { put(cardJson(it)) } }) }
+            listOf("life", "pitch", "week", "coach", "price", "events").forEach { t -> put(t, JSONArray().apply { Store.cards(t).forEach { put(cardJson(it)) } }) }
         })
         o.put("weekends", JSONArray().apply {
             Holidays.longWeekends(LocalDate.now(), 10).forEach {
@@ -283,6 +283,8 @@ class Bridge(private val act: MainActivity) {
                     "coach" -> "${Ideas.coach()} challenges"
                     "life" -> "${Ideas.lifeIdeas(extra)} new ideas"
                     "pitch" -> "${Ideas.pitches()} new pitches"
+                    "price" -> "${Ideas.byPrice(extra.substringBefore('|').toIntOrNull() ?: 0, extra.substringAfter('|', ""))} ideas"
+                    "events" -> "${Ideas.events()} events found"
                     "week" -> { if (Ideas.week(extra) > 0) "New week planned" else { Ideas.fallbackWeek(); "Quick week planned" } }
                     "quickweek" -> { Ideas.fallbackWeek(); "Quick week planned" }
                     "nearby" -> "${Nearby.refresh()} places found"

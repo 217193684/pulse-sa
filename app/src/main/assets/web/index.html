@@ -251,7 +251,7 @@ const CREST = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true
 const GEAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const SYNC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>';
 
-const MC = window.MC = { d: null, tab: 'money', cbs: {}, ideasSeg: 'life', ideaStatus: 'new', busy: {}, gs: null };
+const MC = window.MC = { d: null, tab: 'money', cbs: {}, ideasSeg: 'price', ideaStatus: 'new', busy: {}, gs: null };
 let CAT = {};
 
 // ---------- bridge helpers ----------
@@ -263,6 +263,7 @@ MC.refresh = () => {
   try { MC.d = load(); } catch (e) { toast('Could not load data: ' + e.message); return; }
   if (MC.d.error) { toast(MC.d.error); return; }
   CAT = {}; (MC.d.cats || []).forEach(c => CAT[c.key] = c);
+  publishLife();
   publishBudget();
   render();
 };
@@ -296,7 +297,7 @@ MC.back = () => {
 };
 window.MC_gsReady = gs => {
   MC.gs = gs;
-  try { if (N.setLifeList) N.setLifeList(JSON.stringify(gs.L.filter(x => x.p > 0 && x.cat !== 'abr').map(x => ({ name: x.name, p: x.p })))); } catch (e) {}
+  publishLife();
   if (MC.d) render();
 };
 
@@ -309,6 +310,17 @@ async function runJob(name, label, extra) {
   MC.busy[name] = false;
   toast(r.msg || (r.ok ? 'Done' : 'Failed'));
   MC.refresh();
+}
+
+// Go Somewhere's list + every idea you approved -> "that could have been…" and notifications use it.
+function approvedIdeas() {
+  const c = (MC.d && MC.d.cards) || {};
+  return ['life', 'price', 'events', 'week'].flatMap(k => c[k] || []).filter(x => x.status === 'approved' && +x.d.cost > 0)
+    .map(x => ({ id: 'c' + x.id, name: x.title, p: Math.round(+x.d.cost), line: x.d.why || '', cat: 'mine', emoji: x.d.emoji, photo: x.d.photo }));
+}
+function publishLife() {
+  const gs = MC.gs; const base = gs ? gs.L.filter(x => x.p > 0 && x.cat !== 'abr').map(x => ({ name: x.name, p: x.p })) : [];
+  try { if (N.setLifeList) N.setLifeList(JSON.stringify(base.concat(approvedIdeas().map(x => ({ name: x.name, p: x.p }))))); } catch (e) {}
 }
 
 // Go Somewhere's week split reads this, so it shows the real month.
@@ -694,7 +706,7 @@ function renderMoney() {
 }
 
 function couldHaveBeen(m) {
-  const gs = MC.gs, L = gs.L.filter(x => x.p > 0 && x.cat !== 'abr');
+  const gs = MC.gs, L = approvedIdeas().concat(gs.L.filter(x => x.p > 0 && x.cat !== 'abr'));
   const weekAgo = Date.now() - 7 * 864e5;
   const spends = m.txns.filter(t => t.amount <= -60 && t.ts >= weekAgo && (CAT[t.cat] || {}).kind === 'WANT' && t.cat !== 'other').slice(0, 6);
   if (!spends.length) return '';
@@ -883,19 +895,27 @@ function lifeListText() {
   if (!MC.gs) return '';
   return MC.gs.L.filter(x => x.cat !== 'abr').slice(0, 60).map(x => `${x.name} R${x.p}`).join('; ');
 }
+const PRICE_CHIPS = [0, 10, 50, 150, 300, 500, 1000, 2500, 5000, 10000, 30000, 100000];
+function goNow(x, title) {
+  const q = encodeURIComponent((x.where && x.where.indexOf('km') < 0 && x.where !== 'Close to home' && x.where !== 'Indoors' ? x.where + ' ' : '') + (title || '') + ' Cape Town');
+  return `<div class="acts">${x.url ? `<button class="btn s g" data-open="${esc(x.url)}">🎟 Tickets / info</button>` : ''}<button class="btn s" data-open="https://www.google.com/maps/search/?api=1&query=${q}">🧭 Go now</button></div>`;
+}
 function renderIdeas() {
-  const d = MC.d, seg = MC.ideasSeg, all = d.cards[seg === 'life' ? 'life' : 'pitch'];
+  const d = MC.d;
+  if (MC.ideasSeg === 'price') return renderPrice();
+  if (MC.ideasSeg === 'events') return renderEvents();
+  const seg = MC.ideasSeg, all = d.cards[seg === 'life' ? 'life' : 'pitch'];
   const st = MC.ideaStatus, list = all.filter(c => c.status === st);
   const counts = {}; all.forEach(c => counts[c.status] = (counts[c.status] || 0) + 1);
-  const left = d.month.planned;
+  const left = goalLeft();
   let h = head(seg === 'life' ? 'Ideas for your leftover' : 'Pitches for your money',
     'Shoot at targets far away · one or two will land',
     seg === 'life' ? `About <b>${R(left)}</b> a month after needs. Approve what excites you, decline the rest — the next batch learns.`
       : `Your investor budget is <b>${R(left)}</b> a month. Every pitch says how many months of saving it needs.`,
-    `<div class="hs" style="margin-top:12px"><button class="ch ${seg === 'life' ? 'on' : ''}" data-seg="life" style="${seg === 'life' ? 'background:var(--gold);color:#1d1606;border-color:var(--gold)' : 'background:none;color:#fff;border-color:rgba(255,255,255,.35)'}">✨ Life ideas</button><button class="ch ${seg === 'pitch' ? 'on' : ''}" data-seg="pitch" style="${seg === 'pitch' ? 'background:var(--gold);color:#1d1606;border-color:var(--gold)' : 'background:none;color:#fff;border-color:rgba(255,255,255,.35)'}">💼 Money pitches</button></div>`);
+    ideaSegs(seg));
   h += '<div class="wrap">';
   const job = seg === 'life' ? 'life' : 'pitch';
-  h += `<button class="btn g" style="width:100%;margin-top:14px" data-act="${job}" ${MC.busy[job] ? 'disabled' : ''}>${MC.busy[job] ? 'Thinking up ideas…' : seg === 'life' ? '✨ Give me 6 new ideas (AI)' : '💼 Pitch me 3 ways to make money (AI)'}</button>
+  h += `<button class="btn g" style="width:100%;margin-top:14px" data-act="${job}" ${MC.busy[job] ? 'disabled' : ''}>${MC.busy[job] ? 'Thinking up ideas…' : seg === 'life' ? '✨ Give me 10 new ideas (AI)' : '💼 Pitch me 3 ways to make money (AI)'}</button>
     <p class="note">${esc(d.ai.status)}</p>`;
   if (seg === 'life' && d.weekends.length) {
     h += `<div class="sec"><h2>Long weekends coming</h2></div><div class="hs">${d.weekends.map(w => { const s = pd(w.start), e = pd(w.end); return `<div class="box" style="flex:0 0 170px;margin:0"><div style="font:800 17px Archivo;color:var(--red)">${dShort(s)} – ${dShort(e)}</div><b>${w.days} days off</b>${w.leave ? `<span class="tag gold" style="margin-left:6px">${w.leave} leave</span>` : ''}<p class="note">${esc(w.label)}</p></div>`; }).join('')}</div>`;
@@ -905,6 +925,51 @@ function renderIdeas() {
   for (const c of list) h += seg === 'life' ? ideaCard(c) : pitchCard(c, left);
   h += '</div>';
   $('#v-ideas').innerHTML = h;
+}
+function goalLeft() { const m = MC.d.month; try { return planMath(m, true).goalPlan; } catch (e) { return m.planned; } }
+function ideaSegs(seg) {
+  const b = (k, l) => `<button class="ch ${seg === k ? 'on' : ''}" data-seg="${k}" style="${seg === k ? 'background:var(--gold);color:#1d1606;border-color:var(--gold)' : 'background:none;color:#fff;border-color:rgba(255,255,255,.35)'}">${l}</button>`;
+  return `<div class="hs" style="margin-top:12px">${b('price', '💸 By price')}${b('events', '🎟 Happening soon')}${b('life', '✨ Life ideas')}${b('pitch', '💼 Money pitches')}</div>`;
+}
+function bandOf(a) { return a <= 0 ? [0, 0] : [Math.floor(a * .65), Math.ceil(a * 1.35)]; }
+function renderPrice() {
+  const d = MC.d, amt = MC.priceAmt == null ? 150 : MC.priceAmt, [lo, hi] = bandOf(amt);
+  const mine = (d.cards.price || []).filter(c => c.day === String(amt) && c.status !== 'declined');
+  const gsList = MC.gs ? MC.gs.L.filter(x => x.cat !== 'abr' && (amt <= 0 ? x.p <= 0 : x.p >= lo && x.p <= hi)) : [];
+  const appr = approvedIdeas().filter(x => amt <= 0 ? false : x.p >= lo && x.p <= hi);
+  let h = head(amt <= 0 ? 'Free things to do' : `Things around ${R(amt)}`, 'Your eyes everywhere · from free to R100k',
+    amt <= 0 ? 'Costs nothing but getting there.' : `Everything between <b>${R(lo)}</b> and <b>${R(hi)}</b>, petrol included.`, ideaSegs('price'));
+  h += '<div class="wrap">';
+  h += `<div class="hs" style="margin-top:14px">${PRICE_CHIPS.map(v => `<button class="ch ${v === amt ? 'on' : ''}" data-price="${v}">${v === 0 ? 'Free' : R(v)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px;gap:8px"><input class="f" id="pamt" type="number" inputmode="numeric" placeholder="Any amount, e.g. 750" style="flex:1;margin:0"><button class="btn s g" data-act="pamt">Show</button></div>
+    <button class="btn g" style="width:100%;margin-top:12px" data-act="pricegen" ${MC.busy.price ? 'disabled' : ''}>${MC.busy.price ? 'Finding things around ' + R(amt) + '…' : `✨ Find 12 ${amt <= 0 ? 'free things' : 'things around ' + R(amt)} (AI)`}</button>
+    <p class="note">${esc(d.ai.status)}</p>`;
+  const cards = mine.map(c => priceCard(c)).concat(appr.map(x => `<div class="card idea" style="padding:0">${pic(x.photo || x.name, x.emoji, '#2f7a3b', `<span class="price">${R(x.p)}</span>`)}<div class="b"><span class="tag gold">on your list</span><h3 style="margin-top:8px">${esc(x.name)}</h3><p class="note">${esc(x.line)}</p></div></div>`))
+    .concat(gsList.map(x => `<button class="card idea" data-life="${esc(x.id)}" style="padding:0;text-align:left;width:100%;border:0">${lifePic(x, `<span class="price ${x.p ? '' : 'free'}">${x.p ? R(x.p) : 'Free'}</span>`)}<div class="b"><span class="tag">Go Somewhere</span><h3 style="margin-top:8px">${esc(x.name)}</h3><p class="note">${esc(x.line || '')}</p></div></button>`));
+  h += cards.length ? `<p class="note">${cards.length} thing${cards.length === 1 ? '' : 's'} at this price.</p>` + cards.join('') : `<div class="box" style="margin-top:14px;text-align:center"><p style="font-size:34px;margin:4px">🔎</p><p class="note">Nothing saved at this price yet — tap the gold button.</p></div>`;
+  h += '</div>'; $('#v-ideas').innerHTML = h;
+}
+function priceCard(c) {
+  const x = c.d, cost = +x.cost || 0;
+  return `<div class="card idea" style="padding:0">${stampOf(c.status)}${pic(x.photo || c.title, x.emoji, '#6b4fa0', `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
+    <div class="b"><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}<div class="kv">${x.why ? `<b>Why you</b><p>${esc(x.why)}</p>` : ''}${x.go_now ? `<b>Go now</b><p>${esc(x.go_now)}</p>` : ''}</div>
+    ${goNow(x, c.title)}${actions(c)}</div></div>`;
+}
+function renderEvents() {
+  const d = MC.d, today = iso(new Date());
+  const list = (d.cards.events || []).filter(c => c.status !== 'declined' && (!c.day || c.day >= today)).sort((a, b) => (a.day || '9').localeCompare(b.day || '9'));
+  // Once a day, by itself, when you open it.
+  if (d.ai.ready && d.prefs.eventsDay !== today && !MC.busy.events && !MC.eventsTried) { MC.eventsTried = true; setTimeout(() => runJob('events'), 50); }
+  let h = head('Happening soon', 'Live events · checked once a day', 'Concerts, football, anime & gaming, culture, markets — found on the web in the last day.', ideaSegs('events'));
+  h += '<div class="wrap">';
+  h += `<button class="btn g" style="width:100%;margin-top:14px" data-act="events" ${MC.busy.events ? 'disabled' : ''}>${MC.busy.events ? 'Searching what\'s on…' : '🔄 Check again now (AI + web)'}</button>
+    <p class="note">${d.prefs.eventsDay ? 'Last checked ' + esc(d.prefs.eventsDay) + ' · ' : ''}${esc(d.ai.status)}</p>`;
+  if (!list.length) h += `<div class="box" style="margin-top:14px;text-align:center"><p style="font-size:34px;margin:4px">🎟</p><p class="note">${d.ai.ready ? 'Nothing found yet.' : 'Add your Claude key in Settings to find live events.'}</p></div>`;
+  for (const c of list) { const x = c.d, cost = +x.cost || 0, dd = c.day ? pd(c.day) : null;
+    h += `<div class="card idea" style="padding:0">${stampOf(c.status)}${pic(x.photo || c.title, x.emoji, '#b0397a', `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
+      <div class="b">${dd ? `<span class="tag gold">${DOW[dd.getDay()]} ${dShort(dd)}</span>` : ''}<h3 style="margin-top:8px">${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}
+      ${goNow(x, c.title)}${actions(c)}</div></div>`; }
+  h += '</div>'; $('#v-ideas').innerHTML = h;
 }
 const stampOf = s => s === 'approved' ? '<span class="stamp ok">APPROVED</span>' : s === 'declined' ? '<span class="stamp">DECLINED</span>' : s === 'later' ? '<span class="stamp gold">LATER</span>' : s === 'done' ? '<span class="stamp ok">DONE ✓</span>' : '';
 function actions(c) {
@@ -922,7 +987,7 @@ function ideaCard(c) {
   return `<div class="card idea" style="padding:0">${stampOf(c.status)}${pic(x.photo || c.title, x.emoji, typeCol, `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
     <div class="b"><div class="row"><span class="tag">${esc((x.type || 'idea').replace('-', ' '))}</span>${x.months_to_save ? `<span class="tag gold">save ${x.months_to_save} month${x.months_to_save == 1 ? '' : 's'}</span>` : ''}</div>
     <h3 style="margin-top:8px">${esc(x.emoji || '')} ${esc(c.title)}</h3>
-    <div class="kv">${kv.map(([k, v]) => `<b>${k}</b><p>${esc(v)}</p>`).join('')}</div>${actions(c)}</div></div>`;
+    <div class="kv">${kv.map(([k, v]) => `<b>${k}</b><p>${esc(v)}</p>`).join('')}</div>${goNow(x, c.title)}${actions(c)}</div></div>`;
 }
 function pitchCard(c, left) {
   const x = c.d, lo = +x.return_low || 0, li = +x.return_likely || 0, hi = +x.return_high || 0, mx = Math.max(lo, li, hi, 1);
@@ -965,7 +1030,7 @@ function renderWeek() {
   for (const c of plan) {
     const x = c.d, dd = pd(c.day), isToday = c.day === today, cost = +x.cost || 0;
     h += `<div class="dc ${c.status === 'done' ? 'done' : ''} ${isToday ? 'today' : ''}">${pic(x.photo || (x.where && x.where.indexOf('km') < 0 ? x.where : c.title + ' Cape Town'), x.emoji, '#0f4d3b', `<span class="price ${cost ? '' : 'free'}">${cost ? R(cost) : 'Free'}</span>`)}
-      <div class="t"><div class="d">${isToday ? 'Today · ' : ''}${DOW[dd.getDay()]} ${dShort(dd)}</div><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.weather ? `<p class="note"><b>${esc(x.weather)}</b></p>` : ''}${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}
+      <div class="t"><div class="d">${isToday ? 'Today · ' : ''}${DOW[dd.getDay()]} ${dShort(dd)}</div><h3>${esc(x.emoji || '')} ${esc(c.title)}</h3>${x.weather ? `<p class="note"><b>${esc(x.weather)}</b></p>` : ''}${x.where ? `<p class="note">📍 ${esc(x.where)}</p>` : ''}${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}${x.go_now ? `<p class="note"><b>Go now:</b> ${esc(x.go_now)}</p>` : ''}${goNow(x, c.title)}
       <div class="acts">${c.status !== 'done' ? `<button class="btn s" data-card="${c.id}" data-st="done">Did it ✓</button>` : ''}<button class="btn s o" data-swap="${c.id}">Swap</button>${c.status === 'new' ? `<button class="btn s o" data-card="${c.id}" data-st="declined">Skip</button>` : ''}</div></div></div>`;
   }
 
@@ -1138,6 +1203,8 @@ document.addEventListener('click', async e => {
   const cd = t.closest('[data-card]'); if (cd) { N.card(+cd.dataset.card, cd.dataset.st); toast({ approved: 'Approved — it\'s on your list', declined: 'Declined. Next batch learns from it.', later: 'Saved for later', done: 'Stamped! 🎉' }[cd.dataset.st] || 'Saved'); MC.refresh(); return; }
   const sw = t.closest('[data-swap]'); if (sw) { N.swapDay(+sw.dataset.swap); MC.refresh(); return; }
   const ur = t.closest('[data-unread]'); if (ur) { N.dismissUnread(ur.dataset.unread); MC.refresh(); return; }
+  const pc = t.closest('[data-price]'); if (pc) { MC.priceAmt = +pc.dataset.price; render(); return; }
+  const op = t.closest('[data-open]'); if (op) { N.open(op.dataset.open); return; }
   const sg = t.closest('[data-seg]'); if (sg) { MC.ideasSeg = sg.dataset.seg; MC.ideaStatus = 'new'; render(); return; }
   const is = t.closest('[data-ist]'); if (is) { MC.ideaStatus = is.dataset.ist; render(); return; }
   const mp = t.closest('[data-map]'); if (mp) { const [la, lo] = mp.dataset.map.split(','); N.map(+la, +lo, mp.dataset.name); return; }
@@ -1155,6 +1222,9 @@ document.addEventListener('click', async e => {
     case 'coach': runJob('coach'); break;
     case 'life': runJob('life', '', lifeListText()); break;
     case 'pitch': runJob('pitch'); break;
+    case 'pricegen': runJob('price', '', String(MC.priceAmt == null ? 150 : MC.priceAmt) + '|' + lifeListText()); break;
+    case 'events': runJob('events'); break;
+    case 'pamt': { const v = Math.max(0, Math.min(1000000, Math.round(+($('#pamt') || {}).value || 0))); MC.priceAmt = v; render(); break; }
     case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
     case 'quickweek': runJob('quickweek'); break;
     case 'editgoal': goalEditor(); break;

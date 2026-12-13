@@ -33,20 +33,20 @@ object Claude {
         return "AI this month: R%.2f of R%.0f cap".format(Prefs.aiSpentZar(), Prefs.aiCapZar)
     }
 
-    suspend fun ask(model: String, system: String, user: String, maxTokens: Int = 8000): String {
+    suspend fun ask(model: String, system: String, user: String, maxTokens: Int = 8000, webSearches: Int = 0): String {
         // Newer models think before they answer, and that thinking uses up max_tokens. Keep thinking low and leave plenty of room.
         val room = maxOf(maxTokens, 8000)
-        val first = runCatching { call(model, system, user, room, lowEffort = true) }
-        first.exceptionOrNull()?.let { e -> if (e.message?.contains("400") == true && e.message!!.contains("output_config|effort".toRegex())) return call(model, system, user, room, lowEffort = false) else throw e }
+        val first = runCatching { call(model, system, user, room, lowEffort = true, webSearches) }
+        first.exceptionOrNull()?.let { e -> if (e.message?.contains("400") == true && e.message!!.contains("output_config|effort".toRegex())) return call(model, system, user, room, lowEffort = false, webSearches) else throw e }
         val txt = first.getOrThrow()
         if (txt.isNotBlank()) return txt
         // Nothing but thinking came back: one more try with double the room.
-        val again = call(model, system, user, room * 2, lowEffort = true)
+        val again = call(model, system, user, room * 2, lowEffort = true, webSearches)
         if (again.isBlank()) throw Exception("Claude ran out of room before answering. Try again in a minute.")
         return again
     }
 
-    private suspend fun call(model: String, system: String, user: String, maxTokens: Int, lowEffort: Boolean): String = withContext(Dispatchers.IO) {
+    private suspend fun call(model: String, system: String, user: String, maxTokens: Int, lowEffort: Boolean, webSearches: Int = 0): String = withContext(Dispatchers.IO) {
         if (Prefs.claudeKey.isBlank()) throw CapReached("Add your Claude API key in Settings first.")
         if (Prefs.aiSpentZar() >= Prefs.aiCapZar) throw CapReached("This month's AI cap of R%.0f is reached. Raise it in Settings or wait for next month.".format(Prefs.aiCapZar))
         val body = JSONObject()
@@ -55,6 +55,10 @@ object Claude {
             .put("system", system)
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", user)))
         if (lowEffort) body.put("output_config", JSONObject().put("effort", "low"))
+        // Live web search (concerts, events): a cent a search, capped per call.
+        if (webSearches > 0) body.put("tools", JSONArray().put(JSONObject().put("type", "web_search_20250305").put("name", "web_search")
+            .put("max_uses", webSearches).put("user_location", JSONObject().put("type", "approximate").put("city", "Cape Town")
+                .put("region", "Western Cape").put("country", "ZA").put("timezone", "Africa/Johannesburg"))))
         val req = Request.Builder().url("https://api.anthropic.com/v1/messages")
             .header("x-api-key", Prefs.claudeKey)
             .header("anthropic-version", "2023-06-01")
@@ -72,7 +76,8 @@ object Claude {
                 val inT = u.optDouble("input_tokens", 0.0) + u.optDouble("cache_creation_input_tokens", 0.0) + u.optDouble("cache_read_input_tokens", 0.0)
                 val outT = u.optDouble("output_tokens", 0.0)
                 val (pi, po) = if (model.contains("haiku")) Prefs.haikuIn to Prefs.haikuOut else Prefs.sonnetIn to Prefs.sonnetOut
-                Prefs.addAiSpend((inT * pi + outT * po) / 1_000_000.0 * Prefs.zarPerUsd)
+                val searches = u.optJSONObject("server_tool_use")?.optDouble("web_search_requests", 0.0) ?: 0.0
+                Prefs.addAiSpend(((inT * pi + outT * po) / 1_000_000.0 + searches * 0.01) * Prefs.zarPerUsd)
             }
             val content = o.getJSONArray("content")
             val sb = StringBuilder()

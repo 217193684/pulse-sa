@@ -22,7 +22,9 @@ object Ideas {
     private const val VOICE = """You are the money coach inside Khumalo's own Android app. You are direct, warm and practical,
 like a sharp older brother who is good with money. South African context, prices in rands. Use the numbers given;
 when you estimate a price, keep it realistic for South Africa today and say it's an estimate in the text.
-Never invent his balances. Reply with JSON only, no prose around it."""
+Never invent his balances. Be wildly varied: mix sport, culture, food, nature, tech, learning, fashion, social, music, travel,
+weird and wonderful things most people have never heard of — never the same three ideas everyone suggests.
+Reply with JSON only, no prose around it."""
 
     fun context(v: MonthView): String {
         val sb = StringBuilder()
@@ -59,16 +61,61 @@ Never invent his balances. Reply with JSON only, no prose around it."""
         val v = Month.build()
         val reply = Claude.ask(Claude.SONNET, VOICE, context(v) + """
 
-Give me 6 suggestions for what my leftover money could do — things to experience, buy, learn or try. Mix them:
+Give me 10 suggestions for what my leftover money could do — things to experience, buy, learn or try. Mix them:
 1 cheap thing for this week, 1 dated trip that uses a long weekend above (say which leave days, if any),
 1 bigger thing that needs months of saving (say how many months at my leftover), 1 gadget or gear,
-and 2 wild ideas I would never think of myself. Some can be far away like Japan. Each should be honest about cost.
+and 4 wild ideas I would never think of myself (things I may never have heard of). Some can be far away like Japan. Each should be honest about cost.
 For each, show how to afford it by challenging one spending line (e.g. "R300 less on takeaways for 2 months").
 
 ${if (extra.isNotBlank()) "\nThings already on my Life list app (priced): $extra\nYou may build on these but also go beyond them.\n" else ""}
 JSON array of objects: {"title","emoji","type" (this-week|trip|save-up|gear|wild),"cost": number,"when","months_to_save": number,
 "why","how_to_afford","first_step","photo" (2-4 words to find a real photo of it, e.g. "Kalk Bay harbour")}""")
         return save("life", parse(reply))
+    }
+
+    /** "Show me things around R150": a spread of ideas priced near any amount, from free to R100k. */
+    suspend fun byPrice(amount: Int, extra: String = ""): Int {
+        val v = Month.build()
+        val band = if (amount <= 0) "free (R0)" else "about R$amount (between R${(amount * 0.65).toInt()} and R${(amount * 1.35).toInt()})"
+        val reply = Claude.ask(Claude.SONNET, VOICE, context(v) + """
+
+Give me 12 different things I could do, experience, buy, learn or try that cost $band all-in for me (transport/petrol included).
+Make them as varied as possible: no two from the same kind of thing. Mostly in or near Cape Town unless the amount is big enough
+for travel. Include at least 3 things I have probably never heard of. Real places and prices where you can; say "about" if estimated.
+${if (extra.isNotBlank()) "\nThings already on my list (don't repeat): $extra\n" else ""}
+JSON array of objects: {"title","emoji","cost": number,"where","why" (one line, tied to what I like),"go_now" (the first thing to do today),"photo" (2-4 words for a real photo)}""")
+        val arr = parse(reply)
+        Store.deleteCards("price", "new", "$amount")
+        var n = 0
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("title").isBlank()) continue
+            Store.addCard(Card(tab = "price", title = o.getString("title"), json = o.toString(), day = "$amount")); n++
+        }
+        return n
+    }
+
+    /** Once a day: real events coming up (concerts, matches, anime/gaming meets, markets) found with a live web search. */
+    suspend fun events(): Int {
+        val v = Month.build()
+        val today = LocalDate.now()
+        val reply = Claude.ask(Claude.HAIKU, VOICE, context(v) + """
+
+Search the web for real events in and around Cape Town between ${today} and ${today.plusDays(21)} that I would enjoy:
+concerts (hip hop, R&B, pop, amapiano), football matches (PSL, Cape Town City, Stormers or social leagues), anime/gaming/cosplay events,
+Zulu or other cultural dance events, markets, festivals, comedy, free events. Only list events you actually found with a date.
+JSON array (max 12) of objects: {"title","emoji","date":"yyyy-MM-dd","cost": number (0 if free, estimate if unknown),"where","why" (one line),"url" (ticket or info page)}""",
+            webSearches = 4)
+        val arr = parse(reply)
+        Store.deleteCards("events", "new")
+        var n = 0
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("title").isBlank()) continue
+            Store.addCard(Card(tab = "events", title = o.getString("title"), json = o.toString(), day = o.optString("date"))); n++
+        }
+        Prefs.putRaw("events_day", today.toString())
+        return n
     }
 
     suspend fun pitches(): Int {
@@ -114,7 +161,8 @@ My spending pots have ${r(potLeft)} left for the rest of the salary month; keep 
 Prefer the real places near home listed above and include the petrol cost. If money is tight, keep it free.
 ${if (extra.isNotBlank()) "\nCheap things from my Life list app you can use: $extra\n" else ""}
 Match each day to that day's weather above.
-JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","weather" (e.g. "🔥 33°C — go after 17:00, take water"),"photo" (2-4 words for a real photo of the place)}""")
+Mix it up: sport (football, martial arts, dance), culture, outdoors, something new I've never tried, social things.
+JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","go_now" (exactly what to do to go right now),"weather" (e.g. "🔥 33°C — go after 17:00, take water"),"photo" (2-4 words for a real photo of the place)}""")
         val arr = parse(reply)   // read the answer first, so a bad answer never wipes your current week
         Store.clearWeek(start.toString())
         return save("week", arr)
