@@ -10,7 +10,7 @@ import za.co.moneycoach.parse.Parsed
  * Never touches a spend you sorted yourself.
  */
 object Resort {
-    const val VERSION = 7
+    const val VERSION = 8
 
     fun run(): Int {
         var n = 0

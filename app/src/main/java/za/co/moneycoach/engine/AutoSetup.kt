@@ -15,6 +15,13 @@ import kotlin.math.ceil
 object AutoSetup {
     private fun up10(x: Double) = ceil(x / 10.0) * 10.0
 
+    /**
+     * The least a person living alone in Cape Town realistically spends on these a month (checked against shop prices:
+     * a 36g chip packet ~R12, an 80g chocolate ~R24). A budget is never set below these — R80 for snacks is not a budget.
+     */
+    private val FLOOR = mapOf("groceries" to 2500.0, "treats" to 300.0, "takeaways" to 300.0, "electricity" to 500.0,
+        "airtime" to 100.0, "bankfee" to 150.0, "care" to 150.0, "petrol" to 400.0, "water" to 100.0)
+
     fun run(force: Boolean = false): String {
         val all = Store.allTxns()
         if (all.size < 30) return "Import your statement first — I need a few months of history."
@@ -61,14 +68,19 @@ object AutoSetup {
             var filled = 0
             for (c in Cats.all.filter { it.kind == Kind.NEED || it.kind == Kind.WANT }) {
                 if (!force && (b[c.key] ?: 0.0) > 0) continue
-                val vals = hist.map { it.byCat[c.key] ?: 0.0 }
-                val avg = vals.average()
-                if (avg < 5 && c.key != "gym") continue
+                val vals = hist.map { it.byCat[c.key] ?: 0.0 }.sorted()
+                // Median, not average: one odd month (a takeaway month, a month working from home) doesn't set the budget.
+                val med = vals[vals.size / 2]
+                val recent = hist.last().byCat[c.key] ?: 0.0          // life changes: a new job, a new commute
+                val usual = maxOf(med, recent * 0.9)
+                if (usual < 5 && c.key !in FLOOR) continue
+                if (usual < 5 && c.key == "petrol" && vals.all { it < 5 }) continue   // no car spend at all
+                val floor = FLOOR[c.key] ?: 0.0
                 val v = when {
-                    c.key in Month.FIXED -> up10(vals.filter { it > 0 }.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] })
-                    c.kind == Kind.NEED -> up10(avg)
+                    c.key in Month.FIXED -> up10(vals.filter { it > 0 }.let { if (it.isEmpty()) 0.0 else it[it.size / 2] })
                     c.key == "other" -> 0.0
-                    else -> up10(avg * 0.7)
+                    c.kind == Kind.NEED -> up10(maxOf(usual, floor))
+                    else -> up10(maxOf(usual * 0.85, floor))   // wants: a 15% challenge, never below what's realistic
                 }
                 if (v > 0) { b[c.key] = v; filled++ }
             }
