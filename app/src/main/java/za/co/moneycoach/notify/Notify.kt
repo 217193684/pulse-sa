@@ -130,6 +130,8 @@ object Notify {
         }
     }
 
+    fun postJourney(ctx: Context, id: Int, title: String, text: String, better: Better?) = post(ctx, NUDGE, id, title, text, "money", better)
+
     /** Sunday evening: this week's leak, in things it could have been. Once a week. */
     fun sundayRecap(ctx: Context) {
         val today = LocalDate.now()
@@ -183,6 +185,7 @@ class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         Store.init(applicationContext); Prefs.init(applicationContext)
         Notify.daily(applicationContext)
         runCatching { Notify.sundayRecap(applicationContext) }
+        runCatching { Journey.check(applicationContext) }
         // Once a day: look for live events coming up (only with a Claude key, inside your monthly cap).
         if (za.co.moneycoach.ai.Claude.ready() && Prefs.raw("events_day") != java.time.LocalDate.now().toString())
             runCatching { za.co.moneycoach.ai.Ideas.events() }

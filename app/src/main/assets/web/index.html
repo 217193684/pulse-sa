@@ -83,6 +83,9 @@ nav.tb .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:
 .line .t span{flex:1}
 .line .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .over{color:var(--red)}
+.jr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.js{background:var(--pp2);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:2px;border:2px solid transparent}
+.js b{font-size:20px}.js small{color:var(--mut);font-size:11.5px}.js span{font-weight:700;font-size:12.5px;line-height:1.2}.js em{font-style:normal;font-size:12px;color:var(--mut)}
+.js.now{border-color:var(--gold)}.js.ok em{color:var(--ok)}.js.bad em{color:var(--red)}
 .tally .tl{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0}.tally .ti{flex:0 0 120px}.tally .ti .pic{height:90px;border-radius:12px}.tally .ti b{display:block;font-size:13px;margin-top:4px;line-height:1.25}.tally .plus{font:800 22px Archivo;color:var(--gold)}
 .plan h4,#panel h4{margin:16px 0 6px;font:800 15px Archivo}
 .gli{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}
@@ -353,6 +356,35 @@ function bundleOf(total, max) {
   for (const x of allBetter().slice().sort((a, b) => b.p - a.p)) { if (out.length >= max) break; if (x.p <= left && !out.some(o => o.name === x.name)) { out.push(x); left -= x.p; } }
   return out;
 }
+// The salary month as a journey: Week 1 start strong · Week 2 halfway · Week 3 hold the line · Payday treat.
+function journeyCard(m, pm) {
+  const start = pd(m.start), dayN = Math.max(0, Math.round((pd(m.today) - start) / 864e5));
+  const wk = Math.max(250, pm.goalPlan * 0.25 / 4);
+  const leakIn = (a, b) => { const by = {}; let t = 0;
+    for (const x of m.txns) { const c = CAT[x.cat] || {}; if (c.kind !== 'NEED' && c.kind !== 'WANT') continue; if (pm.inGoal.has(x.cat)) continue;
+      const dd = Math.round((pd(x.date) - start) / 864e5); if (dd < a || dd >= b) continue; t -= x.amount; by[x.cat] = (by[x.cat] || 0) - x.amount; }
+    return { t, top: Object.entries(by).filter(e => e[1] > 1).sort((p, q) => q[1] - p[1]).slice(0, 2).map(([k, v]) => `${(CAT[k] || {}).label || k} ${R(v)}`) }; };
+  const st = [
+    { n: 'Week 1', t: 'Start strong', a: 0, b: 7, ok: x => x.t <= wk },
+    { n: 'Week 2', t: 'Halfway', a: 7, b: 14, ok: x => x.t <= wk },
+    { n: 'Week 3', t: 'Hold the line', a: 14, b: 21, ok: x => x.t <= wk },
+    { n: 'Payday', t: 'Your treat', a: 0, b: 99, ok: () => pm.goalNow >= pm.goalPlan * .85 },
+  ];
+  const cur = dayN < 7 ? 0 : dayN < 14 ? 1 : dayN < 21 ? 2 : 3;
+  const treat = Math.max(100, Math.min(800, pm.goalNow >= pm.goalPlan * .85 ? pm.goalNow * .1 : 100));
+  const pick = allBetter().filter(x => x.p <= treat && x.p >= treat * .5).sort((a, b) => b.p - a.p)[0];
+  const kept = Math.max(0, pm.goalNow), keepTxt = kept > 0 ? `on track to keep ${R(kept)} for it this month` : `the leak has eaten this month's trip money so far — every rand you don't spend from today goes back to it`;
+  const msg = (() => { const x = leakIn([0, 7, 14, 21][cur], [7, 14, 21, 99][cur]);
+    if (cur === 0) return x.t <= wk ? `🎉 Strong start: ${R(x.t)} outside your goal this week (aim ${R(wk)}).${x.top.length ? ' Watch ' + x.top.join(' and ') + '.' : ' Clean so far!'}` : `This week ${R(x.t)} went outside your goal (aim ${R(wk)}). Work on ${x.top.join(' and ')}.`;
+    if (cur === 1) return x.t <= wk ? `💪 Halfway and holding — only ${R(x.t)} outside your goal this week. You're resisting the urge.` : `Halfway: ${R(x.t)} outside your goal this week (aim ${R(wk)}). Skip ${x.top[0] ? x.top[0].replace(/ R.*/, '').toLowerCase() : 'the small buys'} for the rest of the week.`;
+    if (cur === 2) return `🔥 The hard week. Payday in ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'}. Remember why: your overseas trip — ${keepTxt}. ${R(x.t)} outside your goal this week so far. Hold the line.`;
+    return `🎁 Hold on to payday and you've earned up to <b>${R(treat)}</b> for a treat${pick ? ` — like <b>${esc(pick.name)}</b> (${R(pick.p)})` : ''}.`; })();
+  return `<div class="card journey"><h3>🗓 This month's journey</h3>
+    <div class="jr">${st.map((x, i) => { const r = leakIn(x.a, x.b), done = i < cur, ok = done ? x.ok(r) : null;
+      return `<div class="js ${i === cur ? 'now' : ''} ${done ? (ok ? 'ok' : 'bad') : ''}"><b>${done ? (ok ? '✅' : '⚠️') : i === cur ? '👉' : i === 3 ? '🎁' : '○'}</b><small>${x.n}</small><span>${x.t}</span>${done && i < 3 ? `<em>${R(r.t)}</em>` : ''}</div>`; }).join('')}</div>
+    <p style="margin:10px 0 0">${msg}</p></div>`;
+}
+
 function leakTally(pm) {
   const total = Math.max(0, pm.leak); if (total < 100 || !MC.gs) return '';
   const things = bundleOf(total, 4); if (!things.length) return '';
@@ -676,6 +708,7 @@ function renderMoney() {
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
+  if (setupDone && isMonth && !past) h += journeyCard(m, pm);
   if (setupDone) h += leakTally(pm);
   if (setupDone) h += `<div class="sec"><h2>My goal vs what I spent</h2><small>${isMonth ? 'this salary month' : 'these days'}</small></div>` + planCard(m, pm, isMonth, past);
 
