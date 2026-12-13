@@ -23,7 +23,8 @@ data class Bill(
 )
 
 data class BillPlan(val bills: List<Bill>, val mainAccount: String, val mainBalance: Double?, val dueSoon: Double, val shortfall: Double, val moveBy: LocalDate?,
-                    val salaryDate: LocalDate, val keepOnSalaryDay: Double)
+                    val salaryDate: LocalDate, val keepOnSalaryDay: Double,
+                    val bounceTotal: Double, val bounceCount: Int, val bounceSince: String, val bounceByMonth: Map<String, Double>)
 
 /** Learns your debit orders, subscriptions and regular payments from history, and when each goes off. */
 object Bills {
@@ -76,7 +77,7 @@ object Bills {
                 manual = list.any { it.raw.uppercase().contains("IMMEDIATE PAYMENT") || it.category == "rent" })
         }
         // Debit orders that bounce a lot (subscriptions retried every few days, an unpaid stop order) show up mainly as fees.
-        for ((k, list) in fails.filter { it.id !in usedFails }.groupBy { key(it.merchant).take(6) }) {
+        for ((k, list) in fails.filter { it.id !in usedFails && !(it.raw + it.merchant).uppercase().contains("HONOURING") }.groupBy { key(it.merchant).take(6) }) {
             if (k.length < 3) continue
             val months = list.map { it.date.take(7) }.distinct()
             if (months.size < 2) continue
@@ -100,7 +101,11 @@ object Bills {
         val due = soon.sumOf { it.amount }
         val short = if (bal != null) (due - bal).coerceAtLeast(0.0) else 0.0
         val keep = bills.filter { !it.manual && !it.nextDue.isBefore(salaryDay) && !it.nextDue.isAfter(salaryDay.plusDays(10)) }.sumOf { it.amount }
-        return BillPlan(bills, main, bal, due, short, soon.minOfOrNull { it.nextDue }, salaryDay, keep)
+        // What bounced debit orders have cost: declined-card, unpaid stop order and honouring fees, all history.
+        val allFails = all.filter { it.amount < 0 && FAIL.containsMatchIn((it.raw + " " + it.merchant).uppercase()) }
+        return BillPlan(bills, main, bal, due, short, soon.minOfOrNull { it.nextDue }, salaryDay, keep,
+            allFails.sumOf { -it.amount }, allFails.size, allFails.minByOrNull { it.ts }?.date ?: "",
+            allFails.groupBy { it.date.take(7) }.mapValues { e -> e.value.sumOf { -it.amount } }.toSortedMap())
     }
 
     private fun make(k: String, name: String, cat: String, amount: Double, day: Int, paid: List<Txn>, fails: List<Txn>, today: LocalDate, manual: Boolean): Bill {

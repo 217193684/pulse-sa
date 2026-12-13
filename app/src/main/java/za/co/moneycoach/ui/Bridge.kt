@@ -118,6 +118,8 @@ class Bridge(private val act: MainActivity) {
             JSONObject().put("mainAccount", bp.mainAccount).put("mainBalance", bp.mainBalance ?: JSONObject.NULL)
                 .put("dueSoon", bp.dueSoon).put("shortfall", bp.shortfall).put("moveBy", bp.moveBy?.toString() ?: "")
                 .put("salaryDate", bp.salaryDate.toString()).put("keep", bp.keepOnSalaryDay)
+                .put("bounceTotal", bp.bounceTotal).put("bounceCount", bp.bounceCount).put("bounceSince", bp.bounceSince)
+                .put("bounceByMonth", JSONObject(bp.bounceByMonth as Map<*, *>))
                 .put("list", JSONArray().apply {
                     bp.bills.forEach { b ->
                         put(JSONObject().put("key", b.key).put("name", b.name).put("cat", b.category).put("amount", b.amount).put("day", b.day)
@@ -127,6 +129,8 @@ class Bridge(private val act: MainActivity) {
                 })
         }.getOrDefault(JSONObject().put("list", JSONArray())))
         o.put("hasTxns", Store.hasTxns())
+        o.put("emailCount", Store.countBySource("email") + Store.countBySource("ai"))
+        o.put("importCount", Store.countBySource("import"))
         o.put("range", if (range == null) JSONObject.NULL else JSONObject().put("from", from).put("to", to))
         o.put("firstDate", Store.allTxns().firstOrNull()?.date ?: "")
         o.put("bgLocation", MoveWorker.hasBackground(act))
@@ -243,6 +247,9 @@ class Bridge(private val act: MainActivity) {
     }
     @JavascriptInterface fun permission(kind: String) { act.askPermission(kind) }
     @JavascriptInterface fun importCsv(cb: String) { act.pickCsv(cb) }
+    /** Go Somewhere's priced Life list, so notifications can say what a spend could have been. */
+    @JavascriptInterface fun setLifeList(json: String) { Prefs.lifeList = json }
+
     @JavascriptInterface fun setLive(on: Boolean) { Prefs.liveOn = on; act.setLive(on) }
     @JavascriptInterface fun setAiSort(on: Boolean) { Prefs.aiSortOn = on }
     @JavascriptInterface fun movesOff() { Prefs.movesOn = false; Jobs.scheduleMoves(act) }
@@ -260,6 +267,7 @@ class Bridge(private val act: MainActivity) {
                     "week" -> { Ideas.week(extra); "New week planned" }
                     "quickweek" -> { Ideas.fallbackWeek(); "Quick week planned" }
                     "nearby" -> "${Nearby.refresh()} places found"
+                    "autosetup" -> za.co.moneycoach.engine.AutoSetup.run(extra == "force")
                     "aisort" -> "${za.co.moneycoach.ai.Sorter.sortMonth()} spends sorted"
                     else -> "Unknown job"
                 }

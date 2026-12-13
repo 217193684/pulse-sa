@@ -106,6 +106,7 @@ object Prefs {
     var externalAccounts: Set<String>
         get() = str("ext_acc", "").split(',').filter { it.isNotBlank() }.toSet()
         set(v) = putStr("ext_acc", v.joinToString(","))
+    var lifeList: String get() = str("life_list", "[]"); set(v) = putStr("life_list", v)
     var resortVersion: Int get() = p.getInt("resort_v", 0); set(v) { p.edit().putInt("resort_v", v).apply() }
 
     // ---- live mode (Gmail push) ----

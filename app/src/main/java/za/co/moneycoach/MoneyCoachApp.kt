@@ -13,8 +13,13 @@ class MoneyCoachApp : Application() {
         Prefs.init(this)
         Notify.channels(this)
         Jobs.scheduleAll(this)
-        if (Prefs.resortVersion < za.co.moneycoach.engine.Resort.VERSION) {
-            Thread { runCatching { za.co.moneycoach.engine.Resort.run() }; Prefs.resortVersion = za.co.moneycoach.engine.Resort.VERSION }.start()
+        if (Prefs.resortVersion < za.co.moneycoach.engine.Resort.VERSION || Prefs.salary <= 0) {
+            Thread {
+                runCatching { za.co.moneycoach.engine.Resort.run() }
+                if (Store.hasTxns()) runCatching { za.co.moneycoach.engine.AutoSetup.run(false) }
+                Prefs.resortVersion = za.co.moneycoach.engine.Resort.VERSION
+                za.co.moneycoach.ui.Bus.bump()
+            }.start()
         }
     }
 }

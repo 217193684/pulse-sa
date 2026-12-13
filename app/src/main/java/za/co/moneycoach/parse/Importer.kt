@@ -83,6 +83,7 @@ object Importer {
             if (Store.insertTxn(t)) added++
         }
         za.co.moneycoach.engine.Resort.run()
+        runCatching { za.co.moneycoach.engine.AutoSetup.run(false) }
         return added to rows.size
     }
 

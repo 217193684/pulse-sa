@@ -37,7 +37,13 @@ android {
         resources {
             excludes += setOf(
                 "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES",
-                "META-INF/*.md", "META-INF/mailcap*", "META-INF/javamail*",
+                "META-INF/*.md",
+            )
+            // The mail library needs these to decode email text — keep one copy of each.
+            pickFirsts += setOf(
+                "META-INF/mailcap", "META-INF/mailcap.default", "META-INF/mimetypes.default",
+                "META-INF/javamail.providers", "META-INF/javamail.default.providers",
+                "META-INF/javamail.address.map", "META-INF/javamail.default.address.map", "META-INF/javamail.charset.map",
             )
         }
     }

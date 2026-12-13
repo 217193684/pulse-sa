@@ -1,0 +1,91 @@
+package za.co.moneycoach.engine
+
+import za.co.moneycoach.data.Cats
+import za.co.moneycoach.data.Kind
+import za.co.moneycoach.data.Prefs
+import za.co.moneycoach.data.Store
+import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.ceil
+
+/**
+ * Works out salary, salary day, every budget, the pots and the rent rule from your own history,
+ * so nothing has to be typed in. It only fills blanks unless you ask it to redo everything.
+ */
+object AutoSetup {
+    private fun up10(x: Double) = ceil(x / 10.0) * 10.0
+
+    fun run(force: Boolean = false): String {
+        val all = Store.allTxns()
+        if (all.size < 30) return "Import your statement first — I need a few months of history."
+        val done = ArrayList<String>()
+
+        // 1. Salary: the biggest regular credit that says SALARY (one per month), ignoring one-off payouts.
+        if (force || Prefs.salary <= 0) {
+            val pay = all.filter { it.amount > 1000 && Regex("SALARY|PAYROLL|WAGES|SAL ").containsMatchIn((it.raw + " " + it.merchant).uppercase()) }
+                .groupBy { it.date.take(7) }.values.map { m -> m.maxByOrNull { it.amount }!! }.sortedBy { it.ts }
+            if (pay.isNotEmpty()) {
+                val amts = pay.map { it.amount }.sorted()
+                val median = amts[amts.size / 2]
+                val normal = pay.filter { it.amount < median * 1.6 }
+                val latest = normal.lastOrNull() ?: pay.last()
+                Prefs.salary = Math.round(latest.amount).toDouble()
+                val days = normal.map { LocalDate.parse(it.date).dayOfMonth }.sorted()
+                Prefs.salaryDay = days[days.size / 2]
+                done += "salary R${Prefs.salary.toInt()} on the ${Prefs.salaryDay}th"
+            }
+        }
+
+        // 2. Rent: the same big payment (R2 000+) around the same day in 3+ months.
+        val bigFixed = all.filter { it.amount <= -2000 && it.category !in setOf("transfer", "savings") }
+            .groupBy { Math.round(-it.amount) }.filter { (_, l) -> l.map { it.date.take(7) }.distinct().size >= 3 }
+        for ((amt, l) in bigFixed) {
+            val days = l.map { LocalDate.parse(it.date).dayOfMonth }
+            if (days.max() - days.min() > 6 && days.count { abs(it - days.sorted()[days.size / 2]) <= 3 } < days.size * 0.7) continue
+            for (name in l.map { Bills.key(it.merchant) }.distinct().filter { it.length >= 3 }) {
+                if (Store.rules().none { it.first == name.uppercase() }) Store.putRule(name, "rent")
+            }
+            l.forEach { if (!it.note.startsWith("You:")) Store.setCategoryNote(it.id, "rent", "Auto: same R$amt around the same day every month") }
+            if (force || (Prefs.budgets["rent"] ?: 0.0) <= 0) Prefs.budgets = Prefs.budgets + ("rent" to amt.toDouble())
+            done += "rent R$amt"
+            break
+        }
+        Resort.run()
+
+        // 3. Budgets from full past months: needs at what they really cost, wants pushed 30% lower (the challenge).
+        val hist = Month.history(8).filter { it.complete && it.count > 15 }
+        if (hist.isNotEmpty()) {
+            val b = Prefs.budgets.toMutableMap()
+            var filled = 0
+            for (c in Cats.all.filter { it.kind == Kind.NEED || it.kind == Kind.WANT }) {
+                if (!force && (b[c.key] ?: 0.0) > 0) continue
+                val vals = hist.map { it.byCat[c.key] ?: 0.0 }
+                val avg = vals.average()
+                if (avg < 5 && c.key != "gym") continue
+                val v = when {
+                    c.key in Month.FIXED -> up10(vals.filter { it > 0 }.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] })
+                    c.kind == Kind.NEED -> up10(avg)
+                    c.key == "other" -> 0.0
+                    else -> up10(avg * 0.7)
+                }
+                if (v > 0) { b[c.key] = v; filled++ }
+            }
+            Prefs.budgets = b
+            if (filled > 0) done += "$filled budgets from ${hist.size} months of history (wants set 30% below what you used to spend)"
+        }
+
+        // 4. Pots: spending pots = the wants budgets; what's left goes 60% trip, 40% buffer.
+        if (force || Prefs.potPlan.values.sum() <= 0) {
+            val b = Prefs.budgets
+            val needs = Cats.needs.sumOf { b[it.key] ?: 0.0 }
+            val treats = (b["takeaways"] ?: 0.0) + (b["treats"] ?: 0.0)
+            val life = listOf("fun", "shopping", "apps", "people", "cash").sumOf { b[it] ?: 0.0 }
+            val gym = b["gym"] ?: 0.0
+            val rest = (Prefs.salary - needs - treats - life - gym).coerceAtLeast(0.0)
+            Prefs.potPlan = mapOf("treats" to treats, "life" to life, "gym" to gym,
+                "trip" to Math.floor(rest * 0.6 / 50) * 50, "buffer" to Math.floor(rest * 0.4 / 50) * 50)
+            done += "pots"
+        }
+        return if (done.isEmpty()) "Everything was already set." else "Set up from your history: " + done.joinToString(", ")
+    }
+}

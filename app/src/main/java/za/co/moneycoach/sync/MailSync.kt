@@ -88,11 +88,13 @@ object MailSync {
                 ?: store.getFolder("INBOX")
             folder.open(Folder.READ_ONLY)
             try {
-                val sinceMs = when {
+                val retryFrom = Store.oldestUnread()
+                val sinceMs0 = when {
                     daysBack != null -> System.currentTimeMillis() - daysBack * 86_400_000L
                     Prefs.lastSync > 0 -> Prefs.lastSync - 3 * 86_400_000L
                     else -> System.currentTimeMillis() - 35 * 86_400_000L
                 }
+                val sinceMs = if (retryFrom != null) minOf(sinceMs0, retryFrom - 86_400_000L) else sinceMs0
                 val term = AndTerm(FromStringTerm("standardbank"), ReceivedDateTerm(ComparisonTerm.GE, Date(sinceMs)))
                 val msgs = folder.search(term)
                 var added = 0
@@ -140,7 +142,8 @@ object MailSync {
                 val after = fresh.mapNotNull { Store.txnByKey(it.key) }
                 if (after.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) { Notify.onNewTxns(ctx, after); runCatching { Notify.bills(ctx) } }
                 val extra = if (unreadable > 0) " · $unreadable alert(s) I couldn't read — see Money tab" else ""
-                return Result(true, added, "Synced ${java.text.SimpleDateFormat("d MMM HH:mm").format(Date())} · ${msgs.size} bank emails checked, $added new$extra")
+                val fromEmail = Store.countBySource("email") + Store.countBySource("ai")
+                return Result(true, added, "Synced ${java.text.SimpleDateFormat("d MMM HH:mm").format(Date())} · $added new · $fromEmail transactions read from email so far$extra")
             } finally { runCatching { folder.close(false) } }
         } finally { runCatching { store.close() } }
     }
@@ -153,27 +156,35 @@ object MailSync {
             balance = p.balance, category = if (own != null) "transfer" else AlertParser.categorize(p), source = source, raw = raw.take(1500), key = key)
     }
 
-    private fun textOf(p: Part): String {
+    /** Reads a part as text whatever the library hands back (String or raw stream). */
+    private fun partText(p: Part): String {
+        val c = runCatching { p.content }.getOrNull()
+        if (c is String) return c
+        val charset = Regex("charset=\"?([\\w-]+)", RegexOption.IGNORE_CASE).find(p.contentType ?: "")?.groupValues?.get(1) ?: "UTF-8"
+        val bytes = (c as? java.io.InputStream)?.use { it.readBytes() } ?: runCatching { p.inputStream.use { it.readBytes() } }.getOrNull() ?: return ""
+        return runCatching { String(bytes, charset(charset)) }.getOrElse { String(bytes) }
+    }
+
+    private fun html(s: String) = Html.fromHtml(s, Html.FROM_HTML_MODE_LEGACY).toString()
+
+    fun textOf(p: Part): String {
         return try {
             when {
-                p.isMimeType("text/plain") -> p.content as String
-                p.isMimeType("text/html") -> Html.fromHtml(p.content as String, Html.FROM_HTML_MODE_LEGACY).toString()
+                p.isMimeType("text/plain") -> partText(p)
+                p.isMimeType("text/html") -> html(partText(p))
                 p.isMimeType("multipart/*") -> {
-                    val mp = p.content as Multipart
-                    var html = ""
+                    val mp = p.content as? Multipart ?: return ""
+                    var plain = ""; var htmlText = ""
                     for (i in 0 until mp.count) {
                         val bp = mp.getBodyPart(i)
-                        if (bp.isMimeType("text/plain")) {
-                            val s = bp.content as String
-                            if (s.isNotBlank()) return s
-                        } else if (bp.isMimeType("text/html")) {
-                            html = Html.fromHtml(bp.content as String, Html.FROM_HTML_MODE_LEGACY).toString()
-                        } else if (bp.isMimeType("multipart/*")) {
-                            val inner = textOf(bp)
-                            if (inner.isNotBlank()) return inner
+                        when {
+                            bp.isMimeType("text/plain") -> if (plain.isBlank()) plain = partText(bp)
+                            bp.isMimeType("text/html") -> if (htmlText.isBlank()) htmlText = html(partText(bp))
+                            bp.isMimeType("multipart/*") -> { val inner = textOf(bp); if (inner.isNotBlank() && htmlText.isBlank()) htmlText = inner }
                         }
                     }
-                    html
+                    // Prefer whichever actually contains the alert sentence.
+                    listOf(plain, htmlText).firstOrNull { it.contains("Standard Bank account", true) || it.contains("Acc.", true) } ?: plain.ifBlank { htmlText }
                 }
                 else -> ""
             }

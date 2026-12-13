@@ -54,6 +54,19 @@ object Notify {
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (e: SecurityException) { }
     }
 
+    /** "Add R50 and that was a comedy show" — from Go Somewhere's priced Life list. */
+    fun couldHaveBeen(spent: Double): String {
+        if (spent < 60) return ""
+        val items = runCatching {
+            val a = org.json.JSONArray(Prefs.lifeList)
+            (0 until a.length()).map { a.getJSONObject(it) }.map { it.getString("name") to it.getDouble("p") }
+        }.getOrDefault(emptyList()).filter { it.second > 0 }
+        val up = items.filter { it.second >= spent && it.second <= spent + 250 }.minByOrNull { it.second - spent }
+        if (up != null) return "\nAdd ${r(up.second - spent)} and that's ${up.first} (${r(up.second)}) instead."
+        val same = items.filter { it.second <= spent && it.second >= spent * 0.6 }.maxByOrNull { it.second }
+        return if (same != null) "\nThat money was ${same.first} (${r(same.second)})." else ""
+    }
+
     /** Called after a sync finds new transactions. Rule-based, no AI cost. */
     fun onNewTxns(ctx: Context, fresh: List<Txn>) {
         val v = Month.build()
@@ -76,7 +89,7 @@ object Notify {
                 if (left < 0) "${pot.label} pot is ${r(-left)} over. This one comes out of your trip money."
                 else "${pot.label} pot: ${r(left)} left of ${r(pot.plan)} with ${v.daysLeft} days to salary."
             } else "Free money left this month: ${r(v.leftoverNow)}."
-            post(ctx, SPEND, (t.ts % 100000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text, "money")
+            post(ctx, SPEND, (t.ts % 100000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text + couldHaveBeen(-t.amount), "money")
         }
     }
 

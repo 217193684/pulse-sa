@@ -116,7 +116,12 @@ object Store {
     }
 
     // ---------- emails already handled ----------
-    fun seen(key: String): Boolean = r.rawQuery("SELECT 1 FROM seen WHERE ukey=?", arrayOf(key)).use { it.moveToFirst() }
+    /** Emails that couldn't be read are tried again on the next sync. */
+    fun seen(key: String): Boolean = r.rawQuery("SELECT 1 FROM seen WHERE ukey=? AND parsed=1", arrayOf(key)).use { it.moveToFirst() }
+
+    fun oldestUnread(): Long? = r.rawQuery("SELECT MIN(ts) FROM seen WHERE parsed=0", null).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
+    fun countBySource(src: String): Int = r.rawQuery("SELECT COUNT(*) FROM txns WHERE source=?", arrayOf(src)).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
 
     fun markSeen(key: String, ts: Long, text: String, parsed: Boolean) {
         w.insertWithOnConflict("seen", null, ContentValues().apply {

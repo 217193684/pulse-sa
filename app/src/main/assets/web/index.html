@@ -156,6 +156,12 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ok{color:var(--ok)}
 .short{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.short .stamp{position:static;display:inline-block;margin-bottom:6px}.short h3{font-size:21px}.short p{margin:6px 0}
+.chb{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0}
+.chb .pic{aspect-ratio:1;border-radius:12px}.chb .price{font-size:14px;left:6px;bottom:6px}
+.cht small{display:block;color:var(--mut);font-size:12px}.cht b{font:800 18px Archivo}.cht span{font-weight:700;color:var(--gold)}.cht h3{font-size:16px;margin-top:2px}.cht p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.bounce{border:2px solid var(--red)}.bounce .stamp{position:static;display:inline-block;margin-bottom:6px}.bounce h3{font-size:20px}
+.bm{display:flex;gap:6px;align-items:flex-end;height:100px;margin-top:10px}.bm div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px}
+.bm i{display:block;width:70%;background:var(--red);border-radius:5px 5px 0 0}.bm span{font-weight:700}.bm small{color:var(--mut)}
 .keep{border-left:5px solid var(--gold)}.keep h3{font-size:18px}.keep p{margin:6px 0}
 .cd{font:700 13px ui-monospace,monospace;color:var(--gold);white-space:nowrap}
 .cd.big2{font:800 30px ui-monospace,monospace;color:var(--red);margin-top:4px}
@@ -271,7 +277,11 @@ MC.back = () => {
   if (MC.tab !== 'money') { go('money'); return true; }
   return false;
 };
-window.MC_gsReady = gs => { MC.gs = gs; if (MC.d) render(); };
+window.MC_gsReady = gs => {
+  MC.gs = gs;
+  try { if (N.setLifeList) N.setLifeList(JSON.stringify(gs.L.filter(x => x.p > 0 && x.cat !== 'abr').map(x => ({ name: x.name, p: x.p })))); } catch (e) {}
+  if (MC.d) render();
+};
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
 
@@ -471,7 +481,7 @@ function renderMoney() {
   const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
   let h = head(setupDone ? `<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>` : 'Finish setup first',
     crest,
-    !setupDone ? 'Your salary and budgets aren\'t in yet, so there\'s nothing to measure against. 3 quick steps below.'
+    !setupDone ? 'Import your statement and I\'ll work out your salary and budgets myself.'
       : MC.range && !isMonth ? `left of a fair share of <b>${R(m.planned)}</b> for these ${m.daysTotal} days (budgets scaled to the days)`
       : past ? `was left after needs, out of <b>${R(m.planned)}</b>` : `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'} to salary`,
     `<div class="verd">${(setupDone ? verd : []).map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
@@ -482,8 +492,8 @@ function renderMoney() {
   if (!setupDone || !d.hasTxns || !gmailOk) {
     const step = (ok, t, sub, btn) => `<div class="stp ${ok ? 'done' : ''}"><span>${ok ? '✓' : '•'}</span><div><b>${t}</b><small>${sub}</small></div>${ok ? '' : btn}</div>`;
     h += `<div class="card"><h3>Get it running</h3>
-      ${step(setupDone, '1. Paste your setup block', 'Salary, budgets, pots and shop rules from our chat.', '<button class="btn s g" data-act="settings">Open</button>')}
-      ${step(d.hasTxns, '2. Import your statement', 'Your 6-month statement PDF from the Standard Bank app.', '<button class="btn s g" data-act="import">Import</button>')}
+      ${step(d.hasTxns, '1. Import your statement', 'Your 6-month statement PDF from the Standard Bank app.', '<button class="btn s g" data-act="import">Import</button>')}
+      ${step(setupDone, '2. Budgets', 'Worked out from your history automatically once the statement is in.', '<button class="btn s g" data-act="autosetup">Do it</button>')}
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
@@ -508,6 +518,9 @@ function renderMoney() {
     <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font:800 30px Archivo;color:${todaySum > m.perDay ? 'var(--red)' : 'var(--ink)'}">${R(todaySum)}</b><span class="note">${m.perDay > 0 ? 'safe today: ' + R(m.perDay) : 'leftover is used up — needs only'}</span></div>
     <div class="bar" style="height:12px"><i style="width:${m.perDay > 0 ? Math.min(100, todaySum / m.perDay * 100) : (todaySum ? 100 : 0)}%;background:${todaySum > m.perDay ? 'var(--red)' : 'var(--ok)'}"></i></div>
     ${today.length ? today.map(t => { const c = CAT[t.cat] || {}; const tm = new Date(t.ts); return `<button class="tx ${c.kind === 'WANT' ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji || '❓'}</span><span><span class="m">${esc(t.merchant)}</span><small>${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')} · ${esc(c.label || '')}</small></span><span class="a">${R(t.amount, 1)}</span></button>`; }).join('') : '<p class="note">Nothing spent yet today. 👌</p>'}</div>`;
+
+  // COULD HAVE BEEN — every impulse spend this week, next to something better it could have bought
+  if (!MC.range && MC.gs) h += couldHaveBeen(m);
 
   // BUCKETS
   h += `<div class="sec"><h2>Your buckets</h2><small>tap one to see what's in it</small></div>`;
@@ -577,6 +590,29 @@ function renderMoney() {
   $('#v-money').innerHTML = h;
 }
 
+function couldHaveBeen(m) {
+  const gs = MC.gs, L = gs.L.filter(x => x.p > 0 && x.cat !== 'abr');
+  const weekAgo = Date.now() - 7 * 864e5;
+  const spends = m.txns.filter(t => t.amount <= -60 && t.ts >= weekAgo && (CAT[t.cat] || {}).kind === 'WANT' && t.cat !== 'other').slice(0, 6);
+  if (!spends.length) return '';
+  const used = new Set();
+  const rows = spends.map(t => {
+    const v = -t.amount;
+    let x = L.filter(i => i.p >= v && i.p <= v + 250 && !used.has(i.id)).sort((a, b) => a.p - b.p)[0], top = true;
+    if (!x) { x = L.filter(i => i.p <= v && i.p >= v * .5 && !used.has(i.id)).sort((a, b) => b.p - a.p)[0]; top = false; }
+    if (!x) return '';
+    used.add(x.id);
+    const c = CAT[t.cat] || {};
+    return `<button class="chb" data-life="${x.id}">${lifePic(x, `<span class="price">${R(x.p)}</span>`)}
+      <div class="cht"><small>${dShort(new Date(t.ts))} · ${c.emoji || ''} ${esc(t.merchant)}</small>
+      <b class="over">${R(v)}</b> ${top ? `<span>+ ${R(x.p - v)} =</span>` : '<span>was</span>'}
+      <h3>${esc(x.name)}</h3><p>${esc(x.line || '')}</p></div></button>`;
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  const total = spends.reduce((a, t) => a - t.amount, 0);
+  return `<div class="sec"><h2>This week, that could have been…</h2></div><div class="card"><p class="note" style="margin-top:0"><b class="over">${R(total)}</b> on impulse in the last 7 days. Here's what each one could have been instead:</p>${rows.join('')}</div>`;
+}
+
 function countdown(iso) {
   const ms = pd(iso).getTime() - Date.now();
   if (ms <= 0) return ms > -864e5 ? 'today' : 'overdue';
@@ -610,7 +646,16 @@ function billsSection(d) {
   }
   if (paid.length) h += `<p class="note" style="margin:10px 0 0">Paid this month: ${paid.map(b => `${esc(b.name)} ✓`).join(' · ')}</p>`;
   h += `<p class="note">Learned from your statement and alerts. The timer runs to midnight of the day it usually goes off — debit orders often run in the early morning. You'll get a reminder at 07:30 and 18:30 when money is short.</p></div>`;
-  return h;
+  let bounce = '';
+  if (B.bounceCount) {
+    const months = Object.entries(B.bounceByMonth || {});
+    const mx = Math.max(1, ...months.map(x => x[1]));
+    bounce = `<div class="card bounce"><span class="stamp">BOUNCE DAMAGE</span><h3>${R(B.bounceTotal)} lost to bounced payments</h3>
+      <p class="note" style="margin-top:4px">${B.bounceCount} declined cards, unpaid stop orders and honouring fees since ${B.bounceSince ? dShort(pd(B.bounceSince)) : 'the start'} — money paid for nothing.</p>
+      <div class="bm">${months.map(([k, v]) => `<div><span>${R(v)}</span><i style="height:${Math.max(4, v / mx * 70)}px"></i><small>${MON[+k.slice(5) - 1]}</small></div>`).join('')}</div>
+      <p style="margin:8px 0 0">That's <b>${R(B.bounceTotal / Math.max(1, months.length))}</b> a month — leave enough in ACHIEVAACC on salary day and this goes to zero.</p></div>`;
+  }
+  return h + bounce;
 }
 
 function txList(list) {
@@ -864,7 +909,10 @@ function renderSettings() {
   const d = MC.d, P = d.prefs;
   const num = (k, v) => `<input class="f" inputmode="decimal" data-pref="${k}" value="${v ? v : ''}">`;
   let h = `<header class="top"><button class="gear" data-act="close-set" aria-label="Close">✕</button><div class="crest">${CREST}<span>Money Coach · settings</span></div><h1>Set it up once</h1><p class="sub">Everything saves as you type. Secrets stay encrypted on this phone.</p></header><div class="wrap">`;
-  h += `<div class="sec"><h2>1 · Setup paste</h2></div><div class="card"><p class="note" style="margin-top:0">Paste the block from Claude: salary, budgets, pots, shop rules. Paste again any time.</p><textarea class="f" id="paste" placeholder='{"salary": ...}'></textarea><button class="btn g" data-act="apply">Apply</button></div>`;
+  h += `<div class="sec"><h2>Your numbers</h2></div><div class="card"><p class="note" style="margin-top:0">The app works out your salary, salary day, every budget and your rent from your own history — you don't have to type them. Wants are set 30% below what you used to spend: that's the challenge. Change any number below if it's wrong.</p>
+    <p style="margin:6px 0">📧 <b>${d.emailCount || 0}</b> transactions read from bank emails · 📄 <b>${d.importCount || 0}</b> from your statement</p>
+    <button class="btn g" data-act="autosetup">✨ Work out my budgets from my history</button></div>`;
+  h += `<div class="sec"><h2>1 · Setup paste (optional)</h2></div><div class="card"><p class="note" style="margin-top:0">Paste the block from Claude: salary, budgets, pots, shop rules. Paste again any time.</p><textarea class="f" id="paste" placeholder='{"salary": ...}'></textarea><button class="btn g" data-act="apply">Apply</button></div>`;
   h += `<div class="sec"><h2>2 · Bank alerts from Gmail</h2></div><div class="card">
     ${(d.sync.msg || '').startsWith('LOGIN:') ? `<div class="chal l2 card" style="margin-top:0"><span class="stamp">NOT CONNECTED</span><p>${esc(d.sync.msg.slice(7))}</p></div>` : (d.sync.msg || '').startsWith('Synced') ? '<p class="ok" style="margin-top:0;font-weight:700">✓ Connected to Gmail</p>' : ''}
     <p class="note" style="margin-top:0">Google doesn't let a home-made app use your normal Gmail password, so you make a separate 16-letter <b>app password</b> once. It can only be used for mail, and you can delete it any time. The app only searches emails from Standard Bank.</p>
@@ -996,6 +1044,7 @@ document.addEventListener('click', async e => {
     case 'quickweek': runJob('quickweek'); break;
     case 'nearby': runJob('nearby'); break;
     case 'aisort': runJob('aisort'); break;
+    case 'autosetup': if (confirm('Redo salary, budgets and pots from your history? Numbers you typed yourself will be replaced.')) runJob('autosetup', '', 'force'); break;
     case 'tonight': MC.tonight = null; render(); break;
     case 'alltx': MC.allTx = true; render(); break;
     case 'cash': cashSheet(); break;
