@@ -493,7 +493,7 @@ function renderMoney() {
     const step = (ok, t, sub, btn) => `<div class="stp ${ok ? 'done' : ''}"><span>${ok ? '✓' : '•'}</span><div><b>${t}</b><small>${sub}</small></div>${ok ? '' : btn}</div>`;
     h += `<div class="card"><h3>Get it running</h3>
       ${step(d.hasTxns, '1. Import your statement', 'Your 6-month statement PDF from the Standard Bank app.', '<button class="btn s g" data-act="import">Import</button>')}
-      ${step(setupDone, '2. Budgets', 'Worked out from your history automatically once the statement is in.', '<button class="btn s g" data-act="autosetup">Do it</button>')}
+      ${step(setupDone, '2. Budgets', 'Worked out from your history automatically once the statement is in.', '<button class="btn s g" data-act="autosetup-soft">Do it</button>')}
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
@@ -1044,6 +1044,7 @@ document.addEventListener('click', async e => {
     case 'quickweek': runJob('quickweek'); break;
     case 'nearby': runJob('nearby'); break;
     case 'aisort': runJob('aisort'); break;
+    case 'autosetup-soft': runJob('autosetup', '', ''); break;
     case 'autosetup': if (confirm('Redo salary, budgets and pots from your history? Numbers you typed yourself will be replaced.')) runJob('autosetup', '', 'force'); break;
     case 'tonight': MC.tonight = null; render(); break;
     case 'alltx': MC.allTx = true; render(); break;

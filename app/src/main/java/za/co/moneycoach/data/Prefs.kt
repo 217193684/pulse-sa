@@ -117,6 +117,7 @@ object Prefs {
     // ---- sync state ----
     var lastSync: Long get() = p.getLong("last_sync", 0); set(v) { p.edit().putLong("last_sync", v).apply() }
     var lastSyncMsg: String get() = str("last_sync_msg", "Not synced yet"); set(v) = putStr("last_sync_msg", v)
+    var billAlarmsSent: String get() = str("bill_sent", ""); set(v) = putStr("bill_sent", v)
     var lastNudgeDay: String get() = str("last_nudge", ""); set(v) = putStr("last_nudge", v)
 
     val isSetup get() = gmail.isNotBlank() && gmailPass.isNotBlank() && salary > 0

@@ -109,7 +109,7 @@ object AlertParser {
     fun categorize(p: Parsed): String {
         val m = p.merchant.uppercase()
         val tracked = Prefs.trackedAccounts().filter { it != p.account && it.isNotEmpty() }
-        if (tracked.any { m.contains(it) }) return "transfer"
+        if (tracked.any { Importer.mentionsAccount(m, it) }) return "transfer"
         if (OWN.containsMatchIn(m)) return "transfer"
         when (p.kind) {
             "prepaid" -> return "airtime"

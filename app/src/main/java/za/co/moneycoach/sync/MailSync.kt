@@ -119,6 +119,9 @@ object MailSync {
                         continue
                     }
                     val t = toTxn(p, ts, key, text, source)
+                    val day = 86_400_000L
+                    // Already in from the statement you imported? Don't count it twice.
+                    if (Store.hasSimilarImport(t.amount, t.account, ts - 3 * day, ts + 3 * day)) { Store.markSeen(key, ts, text, parsed = true); continue }
                     if (Store.insertTxn(t)) { added++; fresh += t }
                     Store.markSeen(key, ts, text, parsed = true)
                 }

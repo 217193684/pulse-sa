@@ -72,14 +72,18 @@ object Importer {
                 "prepaid" -> "Airtime / data"
                 else -> AlertParser.cleanMerchant(TYPES.fold(r.desc) { acc, ty -> acc.replace(ty, " ", ignoreCase = true) }.replace(Regex("\\s+"), " ").trim()).ifBlank { r.desc }
             }
-            val p = Parsed(r.amount, r.account, merchant, kind, r.date.toString(), r.balance)
+            // Rows the bank posts a day or two ahead (pending card spends) are dated today at the latest.
+            val date = if (r.date.isAfter(LocalDate.now())) LocalDate.now() else r.date
+            val p = Parsed(r.amount, r.account, merchant, kind, date.toString(), r.balance)
             // Spread same-day rows a minute apart so the order on the statement is kept.
-            val ts = r.date.atTime(8, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + i * 60_000L % 86_000_000L
+            val ts = date.atTime(8, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + i * 60_000L % 86_000_000L
             val key = "stmt-${r.date}-${"%.2f".format(r.amount)}-${r.balance?.let { "%.2f".format(it) } ?: i.toString()}"
-            val t = Txn(ts = ts, date = r.date.toString(), amount = r.amount, account = r.account, merchant = merchant, kind = kind,
+            val t = Txn(ts = ts, date = date.toString(), amount = r.amount, account = r.account, merchant = merchant, kind = kind,
                 balance = r.balance, category = AlertParser.categorize(p), source = "import", raw = r.desc, key = key)
             val day = 86_400_000L
             if (Store.hasSimilarAlert(t.amount, t.account, ts - 3 * day, ts + 3 * day)) return@forEachIndexed
+            // Same statement row imported before (from the PDF or the CSV): same amount and same running balance.
+            if (r.balance != null && Store.hasImportRow(t.amount, r.balance, t.account)) return@forEachIndexed
             if (Store.insertTxn(t)) added++
         }
         za.co.moneycoach.engine.Resort.run()
@@ -91,10 +95,12 @@ object Importer {
     fun ownAccount(descUpper: String, account: String): String? {
         if (Regex("(^|[^A-Z])FEE|DECLINED|UNPAID|HONOURING").containsMatchIn(descUpper)) return null  // a bank fee, not a transfer
         val tracked = za.co.moneycoach.data.Prefs.trackedAccounts()
-        tracked.firstOrNull { it != account && it.isNotEmpty() && descUpper.contains(it) }?.let { return it }
+        tracked.firstOrNull { it != account && it.isNotEmpty() && mentionsAccount(descUpper, it) }?.let { return it }
         val rules = za.co.moneycoach.data.Store.rules()
+        // The payee name at the start of the line, e.g. "KHUMALO IMMEDIATE PAYMENT" — never a name somewhere else in the text.
+        val payee = descUpper.replace(Regex("^[\\d\\s.:-]+"), "").trim()
         for ((alias, acc) in za.co.moneycoach.data.Prefs.accountAliases.entries.sortedByDescending { it.key.length }) {
-            if (!descUpper.contains(alias)) continue
+            if (payee != alias && !payee.startsWith("$alias ")) continue
             // A longer name rule (e.g. a person who shares the surname) wins over the alias.
             if (rules.any { it.first.length > alias.length && descUpper.contains(it.first) }) continue
             return acc
@@ -104,6 +110,9 @@ object Importer {
         if (masked !in tracked) za.co.moneycoach.data.Prefs.accounts = (tracked + masked).joinToString(",")
         return masked
     }
+
+    /** "…5410", "*****4505410" or "ending in 5410" — not just any number that happens to contain 5410. */
+    fun mentionsAccount(text: String, acc: String) = Regex("(\\*\\d*$acc|…$acc|ENDING IN $acc|ACC\\.? ?$acc)(?!\\d)", RegexOption.IGNORE_CASE).containsMatchIn(text)
 
     fun ownLabel(own: String, amount: Double) =
         (if (amount > 0) "From my account" else "To my account") + if (own.isEmpty()) "" else " …$own"

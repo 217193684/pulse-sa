@@ -10,7 +10,7 @@ import za.co.moneycoach.parse.Parsed
  * Never touches a spend you sorted yourself.
  */
 object Resort {
-    const val VERSION = 4
+    const val VERSION = 5
 
     fun run(): Int {
         var n = 0
@@ -18,7 +18,8 @@ object Resort {
             if (t.note.startsWith("You:") || t.source == "manual") continue
             val raw = t.raw.uppercase()
             var merchant = t.merchant
-            val own = Importer.ownAccount(raw.ifBlank { t.merchant.uppercase() }, t.account)
+            val line = if (t.source == "import" && raw.isNotBlank()) raw else t.merchant.uppercase()
+            val own = Importer.ownAccount(line, t.account)
             if (own != null && !merchant.startsWith("To my") && !merchant.startsWith("From my")) {
                 merchant = Importer.ownLabel(own, t.amount)
             }

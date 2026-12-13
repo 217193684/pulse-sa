@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) { ready = true }
         }
+        web.webChromeClient = android.webkit.WebChromeClient()   // lets confirm()/alert() show
         web.addJavascriptInterface(Bridge(this), "MCN")
         val tab = intent?.getStringExtra("tab") ?: "money"
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html#$tab")

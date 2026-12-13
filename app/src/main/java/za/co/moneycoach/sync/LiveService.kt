@@ -86,10 +86,8 @@ class LiveService : Service() {
                 folder = f
                 f.addMessageCountListener(object : MessageCountAdapter() {
                     override fun messagesAdded(e: MessageCountEvent) {
-                        val fromBank = e.messages.any { m ->
-                            runCatching { m.from?.any { it.toString().contains("standardbank", true) } == true }.getOrDefault(true)
-                        }
-                        if (fromBank) scope.launch { MailSync.run(this@LiveService) }
+                        // Don't read the message here (the connection is busy idling); the sync only looks at bank emails anyway.
+                        scope.launch { delay(1500); MailSync.run(this@LiveService) }
                     }
                 })
                 status("Live")

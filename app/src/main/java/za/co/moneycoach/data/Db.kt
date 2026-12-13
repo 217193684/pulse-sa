@@ -65,6 +65,15 @@ object Store {
         w.update("txns", ContentValues().apply { put("merchant", merchant); put("category", cat) }, "id=?", arrayOf(id.toString()))
     }
 
+    /** A statement row for the same amount on the same account within a few days. */
+    fun hasSimilarImport(amount: Double, account: String, fromTs: Long, toTs: Long): Boolean =
+        r.rawQuery("SELECT 1 FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<? LIMIT 1",
+            arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { it.moveToFirst() }
+
+    fun hasImportRow(amount: Double, balance: Double, account: String): Boolean =
+        r.rawQuery("SELECT 1 FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND ABS(balance-?)<0.005 AND account=? LIMIT 1",
+            arrayOf(amount.toString(), balance.toString(), account)).use { it.moveToFirst() }
+
     fun setCategoryNote(id: Long, cat: String, note: String) {
         w.update("txns", ContentValues().apply { put("category", cat); put("note", note.take(300)) }, "id=?", arrayOf(id.toString()))
     }

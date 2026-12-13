@@ -22,8 +22,10 @@ object AutoSetup {
 
         // 1. Salary: the biggest regular credit that says SALARY (one per month), ignoring one-off payouts.
         if (force || Prefs.salary <= 0) {
-            val pay = all.filter { it.amount > 1000 && Regex("SALARY|PAYROLL|WAGES|SAL ").containsMatchIn((it.raw + " " + it.merchant).uppercase()) }
-                .groupBy { it.date.take(7) }.values.map { m -> m.maxByOrNull { it.amount }!! }.sortedBy { it.ts }
+            val named = all.filter { it.amount > 1000 && Regex("SALARY|PAYROLL|WAGES|SAL ").containsMatchIn((it.raw + " " + it.merchant).uppercase()) }
+            // No payslip wording? Use the biggest money-in each month that isn't from your own accounts.
+            val src = if (named.size >= 2) named else all.filter { it.amount > 3000 && it.category == "income" }
+            val pay = src.groupBy { it.date.take(7) }.values.map { m -> m.maxByOrNull { it.amount }!! }.sortedBy { it.ts }
             if (pay.isNotEmpty()) {
                 val amts = pay.map { it.amount }.sorted()
                 val median = amts[amts.size / 2]

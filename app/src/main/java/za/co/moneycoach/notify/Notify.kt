@@ -54,6 +54,8 @@ object Notify {
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (e: SecurityException) { }
     }
 
+    private fun ordinal(d: Int) = "$d" + if (d in 11..13) "th" else when (d % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
+
     /** "Add R50 and that was a comedy show" — from Go Somewhere's priced Life list. */
     fun couldHaveBeen(spent: Double): String {
         if (spent < 60) return ""
@@ -70,7 +72,9 @@ object Notify {
     /** Called after a sync finds new transactions. Rule-based, no AI cost. */
     fun onNewTxns(ctx: Context, fresh: List<Txn>) {
         val v = Month.build()
-        for (t in fresh) {
+        // Only fresh spends (last 2 days), at most 5 — a catch-up sync shouldn't fire a pile of notifications.
+        val recent = fresh.filter { it.ts > System.currentTimeMillis() - 2 * 86_400_000L }.sortedByDescending { it.ts }.take(5)
+        for (t in recent) {
             val cat = Cats.get(t.category)
             if (t.category == "income" && t.amount >= Prefs.salary * 0.5 && Prefs.salary > 0) {
                 val bp = za.co.moneycoach.engine.Bills.plan()
@@ -78,7 +82,7 @@ object Notify {
                 val keep = debit.sumOf { it.amount }
                 post(ctx, SPEND, 1001, "💰 Salary landed: ${r(t.amount)}",
                     (if (keep > 0) "Before you move money to savings: leave ${r(keep + 50)} in this account for ${debit.size} debit orders in the next 10 days (" +
-                        debit.joinToString(", ") { "${it.name} ${it.nextDue.dayOfMonth}th" } + "). " else "") +
+                        debit.joinToString(", ") { "${it.name} ${ordinal(it.nextDue.dayOfMonth)}" } + "). " else "") +
                         "${r(v.plannedLeftover)} is yours to direct this month.", "money")
                 continue
             }
@@ -107,8 +111,8 @@ object Notify {
             if (b.amount > 0 && running <= bal) continue
             val slot = today.toString() + (if (java.time.LocalTime.now().hour < 12) "am" else "pm")
             val seenKey = "bill-${b.key}-$slot"
-            if (Prefs.lastNudgeDay.contains(seenKey)) continue
-            Prefs.lastNudgeDay = (Prefs.lastNudgeDay.split(';').takeLast(20) + seenKey).joinToString(";")
+            if (Prefs.billAlarmsSent.split(';').contains(seenKey)) continue
+            Prefs.billAlarmsSent = (Prefs.billAlarmsSent.split(';').filter { it.isNotBlank() }.takeLast(40) + seenKey).joinToString(";")
             val whenTxt = when (b.nextDue.toEpochDay() - today.toEpochDay()) { 0L -> "today"; 1L -> "tomorrow"; -1L -> "since yesterday"; else -> "on ${b.nextDue.dayOfMonth}" }
             val need = (running - bal).coerceAtLeast(0.0)
             val names = Prefs.accountNames
