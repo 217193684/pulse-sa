@@ -112,6 +112,7 @@ class Bridge(private val act: MainActivity) {
                 .filter { it.amount < 0 }.forEach { put(JSONArray().put(it.ts).put(it.amount).put(it.category)) }
         })
         o.put("live", JSONObject().put("on", Prefs.liveOn).put("status", Prefs.liveStatus).put("aiSort", Prefs.aiSortOn))
+        o.put("accounts", accountsJson())
         o.put("hasTxns", Store.hasTxns())
         o.put("range", if (range == null) JSONObject.NULL else JSONObject().put("from", from).put("to", to))
         o.put("firstDate", Store.allTxns().firstOrNull()?.date ?: "")
@@ -120,6 +121,36 @@ class Bridge(private val act: MainActivity) {
         o.toString()
     } catch (e: Exception) {
         JSONObject().put("error", e.toString()).toString()
+    }
+
+    /**
+     * Balance of each of your accounts: the newest balance the bank told us (alert or statement) or that you typed in,
+     * plus every transfer seen since then from your other accounts.
+     */
+    private fun accountsJson(): JSONArray {
+        val all = Store.allTxns()
+        val names = Prefs.accountNames; val anchors = Prefs.anchors
+        val out = JSONArray()
+        for (acc in Prefs.trackedAccounts()) {
+            val own = all.filter { it.account == acc && it.balance != null }.maxByOrNull { it.ts }
+            val anchor = anchors[acc]?.split("|")?.let { p -> p.getOrNull(0)?.toDoubleOrNull()?.let { b -> b to (p.getOrNull(1)?.toLongOrNull() ?: 0L) } }
+            val base: Pair<Double, Long>? = listOfNotNull(own?.let { it.balance!! to it.ts }, anchor).maxByOrNull { it.second }
+            val moved = all.filter { it.account != acc && it.merchant.contains("…$acc") && (base == null || it.ts > base.second) }.sumOf { -it.amount }
+            val bal = base?.let { it.first + moved }
+            out.put(JSONObject().put("acc", acc).put("name", names[acc] ?: "…$acc")
+                .put("balance", bal ?: JSONObject.NULL).put("asOf", base?.second ?: 0L)
+                .put("source", when { base == null -> "unknown"; own != null && base.second == own.ts -> "bank"; else -> "you" })
+                .put("moved", moved))
+        }
+        return out
+    }
+
+    @JavascriptInterface fun setAnchor(acc: String, balance: Double) {
+        Prefs.anchors = Prefs.anchors + (acc to "$balance|${System.currentTimeMillis()}")
+    }
+
+    @JavascriptInterface fun setAccountName(acc: String, name: String) {
+        Prefs.accountNames = Prefs.accountNames + (acc to name.trim())
     }
 
     @JavascriptInterface fun setCategory(id: Long, merchant: String, cat: String, always: Boolean) {

@@ -56,6 +56,8 @@ object MailSync {
                             else -> "Gmail refused the login ($g)."
                         }
                     }
+                    (e.message ?: "").contains("connect to host", true) || e is java.net.UnknownHostException || e.cause is java.net.UnknownHostException ->
+                        "No connection to Gmail right now (no internet or the phone was asleep). It tries again by itself."
                     else -> "Sync failed: ${e.message ?: e.javaClass.simpleName}"
                 }
                 Result(false, 0, msg)

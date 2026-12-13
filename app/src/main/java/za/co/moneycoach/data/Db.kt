@@ -61,6 +61,10 @@ object Store {
         r.rawQuery("SELECT 1 FROM txns WHERE source IN ('email','ai') AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<? LIMIT 1",
             arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { it.moveToFirst() }
 
+    fun fix(id: Long, merchant: String, cat: String) {
+        w.update("txns", ContentValues().apply { put("merchant", merchant); put("category", cat) }, "id=?", arrayOf(id.toString()))
+    }
+
     fun setCategoryNote(id: Long, cat: String, note: String) {
         w.update("txns", ContentValues().apply { put("category", cat); put("note", note.take(300)) }, "id=?", arrayOf(id.toString()))
     }

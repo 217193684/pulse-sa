@@ -64,13 +64,13 @@ object Importer {
                 r.amount > 0 -> "deposit"
                 else -> "card"
             }
-            val own = za.co.moneycoach.data.Prefs.trackedAccounts().firstOrNull { it != r.account && it.isNotEmpty() && desc.contains(it) }
-            val merchant = if (own != null) (if (r.amount > 0) "From my account …$own" else "To my account …$own") else when (kind) {
+            val own = ownAccount(desc, r.account)
+            val merchant = if (own != null) ownLabel(own, r.amount) else when (kind) {
                 "electricity" -> "Prepaid electricity"
                 "water" -> "Prepaid water"
                 "lottery" -> "Lottery"
                 "prepaid" -> "Airtime / data"
-                else -> AlertParser.cleanMerchant(TYPES.fold(r.desc) { acc, t -> acc.replace(t, " ") }.replace(Regex("\\s+"), " ").trim()).ifBlank { r.desc }
+                else -> AlertParser.cleanMerchant(TYPES.fold(r.desc) { acc, ty -> acc.replace(ty, " ", ignoreCase = true) }.replace(Regex("\\s+"), " ").trim()).ifBlank { r.desc }
             }
             val p = Parsed(r.amount, r.account, merchant, kind, r.date.toString(), r.balance)
             // Spread same-day rows a minute apart so the order on the statement is kept.
@@ -82,8 +82,22 @@ object Importer {
             if (Store.hasSimilarAlert(t.amount, t.account, ts - 3 * day, ts + 3 * day)) return@forEachIndexed
             if (Store.insertTxn(t)) added++
         }
+        za.co.moneycoach.engine.Resort.run()
         return added to rows.size
     }
+
+    /** "*****4505410 ... IB TRANSFER" -> "5410". Learns your other accounts as it sees them. */
+    fun ownAccount(descUpper: String, account: String): String? {
+        val tracked = za.co.moneycoach.data.Prefs.trackedAccounts()
+        tracked.firstOrNull { it != account && it.isNotEmpty() && descUpper.contains(it) }?.let { return it }
+        if (!descUpper.contains("IB TRANSFER") && !descUpper.contains("INTER-ACCOUNT")) return null
+        val masked = Regex("\\*{3,}(\\d{4,})").find(descUpper)?.groupValues?.get(1)?.takeLast(4) ?: return ""
+        if (masked !in tracked) za.co.moneycoach.data.Prefs.accounts = (tracked + masked).joinToString(",")
+        return masked
+    }
+
+    fun ownLabel(own: String, amount: Double) =
+        (if (amount > 0) "From my account" else "To my account") + if (own.isEmpty()) "" else " …$own"
 
     data class Row(val date: LocalDate, val desc: String, val amount: Double, val balance: Double?, val account: String)
 

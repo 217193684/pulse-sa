@@ -53,6 +53,8 @@ data class PastMonth(val start: LocalDate, val end: LocalDate, val income: Doubl
                      val byCat: Map<String, Double>, val count: Int, val complete: Boolean)
 
 object Month {
+    val FIXED = setOf("rent", "insurance", "wifi", "tracker", "claude", "playstation")
+
     /** Salary months back in time, for the "what you've been missing" picture. */
     fun history(maxMonths: Int = 8): List<PastMonth> {
         val all = Store.allTxns()
@@ -109,7 +111,11 @@ object Month {
         val (start, end) = range ?: period(now)
         val today = if (now.isBefore(end)) now else end.minusDays(1)
         val txns = Store.txnsBetween(startTs(start), startTs(end))
-        val budgets = Prefs.budgets
+        // For a week or any custom range, budgets are scaled to the number of days.
+        val days = (end.toEpochDay() - start.toEpochDay()).toDouble()
+        val factor = if (range != null && (days < 26 || days > 35)) days / 30.44 else 1.0
+        val paidIn = txns.filter { it.amount < 0 }.map { it.category }.toSet()
+        val budgets = Prefs.budgets.mapValues { (k, v) -> if (k in FIXED && k in paidIn) v else v * factor }
         val spentBy = txns.filter { it.amount < 0 }.groupBy { it.category }.mapValues { e -> e.value.sumOf { -it.amount } }
         // Refunds and reversals into a spending category reduce that category.
         val refunds = txns.filter { it.amount > 0 && Cats.get(it.category).kind != Kind.INCOME && Cats.get(it.category).kind != Kind.MOVE }
@@ -121,7 +127,7 @@ object Month {
         val wants = Cats.wants.map { Line(it.key, it.label, it.emoji, budgets[it.key] ?: 0.0, spent(it.key)) }
             .filter { it.budget > 0 || it.spent > 0 }
 
-        val salary = Prefs.salary
+        val salary = Prefs.salary * factor
         val landed = txns.filter { it.category == "income" }.sumOf { it.amount }
         val needsBudget = needs.sumOf { it.budget }
         val needsSpent = needs.sumOf { it.spent }
@@ -131,7 +137,7 @@ object Month {
         val leftoverNow = planned - wantsSpent - needsOver
         val savedThisMonth = spent("savings")
 
-        val plan = Prefs.potPlan
+        val plan = Prefs.potPlan.mapValues { it.value * factor }
         val pots = Cats.pots.map { p ->
             val used = if (p.isSaving) {
                 if (p.key == "trip") savedThisMonth else 0.0
@@ -198,6 +204,19 @@ object Month {
             out += Challenge("🚫 A debit order bounced", "Unpaid/honouring fees mean a stop order ran when the money wasn't there. Move its date to just after salary day.", 2)
         if (fees.any { it.merchant.contains("DECLINED", true) })
             out += Challenge("💳 Declined card fees", "Each declined tap costs you. Check the balance in the app before paying when it's low.", 1)
+        // Keeping the main account empty is safe, but debit orders that bounce cost money.
+        val since = System.currentTimeMillis() - 92L * 86_400_000L
+        val bounced = Store.txnsBetween(since, System.currentTimeMillis() + 86_400_000L).filter {
+            val x = (it.raw + " " + it.merchant).uppercase()
+            it.amount < 0 && (x.contains("DECLINED") || x.contains("UNPAID") || x.contains("HONOURING"))
+        }
+        if (bounced.size >= 2) {
+            val b = Prefs.budgets
+            val float = listOf("insurance", "tracker", "claude", "playstation", "apps").sumOf { b[it] ?: 0.0 }
+            out += Challenge("🧱 Empty account fees: ${r(bounced.sumOf { -it.amount })} in 3 months",
+                "${bounced.size} times a debit order or subscription hit an empty main account (declined card, unpaid stop order, honouring fee). " +
+                    "Keep about ${r(if (float > 0) float else 2000.0)} in the main account from salary day until the debit orders have gone through, then move the rest to savings.", 2)
+        }
         val gapSum = v.gaps.filter { it.amount < 0 }.sumOf { -it.amount }
         if (gapSum >= 5) out += Challenge("🕳️ ${r(gapSum)} left without an alert",
             "The balances in your alerts don't add up — usually bank fees or a debit order. See 'Possibly missing' below.", 1)

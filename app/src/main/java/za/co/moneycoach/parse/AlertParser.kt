@@ -40,6 +40,9 @@ object AlertParser {
     private val ISO_DATE = Regex("(\\d{4}-\\d{2}-\\d{2})")
     private val ANY_AMT = Regex("R\\s?$AMT")
 
+    /** Money moving between your own accounts: never spending. */
+    val OWN = Regex("^(TO|FROM) MY ACCOUNT|IB TRANSFER|INTER-?ACCOUNT TRANSFER|OWN ACCOUNT", RegexOption.IGNORE_CASE)
+
     fun clean(t: String) = t.replace(' ', ' ').replace(Regex("\\s+"), " ").trim()
 
     private fun num(s: String) = s.replace(" ", "").replace(",", "").toDouble()
@@ -107,6 +110,7 @@ object AlertParser {
         val m = p.merchant.uppercase()
         val tracked = Prefs.trackedAccounts().filter { it != p.account && it.isNotEmpty() }
         if (tracked.any { m.contains(it) }) return "transfer"
+        if (OWN.containsMatchIn(m)) return "transfer"
         when (p.kind) {
             "prepaid" -> return "airtime"
             "electricity" -> return "electricity"

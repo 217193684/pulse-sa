@@ -155,6 +155,9 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .mapbox{background:#0b2c22;border-radius:14px;overflow:hidden;margin-top:12px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ok{color:var(--ok)}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.acc .an{font-weight:700}.acc .an small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
+.acc b{font:800 18px Archivo;white-space:nowrap}.acc.tot{border-bottom:0}.acc.tot b{color:var(--gold)}
 .rbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
 .stp{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .stp>span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pp2);font-weight:800}
@@ -386,7 +389,7 @@ function bucketsOf(m) {
 
 function verdicts(m, groups) {
   const out = [];
-  for (const g of groups) if (g.budget > 0 && g.over > 0) out.push({ lvl: 2, score: g.over, t: `${g.emoji} ${g.label}: <b>${R(g.spent)}</b> spent — budget was ${R(g.budget)}. <b>Overflowing by ${R(g.over)}</b>${m.daysLeft > 1 ? ` with ${m.daysLeft} days still to go` : ''}.` });
+  for (const g of groups) if (g.budget > 0 && g.over > 0) out.push({ lvl: 2, score: g.over, t: `${g.emoji} ${g.label}: <b>${R(g.spent)}</b> spent — budget was ${R(g.budget)}. <b>Overflowing by ${R(g.over)}</b>${m.daysLeft > 1 && !MC.range ? ` with ${m.daysLeft} days still to go` : ''}.` });
   for (const g of groups) if (g.over <= 0 && g.vb > 0 && g.projected > g.vb * 1.15) out.push({ lvl: 1, score: g.projected - g.vb, t: `${g.emoji} ${g.label} is filling fast: at this pace you'll hit <b>${R(g.projected)}</b> by salary day (bucket holds ${R(g.vb)}).` });
   for (const g of groups) if (g.budget <= 0 && g.spent > 0 && g.id !== 'home') out.push({ lvl: 1, score: g.spent / 2, t: `${g.emoji} ${g.label}: <b>${R(g.spent)}</b> spent with no budget set for it.` });
   out.sort((a, b) => b.lvl - a.lvl || b.score - a.score);
@@ -456,13 +459,15 @@ function renderMoney() {
   const live = d.live || {};
 
   const setupDone = m.salary > 0, past = !!MC.range && pd(MC.range.to).getTime() <= Date.now();
+  const isMonth = m.daysTotal >= 26 && m.daysTotal <= 35;
   const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
   let h = head(setupDone ? `<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>` : 'Finish setup first',
     crest,
     !setupDone ? 'Your salary and budgets aren\'t in yet, so there\'s nothing to measure against. 3 quick steps below.'
-      : past ? `was left after needs, out of <b>${R(m.planned)}</b>` : `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} days to salary`,
+      : MC.range && !isMonth ? `left of a fair share of <b>${R(m.planned)}</b> for these ${m.daysTotal} days (budgets scaled to the days)`
+      : past ? `was left after needs, out of <b>${R(m.planned)}</b>` : `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'} to salary`,
     `<div class="verd">${(setupDone ? verd : []).map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
-     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div><small>Bank balance</small><b>${m.balance == null ? '—' : R(m.balance)}</b></div><div><small>Impulse so far</small><b style="color:#ff8a78">${R(m.wantsSpent)}</b></div></div>
+     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div data-act="accounts" style="cursor:pointer"><small>All accounts ›</small><b>${(() => { const a = (d.accounts || []).filter(x => x.balance != null); return a.length ? R(a.reduce((t, x) => t + x.balance, 0)) : (m.balance == null ? '—' : R(m.balance)); })()}</b></div><div><small>Impulse so far</small><b style="color:#ff8a78">${R(m.wantsSpent)}</b></div></div>
      <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc((d.sync.msg || '').replace(/^LOGIN: /, '⚠ '))}</div>`);
   h += rangeBar(d) + '<div class="wrap">';
   const gmailOk = (d.sync.msg || '').startsWith('Synced'), loginErr = (d.sync.msg || '').startsWith('LOGIN:');
@@ -472,6 +477,15 @@ function renderMoney() {
       ${step(setupDone, '1. Paste your setup block', 'Salary, budgets, pots and shop rules from our chat.', '<button class="btn s g" data-act="settings">Open</button>')}
       ${step(d.hasTxns, '2. Import your statement', 'Your 6-month statement PDF from the Standard Bank app.', '<button class="btn s g" data-act="import">Import</button>')}
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
+  }
+
+  // ACCOUNTS
+  const accs = d.accounts || [];
+  if (accs.length) {
+    const unknown = accs.filter(a => a.balance == null);
+    h += `<div class="sec"><h2>Your accounts</h2><small>transfers between them aren't spending</small></div><div class="card accs">${accs.map(a => `<button class="acc" data-acc="${esc(a.acc)}"><span class="an">${esc(a.name)}<small>…${esc(a.acc)} · ${a.source === 'bank' ? 'from the bank ' + dShort(new Date(a.asOf)) : a.source === 'you' ? 'you typed it in ' + dShort(new Date(a.asOf)) + (a.moved ? ` · ${a.moved > 0 ? '+' : ''}${R(a.moved)} moved since` : '') : 'tap to add the balance'}</small></span><b>${a.balance == null ? '—' : R(a.balance, 1)}</b></button>`).join('')}
+      <div class="acc tot"><span class="an">All together</span><b>${R(accs.reduce((t, a) => t + (a.balance || 0), 0), 1)}</b></div>
+      ${unknown.length ? `<p class="note">Tap an account to type in today's balance from the Standard Bank app. After that, transfers keep it up to date.</p>` : ''}</div>`;
   }
 
   // TODAY
@@ -497,7 +511,7 @@ function renderMoney() {
   if (unclear.length) {
     h += `<div class="card unc"><span class="stamp gold">SORT ME</span><h3>❓ ${unclear.length} spend${unclear.length > 1 ? 's' : ''} I couldn't place · ${R(unclear.reduce((a, t) => a - t.amount, 0))}</h3>
       <p class="note">One tap puts it in a bucket. Tick “always” in the full view to teach the app that shop.</p>
-      ${unclear.slice(0, 6).map(t => `<div class="uq"><div class="row" style="justify-content:space-between"><b>${esc(t.merchant)}</b><b>${R(t.amount, 1)}</b></div>${t.note ? `<small class="note">${esc(t.note)}</small>` : ''}<div class="hs">${['groceries', 'takeaways', 'treats', 'shopping', 'fun', 'petrol', 'people', 'care'].map(k => `<button class="ch" data-quick="${t.id}" data-cat="${k}" data-m="${esc(t.merchant)}">${CAT[k].emoji} ${esc(CAT[k].label)}</button>`).join('')}</div></div>`).join('')}
+      ${unclear.slice(0, 6).map(t => `<div class="uq"><div class="row" style="justify-content:space-between"><b>${esc(t.merchant)}</b><b>${R(t.amount, 1)}</b></div>${t.note ? `<small class="note">${esc(t.note)}</small>` : ''}<div class="hs">${['transfer', 'people', 'groceries', 'takeaways', 'treats', 'shopping', 'fun', 'petrol', 'care', 'cash'].map(k => `<button class="ch" data-quick="${t.id}" data-cat="${k}" data-m="${esc(t.merchant)}">${CAT[k].emoji} ${esc(CAT[k].label)}</button>`).join('')}</div></div>`).join('')}
       <button class="btn o s" data-act="aisort" ${MC.busy.aisort ? 'disabled' : ''}>${MC.busy.aisort ? 'Sorting…' : '🤖 Let AI sort this month'}</button></div>`;
   }
 
@@ -862,6 +876,17 @@ function txSheet(id) {
    <label class="setrow"><span>Always use this for “${esc(t.merchant)}”</span><input type="checkbox" id="always" checked style="width:24px;height:24px"></label>
    <div class="row" style="margin-top:12px"><button class="btn g" data-act="savecat">Save</button>${t.source === 'manual' ? `<button class="btn r" data-act="deltx">Delete</button>` : ''}</div>`);
 }
+function accSheet(acc) {
+  const a = (MC.d.accounts || []).find(x => x.acc === acc); if (!a) return;
+  openSheet(`<h2>${esc(a.name)}</h2><p class="note">Account ending …${esc(a.acc)}. Open the Standard Bank app, copy the <b>available balance</b>, and type it here. From now on every transfer in or out keeps it up to date${a.acc === (MC.d.accounts[0] || {}).acc ? ' — and bank alerts set it exactly' : ''}.</p>
+    <label class="fl">Name</label><input class="f" id="aname" value="${esc(a.name.startsWith('…') ? '' : a.name)}" placeholder="e.g. PureSave">
+    <label class="fl">Balance right now (R)</label><input class="f" id="abal" inputmode="decimal" value="${a.balance == null ? '' : a.balance.toFixed(2)}">
+    <button class="btn g" data-act="saveacc" data-acc="${esc(a.acc)}" style="margin-top:10px">Save</button>`);
+}
+function accountsSheet() {
+  const accs = MC.d.accounts || [];
+  openSheet(`<h2>All accounts</h2>${accs.map(a => `<button class="acc" data-acc="${esc(a.acc)}"><span class="an">${esc(a.name)}<small>…${esc(a.acc)}</small></span><b>${a.balance == null ? 'add' : R(a.balance, 1)}</b></button>`).join('')}<p class="note">Your main account is the door: money comes in there and you move it to savings. Moves between your own accounts never count as spending.</p>`);
+}
 function cashSheet() {
   MC.sel = { cat: 'treats' };
   openSheet(`<h2>Add a cash spend</h2><p class="note">Cash doesn't send a bank alert, so add it here.</p><label class="fl">Amount (R)</label><input class="f" id="camt" inputmode="decimal"><label class="fl">What was it?</label><input class="f" id="cwhat"><div id="catbox">${catButtons('treats')}</div><button class="btn g" data-act="savecash" style="margin-top:10px">Add</button>`);
@@ -895,6 +920,7 @@ document.addEventListener('click', async e => {
   const t = e.target;
   const pick = t.closest('[data-pick]'); if (pick) { MC.sel.cat = pick.dataset.pick; document.querySelectorAll('#catbox [data-pick]').forEach(b => b.classList.toggle('on', b === pick)); return; }
   const tx = t.closest('[data-tx]'); if (tx) return txSheet(tx.dataset.tx);
+  const ac = t.closest('[data-acc]'); if (ac && !t.closest('[data-act="saveacc"]')) return accSheet(ac.dataset.acc);
   const bk = t.closest('[data-bucket]'); if (bk) return bucketSheet(bk.dataset.bucket);
   const qk = t.closest('[data-quick]'); if (qk) { N.setCategory(+qk.dataset.quick, qk.dataset.m, qk.dataset.cat, false); toast('Moved to ' + CAT[qk.dataset.cat].label); MC.refresh(); return; }
   const lv = t.closest('[data-live]'); if (lv) { N.setLive(lv.dataset.live === '1'); setTimeout(MC.refresh, 600); return; }
@@ -936,6 +962,8 @@ document.addEventListener('click', async e => {
     case 'open-apppw': N.open('https://myaccount.google.com/apppasswords'); break;
     case 'open-2sv': N.open('https://myaccount.google.com/signinoptions/twosv'); break;
     case 'pickdates': datesSheet(); break;
+    case 'accounts': accountsSheet(); break;
+    case 'saveacc': { const v = parseFloat($('#abal').value.replace(/\s/g, '').replace(',', '.')); const nm = $('#aname').value.trim(); if (nm) N.setAccountName(a.dataset.acc, nm); if (!isNaN(v)) N.setAnchor(a.dataset.acc, v); closeSheet(); toast('Saved'); MC.refresh(); break; }
     case 'applydates': { const f = $('#rf').value, t = $('#rt').value; if (!f || !t || f > t) { toast('Pick a start date before the end date'); break; } const to = iso(new Date(pd(t).getTime() + 864e5)); closeSheet(); setRange({ from: f, to }, `${dShort(pd(f))} – ${dShort(pd(t))}`); break; }
     case 'moves-off': N.movesOff(); MC.refresh(); break;
     case 'home': toast(N.setHome() ? 'Home set to your last known spot' : 'No location yet — turn on movement first and wait 15 minutes'); MC.refresh(); break;

@@ -90,6 +90,16 @@ object Prefs {
         putDbl("ai_$m", aiSpentZar(m) + zar)
     }
 
+    /** Names you know your accounts by, e.g. {"6560":"ACHIEVAACC","5410":"PureSave"}. */
+    var accountNames: Map<String, String>
+        get() = try { val o = JSONObject(str("acc_names", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
+        set(v) = putStr("acc_names", JSONObject(v).toString())
+    /** A balance you typed in for an account: "amount|timestamp". */
+    var anchors: Map<String, String>
+        get() = try { val o = JSONObject(str("anchors", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
+        set(v) = putStr("anchors", JSONObject(v).toString())
+    var resortVersion: Int get() = p.getInt("resort_v", 0); set(v) { p.edit().putInt("resort_v", v).apply() }
+
     // ---- live mode (Gmail push) ----
     var liveOn: Boolean get() = p.getBoolean("live_on", false); set(v) { p.edit().putBoolean("live_on", v).apply() }
     var liveStatus: String get() = str("live_status", ""); set(v) = putStr("live_status", v)
@@ -122,6 +132,7 @@ object Prefs {
         if (o.has("salary_day")) { salaryDay = o.getInt("salary_day"); done += "salary day" }
         if (o.has("accounts")) { accounts = o.getString("accounts"); done += "accounts" }
         if (o.has("savings_account")) { savingsAccount = o.getString("savings_account"); done += "savings account" }
+        o.optJSONObject("account_names")?.let { n -> accountNames = accountNames + n.keys().asSequence().associateWith { n.getString(it) }; done += "account names" }
         o.optJSONObject("budgets")?.let { b -> budgets = budgets + readMap(b.toString()); done += "budgets" }
         o.optJSONObject("pots")?.let { b -> potPlan = readMap(b.toString()); done += "pots" }
         o.optJSONObject("pot_saved")?.let { b -> potSaved = potSaved + readMap(b.toString()); done += "saved amounts" }
@@ -140,6 +151,7 @@ object Prefs {
             }
             done += "${arr.length()} shop rules"
         }
-        return "Applied: " + done.joinToString(", ")
+        val moved = za.co.moneycoach.engine.Resort.run()
+        return "Applied: " + done.joinToString(", ") + if (moved > 0) " · re-sorted $moved past spends" else ""
     }
 }

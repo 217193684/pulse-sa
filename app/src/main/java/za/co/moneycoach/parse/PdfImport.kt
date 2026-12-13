@@ -23,6 +23,7 @@ object PdfImport {
     )
     private val OPEN = Regex("OPENING BALANCE\\s+(-?[\\d,]*\\d\\.\\d{2})")
     private val SHOP_DATE = Regex("(\\d{2})-(\\d{2})-(\\d{4})")
+    private val CARD_DATE = Regex("\\d{4}\\*\\d{4} (\\d{2}) (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)")
     private val FMT = DateTimeFormatter.ofPattern("dd MMM yy", Locale.ENGLISH)
     private val ACC = Regex("Account number:\\s*([\\d ]{6,})")
 
@@ -49,9 +50,13 @@ object PdfImport {
             if (kotlin.math.abs(Math.round((bal - prev) * 100) / 100.0 - amt) > 0.01) amt = Math.round((bal - prev) * 100) / 100.0
             prev = bal
             // Card spends carry the real shop date (e.g. "ZAF 12-12-2026"); the statement date is when it cleared.
-            val shopDate = SHOP_DATE.find(desc)?.let { d ->
+            val shopDate = (SHOP_DATE.find(desc)?.let { d ->
                 runCatching { LocalDate.of(d.groupValues[3].toInt(), d.groupValues[2].toInt(), d.groupValues[1].toInt()) }.getOrNull()
-            }?.takeIf { !it.isAfter(posted) && it.isAfter(posted.minusDays(6)) }
+            } ?: CARD_DATE.find(desc.uppercase())?.let { d ->
+                // "5222*2101 25 JUN CHEQUE CARD PURCHASE"
+                runCatching { LocalDate.parse("${d.groupValues[1]} ${d.groupValues[2].lowercase().replaceFirstChar { it.uppercase() }} ${posted.year % 100}", FMT) }.getOrNull()
+                    ?.let { if (it.isAfter(posted)) it.minusYears(1) else it }
+            })?.takeIf { !it.isAfter(posted) && it.isAfter(posted.minusDays(8)) }
             out += Importer.Row(shopDate ?: posted, desc, amt, bal, acc)
         }
         if (out.isEmpty()) throw Exception("I couldn't find any transactions in that PDF.")

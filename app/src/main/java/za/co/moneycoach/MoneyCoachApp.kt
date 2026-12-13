@@ -13,5 +13,8 @@ class MoneyCoachApp : Application() {
         Prefs.init(this)
         Notify.channels(this)
         Jobs.scheduleAll(this)
+        if (Prefs.resortVersion < za.co.moneycoach.engine.Resort.VERSION) {
+            Thread { runCatching { za.co.moneycoach.engine.Resort.run() }; Prefs.resortVersion = za.co.moneycoach.engine.Resort.VERSION }.start()
+        }
     }
 }
