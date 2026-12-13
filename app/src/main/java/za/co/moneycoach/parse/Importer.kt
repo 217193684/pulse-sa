@@ -30,7 +30,7 @@ object Importer {
 
     fun parseCsv(text: String, defaultAccount: String): List<Row> {
         val lines = text.lines().filter { it.isNotBlank() }
-        if (lines.isEmpty()) return 0 to 0
+        if (lines.isEmpty()) return emptyList()
         val body = if (lines[0].lowercase().contains("date")) lines.drop(1) else lines
         val rows = body.mapNotNull { l ->
             val c = splitCsv(l)
