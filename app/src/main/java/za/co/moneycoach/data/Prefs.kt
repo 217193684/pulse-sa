@@ -108,6 +108,25 @@ object Prefs {
     var externalAccounts: Set<String>
         get() = str("ext_acc", "").split(',').filter { it.isNotBlank() }.toSet()
         set(v) = putStr("ext_acc", v.joinToString(","))
+    /** Your goal budget: [{"key","label","emoji","cats":[...],"amount"}]. Anything not in it is leak. */
+    var goal: String get() = str("goal", ""); set(v) = putStr("goal", v)
+
+    /** Saves the goal and lines the rest of the app up with it (budgets per category, trip pot = what's left). */
+    fun applyGoal(json: String): String {
+        val a = JSONArray(json)
+        val b = HashMap<String, Double>()
+        Cats.all.forEach { b[it.key] = 0.0 }
+        var total = 0.0
+        for (i in 0 until a.length()) {
+            val o = a.getJSONObject(i); val cats = o.getJSONArray("cats"); val amt = o.optDouble("amount", 0.0)
+            total += amt
+            if (cats.length() > 0) b[cats.getString(0)] = (b[cats.getString(0)] ?: 0.0) + amt
+        }
+        goal = a.toString(); budgets = b
+        val left = (salary - total).coerceAtLeast(0.0)
+        potPlan = mapOf("trip" to left, "buffer" to 0.0, "life" to 0.0, "treats" to 0.0, "gym" to 0.0)
+        return "Goal saved: R%,.0f a month, R%,.0f left for trip & life".format(total, left).replace(',', ' ')
+    }
     var lifeList: String get() = str("life_list", "[]"); set(v) = putStr("life_list", v)
     var resortVersion: Int get() = p.getInt("resort_v", 0); set(v) { p.edit().putInt("resort_v", v).apply() }
 
@@ -148,6 +167,7 @@ object Prefs {
         o.optJSONArray("external_accounts")?.let { a -> externalAccounts = externalAccounts + (0 until a.length()).map { a.getString(it) }; done += "other-bank accounts" }
         o.optJSONArray("remove_rules")?.let { a -> for (i in 0 until a.length()) Store.removeRule(a.getString(i)); done += "removed ${a.length()} rules" }
         o.optJSONObject("account_names")?.let { n -> accountNames = accountNames + n.keys().asSequence().associateWith { n.getString(it) }; done += "account names" }
+        o.optJSONArray("goal")?.let { applyGoal(it.toString()); done += "goal budget" }
         o.optJSONObject("budgets")?.let { b -> budgets = budgets + readMap(b.toString()); done += "budgets" }
         o.optJSONObject("pots")?.let { b -> potPlan = readMap(b.toString()); done += "pots" }
         o.optJSONObject("pot_saved")?.let { b -> potSaved = potSaved + readMap(b.toString()); done += "saved amounts" }

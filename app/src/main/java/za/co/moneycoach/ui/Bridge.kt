@@ -75,7 +75,7 @@ class Bridge(private val act: MainActivity) {
             .put("movesOn", Prefs.movesOn).put("petrolPrice", Prefs.petrolPrice).put("l100", Prefs.litresPer100)
             .put("aiCap", Prefs.aiCapZar).put("zarUsd", Prefs.zarPerUsd).put("gmail", Prefs.gmail)
             .put("hasPass", Prefs.gmailPass.isNotBlank()).put("hasKey", Prefs.claudeKey.isNotBlank())
-            .put("homeLat", Prefs.homeLat).put("homeLng", Prefs.homeLng))
+            .put("goal", Prefs.goal).put("homeLat", Prefs.homeLat).put("homeLng", Prefs.homeLng))
         o.put("ai", JSONObject().put("status", Claude.status()).put("spent", Prefs.aiSpentZar()).put("cap", Prefs.aiCapZar).put("ready", Claude.ready()))
         o.put("sync", JSONObject().put("msg", Prefs.lastSyncMsg).put("last", Prefs.lastSync))
         o.put("month", monthJson(m))
@@ -184,6 +184,8 @@ class Bridge(private val act: MainActivity) {
         Prefs.anchors = Prefs.anchors + (acc to "$balance|${System.currentTimeMillis()}")
         return msg
     }
+
+    @JavascriptInterface fun setGoal(json: String): String = try { Prefs.applyGoal(json) } catch (e: Exception) { "Couldn't save: ${e.message}" }
 
     @JavascriptInterface fun setAccountName(acc: String, name: String) {
         runCatching {

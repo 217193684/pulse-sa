@@ -63,6 +63,8 @@ object AutoSetup {
         Resort.run()
 
         // 3. Budgets from full past months: needs at what they really cost, wants pushed 30% lower (the challenge).
+        // Your own goal budget always wins: never guess budgets over it.
+        if (Prefs.goal.isNotBlank() && !force) return if (done.isEmpty()) "Your goal budget is set — nothing to guess." else "Set up from your history: " + done.joinToString(", ")
         val hist = Month.history(8).filter { it.complete && it.count > 15 }
         if (hist.isNotEmpty()) {
             val b = Prefs.budgets.toMutableMap()

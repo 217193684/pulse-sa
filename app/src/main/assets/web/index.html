@@ -83,7 +83,16 @@ nav.tb .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:
 .line .t span{flex:1}
 .line .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .over{color:var(--red)}
-.plan h4{margin:16px 0 6px;font:800 15px Archivo}
+.plan h4,#panel h4{margin:16px 0 6px;font:800 15px Archivo}
+.gli{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}
+.glt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.glt b small{font-weight:500;color:var(--mut)}
+.glb{position:relative;display:flex;height:10px;border-radius:6px;background:var(--line);margin:6px 0 4px;overflow:visible}.glb i{display:block;height:100%;border-radius:6px}
+.glb i.spill{background:repeating-linear-gradient(45deg,var(--red),var(--red) 4px,transparent 4px,transparent 7px);margin-left:2px}
+.gli small{font-size:12.5px}.gli small.ok{color:var(--mut)}.gli.leak small{color:var(--mut)}
+.guess{background:color-mix(in srgb,var(--amb) 22%,transparent);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.cross{margin:8px 0;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--red) 22%,transparent);font-weight:700;font-size:13px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.trio div{background:var(--pp2);border-radius:10px;padding:8px}.trio small{display:block;color:var(--mut)}.trio b{font:800 18px Archivo}
+.ge{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center;margin:6px 0}.ge .f{margin:0}
 .pl-row{display:grid;grid-template-columns:1fr 72px 72px 84px;gap:4px;align-items:baseline;width:100%;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 .pl-row small{text-align:right;color:var(--mut)}.pl-row em{font-style:normal;text-align:right;font-weight:700;font-size:13.5px}.pl-row em.ok{color:var(--ok)}
 .pl-row.hd{border:0;padding:0}.pl-row.tot{font-weight:800}.pl-row.tot b,.pl-row.goal b,.pl-row.big b{grid-column:2/5;text-align:right}
@@ -443,8 +452,9 @@ function bucketSvg(l) {
 
 function weekStats(d) {
   const mon = dt => { const x = new Date(dt); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
-  const wants = new Set(d.cats.filter(c => c.kind === 'WANT').map(c => c.key));
-  const needs = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
+  const inGoal = new Set(goalOf(d).lines.flatMap(l => l.cats));
+  const all = d.cats.filter(c => c.kind === 'NEED' || c.kind === 'WANT').map(c => c.key);
+  const needs = new Set(all.filter(c => inGoal.has(c))), wants = new Set(all.filter(c => !inGoal.has(c)));
   const thisMon = mon(Date.now()); const weeks = [];
   for (let i = 7; i >= 0; i--) weeks.push({ start: thisMon - i * 7 * 864e5, need: 0, want: 0, wantSoFar: 0, soFar: 0 });
   const nowOff = Date.now() - thisMon;
@@ -474,44 +484,103 @@ function weeksChart(weeks) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 
-// ---------- SALARY -> PLAN -> WHERE IT WENT (the heart of the app) ----------
+// ---------- YOUR GOAL BUDGET drives everything on the Money tab ----------
+// Your sheet: Food/house stuff, Rent, Car insurance, Tracker, PlayStation, Electricity, Wifi, Petrol. Anything else is leak.
+const GOAL_SHAPE = [
+  ['rent', 'Rent', '🏠', ['rent']],
+  ['food', 'Food / house stuff', '🛒', ['groceries', 'takeaways', 'treats', 'care']],
+  ['insurance', 'Car insurance', '🚗', ['insurance']],
+  ['tracker', 'Tracker', '📍', ['tracker']],
+  ['playstation', 'PlayStation', '🎮', ['playstation']],
+  ['electricity', 'Electricity', '💡', ['electricity']],
+  ['wifi', 'Wifi', '📶', ['wifi']],
+  ['petrol', 'Petrol', '⛽', ['petrol']],
+];
+function goalOf(d) {
+  try { const g = JSON.parse(d.prefs.goal || '[]'); if (Array.isArray(g) && g.length) return { lines: g, set: true }; } catch (e) { }
+  const b = d.prefs.budgets || {};   // not set yet: a first guess in the same shape, flagged
+  return { set: false, lines: GOAL_SHAPE.map(([key, label, emoji, cats]) => ({ key, label, emoji, cats, amount: Math.round(cats.reduce((a, c) => a + (b[c] || 0), 0)) })) };
+}
+function spentByCat(m) {
+  const out = {};
+  for (const t of m.txns) {
+    const c = CAT[t.cat] || {}; if (c.kind === 'INCOME' || c.kind === 'MOVE') continue;
+    out[t.cat] = (out[t.cat] || 0) - t.amount;      // refunds (positive) reduce it
+  }
+  return out;
+}
 function planMath(m, isMonth) {
+  const d = MC.d, G = goalOf(d);
   const sal = isMonth && m.landed >= m.salary * 0.5 ? m.landed : m.salary;
-  const plan = m.needs.filter(l => l.budget > 0);
+  const scale = isMonth ? 1 : m.daysTotal / 30.44;
+  const sp = spentByCat(m), inGoal = new Set();
+  const plan = G.lines.map(g => { g.cats.forEach(c => inGoal.add(c)); return { ...g, budget: g.amount * scale, spent: Math.max(0, g.cats.reduce((a, c) => a + (sp[c] || 0), 0)) }; });
   const planTotal = plan.reduce((a, l) => a + l.budget, 0);
-  // Bills not paid yet are counted at their planned amount, so the number doesn't look rosy mid-month.
-  const needsProj = plan.reduce((a, l) => a + Math.max(l.budget, l.spent), 0);
-  const over = plan.filter(l => l.spent > l.budget * 1.02).map(l => ({ ...l, leak: l.spent - l.budget }));
-  const extras = [...m.wants, ...m.needs.filter(l => l.budget <= 0)].filter(l => l.spent > 0.5).map(l => ({ ...l, leak: l.spent })).sort((a, b) => b.leak - a.leak);
+  const needsProj = plan.reduce((a, l) => a + Math.max(l.budget, l.spent), 0);   // unpaid bills count at their goal amount
+  const over = plan.filter(l => l.spent > l.budget + 1).map(l => ({ ...l, leak: l.spent - l.budget }));
+  const extras = Object.entries(sp).filter(([c, v]) => !inGoal.has(c) && v > 0.5).map(([c, v]) => ({ key: c, cats: [c], label: (CAT[c] || {}).label || c, emoji: (CAT[c] || {}).emoji || '❓', leak: v, spent: v, budget: 0 })).sort((a, b) => b.leak - a.leak);
   const extrasTotal = extras.reduce((a, l) => a + l.leak, 0);
   const goalPlan = sal - planTotal, goalNow = sal - needsProj - extrasTotal;
-  return { sal, plan, planTotal, needsProj, over, extras, extrasTotal, goalPlan, goalNow, leak: goalPlan - goalNow };
+  return { G, sal, plan, planTotal, needsProj, over, extras, extrasTotal, inGoal, goalPlan, goalNow, leak: goalPlan - goalNow, leaks: [...over, ...extras].sort((a, b) => b.leak - a.leak) };
 }
 
 function planCard(m, pm, isMonth, past) {
-  const W = 100, seg = (v, c, lbl) => v > 0 ? `<i style="width:${Math.max(0, Math.min(100, v / pm.sal * W))}%;background:${c}" title="${lbl}"></i>` : '';
-  const leftNow = Math.max(0, pm.goalNow);
-  let h = `<div class="sec"><h2>Salary → plan → where it went</h2><small>${isMonth ? 'this salary month' : 'these days'}</small></div><div class="card plan">
+  const seg = (v, c) => v > 0 ? `<i style="width:${Math.max(0, Math.min(100, v / pm.sal * 100))}%;background:${c}"></i>` : '';
+  let h = `<div class="card plan">
+    ${pm.G.set ? '' : `<div class="guess"><b>⚠ This is my guess of your goal budget.</b> Tap <b>Edit my goal</b> and put in your own amounts once — everything below follows it.</div>`}
     <div class="pl-row big"><span>💰 Salary</span><b>${R(pm.sal)}</b></div>
-    <p class="note">${m.landed >= m.salary * 0.5 ? 'Landed in your account.' : isMonth ? 'Expected on payday.' : 'Your salary, scaled to these days.'}</p>
-    <div class="pbar"><small>Your plan</small><div>${seg(pm.planTotal, '#8aa39a', 'needs')}${seg(pm.goalPlan, 'var(--ok)', 'goals')}</div></div>
-    <div class="pbar"><small>${past ? 'What happened' : 'Heading for'}</small><div>${seg(pm.needsProj, '#8aa39a', 'needs')}${seg(pm.extrasTotal, 'var(--red)', 'leak')}${seg(leftNow, 'var(--ok)', 'goals')}</div></div>
-    <p class="note"><span class="lg" style="background:#8aa39a"></span>Plan bills &nbsp;<span class="lg" style="background:var(--red)"></span>Leak &nbsp;<span class="lg" style="background:var(--ok)"></span>Trip & goals</p>
-    <h4>📋 Your plan</h4>
-    <div class="pl-row hd"><span></span><small>Plan</small><small>Actual</small><small></small></div>
-    ${pm.plan.map(l => { const o = l.spent - l.budget, paid = FIXED.has(l.key) && l.spent >= l.budget * .98;
-      return `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)}</span><small>${R(l.budget)}</small><small>${R(l.spent)}</small><em class="${o > l.budget * .02 ? 'over' : 'ok'}">${o > l.budget * .02 ? '+' + R(o) : paid ? '✓ paid' : l.spent > 0 ? R(-o) + ' left' : past ? '—' : 'to come'}</em></button>`; }).join('')}
-    <div class="pl-row tot"><span>Plan total</span><small>${R(pm.planTotal)}</small><small>${R(pm.plan.reduce((a, l) => a + l.spent, 0))}</small><small></small></div>
-    <div class="pl-row goal"><span>✈️ Left for trip & goals</span><b>${R(pm.goalPlan)}</b></div>
-    <h4 class="over">🕳️ The leak — not in your plan</h4>
-    ${pm.extras.length ? pm.extras.map(l => `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)}</span><small></small><small></small><em class="over">${R(l.leak)}</em></button>`).join('') : '<p class="note">Nothing outside your plan yet. 👌</p>'}
-    ${pm.over.map(l => `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)} <small>over plan</small></span><small></small><small></small><em class="over">${R(l.leak)}</em></button>`).join('')}
+    <div class="pbar"><small>Goal</small><div>${seg(pm.planTotal, '#8aa39a')}${seg(pm.goalPlan, 'var(--ok)')}</div></div>
+    <div class="pbar"><small>${past ? 'What happened' : 'Heading for'}</small><div>${seg(pm.planTotal, '#8aa39a')}${seg(pm.extrasTotal + pm.over.reduce((a, l) => a + l.leak, 0), 'var(--red)')}${seg(Math.max(0, pm.goalNow), 'var(--ok)')}</div></div>
+    <p class="note"><span class="lg" style="background:#8aa39a"></span> Goal bills &nbsp;<span class="lg" style="background:var(--red)"></span> Leak &nbsp;<span class="lg" style="background:var(--ok)"></span> Trip & goals</p>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:14px"><h4 style="margin:0">📋 My goal budget</h4><button class="btn s o" data-act="editgoal">✏️ Edit my goal</button></div>
+    ${pm.plan.map((l, i) => { const o = l.spent - l.budget, pct = l.budget > 0 ? l.spent / l.budget : 0;
+      return `<button class="gli" data-goal="${i}"><div class="glt"><span>${l.emoji} ${esc(l.label)}</span><b class="${o > 1 ? 'over' : ''}">${R(l.spent)} <small>of ${R(l.budget)}</small></b></div>
+        <div class="glb"><i style="width:${Math.min(100, pct * 100)}%;background:${o > 1 ? 'var(--red)' : pct >= .98 ? 'var(--ok)' : pct > .9 ? 'var(--amb)' : 'var(--ok)'}"></i>${o > 1 ? `<i class="spill" style="width:${Math.min(40, o / Math.max(l.budget, 1) * 100)}%"></i>` : ''}</div>
+        <small class="${o > 1 ? 'over' : 'ok'}">${o > 1 ? '🕳️ leaking ' + R(o) + ' over goal — tap to see where' : l.spent <= 0 ? (past ? 'nothing spent' : 'still to come') : pct >= .98 ? '✓ paid / used up, on goal' : R(-o) + ' left'}</small></button>`; }).join('')}
+    <div class="pl-row tot"><span>Goal total</span><b>${R(pm.planTotal)}</b></div>
+    <div class="pl-row goal"><span>✈️ Goal left for trip & life</span><b>${R(pm.goalPlan)}</b></div>
+    <h4 class="over" style="margin-top:16px">🕳️ Not in my goal — the leak</h4>
+    ${pm.extras.length ? pm.extras.map(l => `<button class="gli leak" data-leak="${esc(l.key)}"><div class="glt"><span>${l.emoji} ${esc(l.label)}</span><b class="over">${R(l.leak)}</b></div><small>tap to see every spend</small></button>`).join('') : '<p class="note">Nothing outside your goal yet. 👌</p>'}
     <div class="pl-row tot over"><span>Leak total</span><b>${R(Math.max(0, pm.leak))}</b></div>
     <div class="verdict ${pm.goalNow >= pm.goalPlan * .9 ? 'good' : 'bad'}">
-      <b>${past ? 'Left for your trip & goals' : 'On track to have for your trip & goals'}: ${R(pm.goalNow)}</b>
-      <span>Plan said ${R(pm.goalPlan)}. ${pm.leak > 50 ? `The leak took <b>${R(pm.leak)}</b>${pm.extras[0] ? ` — biggest: ${esc(pm.extras[0].label)} ${R(pm.extras[0].leak)}` : ''}. Plug it for 3 months and that's <b>${R(pm.leak * 3)}</b> towards the trip.` : 'No leak worth mentioning — this is the plan working.'}</span>
+      <b>${past ? 'Left for trip & life' : 'Heading for'}: ${R(pm.goalNow)} <small>(goal ${R(pm.goalPlan)})</small></b>
+      <span>${pm.leak > 50 ? `Biggest leaks: ${pm.leaks.slice(0, 3).map(l => `<b>${esc(l.label)} ${R(l.leak)}</b>`).join(', ')}. Plug them for 3 months = <b>${R(pm.leak * 3)}</b> towards the trip.` : 'No leak — this is the goal working.'}</span>
     </div></div>`;
   return h;
+}
+
+// Every spend in a goal line (or a leak), oldest first, with a running total — the spend that crossed the goal is marked.
+function goalSheet(line) {
+  const m = MC.d.month, cats = new Set(line.cats);
+  const list = m.txns.filter(t => cats.has(t.cat) && t.amount < 0).slice().sort((a, b) => a.ts - b.ts);
+  let run = 0; const by = {};
+  const rows = list.map(t => { const before = run; run -= t.amount; by[t.merchant] = (by[t.merchant] || 0) - t.amount;
+    const cross = line.budget > 0 && before <= line.budget && run > line.budget, overNow = line.budget > 0 && run > line.budget;
+    const c = CAT[t.cat] || {};
+    return `${cross ? `<div class="cross">⬇ Goal of ${R(line.budget)} used up here — everything below is leak</div>` : ''}<button class="tx ${overNow || line.budget <= 0 ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji || '❓'}</span><span><span class="m">${esc(t.merchant)}</span><small>${dShort(new Date(t.ts))} · ${esc(c.label || '')} · total ${R(run)}</small></span><span class="a">${R(t.amount, 1)}</span></button>`; });
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const leak = line.budget > 0 ? Math.max(0, run - line.budget) : run;
+  openSheet(`<h2>${esc(line.emoji)} ${esc(line.label)}</h2>
+    <div class="trio"><div><small>Goal</small><b>${line.budget > 0 ? R(line.budget) : 'not in goal'}</b></div><div><small>Spent</small><b>${R(run)}</b></div><div><small>Leak</small><b class="${leak > 0 ? 'over' : 'ok'}">${R(leak)}</b></div></div>
+    ${top.length ? `<h4>Where it went</h4>${top.map(([mm, v]) => `<div class="pl-row"><span>${esc(mm)}</span><small></small><small></small><em>${R(v)}</em></div>`).join('')}` : ''}
+    <h4>Every spend</h4>${rows.join('') || '<p class="note">Nothing yet.</p>'}<p class="note">Tap a spend to move it if it's in the wrong place.</p>`);
+}
+
+function goalEditor() {
+  const G = goalOf(MC.d);
+  MC.goalDraft = G.lines.map(l => ({ ...l }));
+  drawGoalEditor();
+}
+function drawGoalEditor() {
+  const L = MC.goalDraft, tot = L.reduce((a, l) => a + (+l.amount || 0), 0), sal = MC.d.prefs.salary;
+  const used = new Set(L.flatMap(l => l.cats));
+  const free = MC.d.cats.filter(c => (c.kind === 'NEED' || c.kind === 'WANT') && !used.has(c.key) && c.key !== 'other');
+  openSheet(`<h2>✏️ My goal budget</h2><p class="note">Your planned amount for each thing, every salary month. Whatever isn't here counts as leak.</p>
+    ${L.map((l, i) => `<div class="ge"><span>${l.emoji} ${esc(l.label)}</span><input class="f" type="number" inputmode="numeric" data-gi="${i}" value="${Math.round(+l.amount || 0)}"><button class="btn s o" data-gdel="${i}">✕</button></div>`).join('')}
+    <div class="ge"><select class="f" id="gadd" style="width:100%;padding:12px;font-size:16px"><option value="">+ Add a line…</option>${free.map(c => `<option value="${c.key}">${c.emoji} ${esc(c.label)}</option>`).join('')}</select></div>
+    <div class="pl-row tot"><span>Goal total</span><b id="gtot">${R(tot)}</b></div>
+    <div class="pl-row goal"><span>✈️ Left from ${R(sal)}</span><b id="gleft">${R(sal - tot)}</b></div>
+    <button class="btn g" style="width:100%;margin-top:12px" data-act="savegoal">Save my goal</button>`);
 }
 
 function renderMoney() {
@@ -521,13 +590,15 @@ function renderMoney() {
   const needCats = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
   const out = m.txns.filter(t => t.amount < 0 && (wantsCats.has(t.cat) || needCats.has(t.cat)));
   const free = m.leftover, used = Math.max(0, m.planned - free);
-  const groups = bucketsOf(m), verd = verdicts(m, groups);
+  const groups = [], verd = [];
   const live = d.live || {};
 
   const setupDone = m.salary > 0, past = !!MC.range && pd(MC.range.to).getTime() <= Date.now();
   const isMonth = m.daysTotal >= 26 && m.daysTotal <= 35;
   const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
   const pm = planMath(m, isMonth);
+  pm.leaks.slice(0, 2).forEach(l => verd.push({ lvl: 2, t: `🕳️ ${l.emoji} ${esc(l.label)}: <b>${R(l.leak)}</b> ${l.budget > 0 ? 'over your goal' : 'not in your goal'}` }));
+  if (!verd.length && setupDone) verd.push({ lvl: 0, t: '✅ Everything inside your goal so far.' });
   let h = head(setupDone ? `<span class="big ${pm.goalNow < 0 ? 'neg' : ''}">${R(pm.goalNow)}</span>` : 'Finish setup first',
     crest,
     !setupDone ? 'Import your statement and I\'ll work out your salary and budgets myself.'
@@ -545,7 +616,7 @@ function renderMoney() {
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
-  if (setupDone) h += planCard(m, pm, isMonth, past);
+  if (setupDone) h += `<div class="sec"><h2>My goal vs what I spent</h2><small>${isMonth ? 'this salary month' : 'these days'}</small></div>` + planCard(m, pm, isMonth, past);
 
   // BILLS
   if (!MC.range) h += billsSection(d);
@@ -572,14 +643,6 @@ function renderMoney() {
   // COULD HAVE BEEN — every impulse spend this week, next to something better it could have bought
   if (!MC.range && MC.gs) h += couldHaveBeen(m);
 
-  // BUCKETS
-  h += `<div class="sec"><h2>Your buckets</h2><small>tap one to see what's in it</small></div>`;
-  for (const g of groups) {
-    const gp = g.budget > 0 ? g.spent / g.budget : 1, gcol = g.budget <= 0 ? 'var(--amb)' : gp > 1 ? 'var(--red)' : gp > .85 ? 'var(--amb)' : 'var(--ok)';
-    h += `<div class="card grp"><div class="row" style="justify-content:space-between"><h3>${g.emoji} ${esc(g.label)}</h3><b class="${g.over > 0 && g.budget > 0 ? 'over' : ''}">${R(g.spent)}${g.budget > 0 ? ' / ' + R(g.budget) : ''}</b></div>
-      <div class="bar"><i style="width:${Math.min(100, gp * 100)}%;background:${gcol}"></i></div>
-      <div class="bks">${g.lines.map(l => `<button class="bkb" data-bucket="${l.key}">${bucketSvg(l)}<b>${esc(l.emoji)} ${esc(l.label)}</b><small class="${l.budget > 0 && l.spent > l.budget ? 'over' : ''}">${R(l.spent)}${l.budget > 0 ? ' of ' + R(l.budget) : ' · no budget'}</small><em class="${l.budget > 0 && l.spent > l.budget * 1.02 ? 'over' : 'ok'}">${l.budget > 0 ? (l.spent > l.budget * 1.02 ? '+' + R(l.spent - l.budget) + ' over' : FIXED.has(l.key) && l.spent >= l.budget * .98 ? 'Paid ✓' : R(l.budget - l.spent) + ' left') : ''}</em></button>`).join('')}</div></div>`;
-  }
   // UNCLEAR
   const unclear = m.txns.filter(t => t.cat === 'other' && t.amount < 0);
   if (unclear.length) {
@@ -595,26 +658,16 @@ function renderMoney() {
   const idiff = prev.wantSoFar > 0 ? (cur.wantSoFar - prev.wantSoFar) / prev.wantSoFar : 0;
   const slowing = cur.wantSoFar <= prev.wantSoFar;
   h += `<div class="sec"><h2>Week by week</h2><small>Mon–Sun</small></div><div class="card">
-    <div class="trend ${slowing ? 'good' : 'bad'}"><b>${slowing ? '↓ Slowing down' : '↑ Speeding up'}</b><span>Impulse this week so far: <b>${R(cur.wantSoFar)}</b> vs <b>${R(prev.wantSoFar)}</b> by this day last week${prev.wantSoFar > 0 ? ` (${idiff > 0 ? '+' : ''}${Math.round(idiff * 100)}%)` : ''}. Everything: ${R(cur.soFar)} vs ${R(prev.soFar)}${prev.soFar > 0 ? ` (${diff > 0 ? '+' : ''}${Math.round(diff * 100)}%)` : ''}.</span></div>
-    ${weeksChart(weeks)}<p class="note">Grey: needs · Red: impulse · dashed: impulse trend. “now” is this week so far.</p></div>`;
-
-  // DOWNHILL + DAYS
-  h += `<div class="sec"><h2>Watching it run downhill</h2></div><div class="card">${downhill(m, out, wantsCats)}
-   <div class="row" style="font-size:12.5px;color:var(--mut);gap:14px;margin-top:6px"><span><b style="color:var(--gold)">━</b> what's left of salary</span><span>┅ even pace to zero</span><span><b style="color:var(--red)">●</b> impulse buy over R150</span></div></div>`;
-  h += `<div class="sec"><h2>Day by day</h2><small>needs vs impulse</small></div><div class="card">${dayBars(m, out, wantsCats)}</div>`;
+    <div class="trend ${slowing ? 'good' : 'bad'}"><b>${slowing ? '↓ Slowing down' : '↑ Speeding up'}</b><span>Leak this week so far: <b>${R(cur.wantSoFar)}</b> vs <b>${R(prev.wantSoFar)}</b> by this day last week${prev.wantSoFar > 0 ? ` (${idiff > 0 ? '+' : ''}${Math.round(idiff * 100)}%)` : ''}. Everything: ${R(cur.soFar)} vs ${R(prev.soFar)}${prev.soFar > 0 ? ` (${diff > 0 ? '+' : ''}${Math.round(diff * 100)}%)` : ''}.</span></div>
+    ${weeksChart(weeks)}<p class="note">Grey: your goal items · Red: leak (not in your goal) · dashed: leak trend. “now” is this week so far.</p></div>`;
 
   // COACH
-  h += `<div class="sec"><h2>Coach says</h2></div>`;
-  for (const c of m.challenges) {
-    const st = c.level === 2 ? '<span class="stamp">TOO MUCH</span>' : c.level === 1 ? '<span class="stamp gold">WATCH IT</span>' : '<span class="stamp ok">ON TRACK</span>';
-    h += `<div class="card chal l${c.level}">${st}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`;
-  }
+  h += `<div class="sec"><h2>Coach</h2><small>about your leaks</small></div>`;
   for (const c of d.cards.coach.filter(c => c.status === 'new')) {
     h += `<div class="card chal l2"><span class="stamp">COACH</span><h3>${esc(c.title)}</h3><p>${esc(c.d.text || '')}</p><div class="acts"><button class="btn s o" data-card="${c.id}" data-st="done">Got it</button></div></div>`;
   }
   h += `<button class="btn r" style="width:100%" data-act="coach" ${MC.busy.coach ? 'disabled' : ''}>${MC.busy.coach ? 'Reading your month…' : '🔥 Challenge my spending (AI)'}</button><p class="note">${esc(d.ai.status)}</p>`;
 
-  h += missingOut(d);
 
   // POTS (saving goals)
   for (const p of m.pots.filter(p => p.saving && p.plan > 0)) {
@@ -1056,8 +1109,17 @@ document.addEventListener('input', e => {
   else if (el.dataset.budget) queuePref({ budgets: { [el.dataset.budget]: isNaN(n) ? 0 : n } });
   else if (el.dataset.pot) queuePref({ pots: { [el.dataset.pot]: isNaN(n) ? 0 : n } });
 });
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.gi != null && MC.goalDraft) {
+    MC.goalDraft[+el.dataset.gi].amount = +el.value || 0;
+    const tot = MC.goalDraft.reduce((a, l) => a + (+l.amount || 0), 0), g1 = $('#gtot'), g2 = $('#gleft');
+    if (g1) g1.textContent = R(tot); if (g2) g2.textContent = R(MC.d.prefs.salary - tot);
+  }
+});
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.id === 'gadd' && el.value) { const c = CAT[el.value]; MC.goalDraft.push({ key: el.value, label: c.label, emoji: c.emoji, cats: [el.value], amount: 0 }); drawGoalEditor(); return; }
   if (el.dataset.secret && el.value.trim()) { N.setSecret(el.dataset.secret, el.value.trim()); el.value = ''; toast('Saved securely'); MC.refresh(); }
   if (el.id === 'always' && MC.sel) MC.sel.always = el.checked;
 });
@@ -1067,6 +1129,9 @@ document.addEventListener('click', async e => {
   const tx = t.closest('[data-tx]'); if (tx) return txSheet(tx.dataset.tx);
   const ac = t.closest('[data-acc]'); if (ac && !t.closest('[data-act="saveacc"]')) return accSheet(ac.dataset.acc);
   const bk = t.closest('[data-bucket]'); if (bk) return bucketSheet(bk.dataset.bucket);
+  const gl = t.closest('[data-goal]'); if (gl) { const pm = planMath(MC.d.month, MC.d.month.daysTotal >= 26 && MC.d.month.daysTotal <= 35); return goalSheet(pm.plan[+gl.dataset.goal]); }
+  const lk = t.closest('[data-leak]'); if (lk) { const k = lk.dataset.leak; return goalSheet({ cats: [k], label: (CAT[k] || {}).label || k, emoji: (CAT[k] || {}).emoji || '❓', budget: 0 }); }
+  const gd = t.closest('[data-gdel]'); if (gd) { MC.goalDraft.splice(+gd.dataset.gdel, 1); return drawGoalEditor(); }
   const qk = t.closest('[data-quick]'); if (qk) { N.setCategory(+qk.dataset.quick, qk.dataset.m, qk.dataset.cat, false); toast('Moved to ' + CAT[qk.dataset.cat].label); MC.refresh(); return; }
   const lv = t.closest('[data-live]'); if (lv) { N.setLive(lv.dataset.live === '1'); setTimeout(MC.refresh, 600); return; }
   const as = t.closest('[data-aisortset]'); if (as) { N.setAiSort(as.dataset.aisortset === '1'); MC.refresh(); return; }
@@ -1092,6 +1157,8 @@ document.addEventListener('click', async e => {
     case 'pitch': runJob('pitch'); break;
     case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
     case 'quickweek': runJob('quickweek'); break;
+    case 'editgoal': goalEditor(); break;
+    case 'savegoal': { const r = N.setGoal(JSON.stringify(MC.goalDraft.map(l => ({ key: l.key, label: l.label, emoji: l.emoji, cats: l.cats, amount: Math.round(+l.amount || 0) })))); toast(r || 'Goal saved'); closeSheet && closeSheet(); MC.refresh(); break; }
     case 'nearby': runJob('nearby'); break;
     case 'aisort': runJob('aisort'); break;
     case 'autosetup-soft': runJob('autosetup', '', ''); break;
