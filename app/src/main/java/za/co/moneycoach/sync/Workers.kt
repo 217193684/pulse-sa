@@ -45,6 +45,14 @@ object Jobs {
             PeriodicWorkRequestBuilder<DailyWorker>(24, TimeUnit.HOURS)
                 .setInitialDelay(Duration.between(now, at).toMinutes(), TimeUnit.MINUTES).build(),
         )
+        // Bill alarms at about 07:30 and 18:30.
+        var b = now.withHour(7).withMinute(30).withSecond(0)
+        while (!b.isAfter(now)) b = b.plusHours(11)
+        wm.enqueueUniquePeriodicWork(
+            "bills", ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<za.co.moneycoach.notify.BillWorker>(12, TimeUnit.HOURS)
+                .setInitialDelay(Duration.between(now, b).toMinutes(), TimeUnit.MINUTES).build(),
+        )
         scheduleMoves(ctx)
     }
 

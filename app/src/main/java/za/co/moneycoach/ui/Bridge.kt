@@ -113,6 +113,19 @@ class Bridge(private val act: MainActivity) {
         })
         o.put("live", JSONObject().put("on", Prefs.liveOn).put("status", Prefs.liveStatus).put("aiSort", Prefs.aiSortOn))
         o.put("accounts", accountsJson())
+        o.put("bills", runCatching {
+            val bp = za.co.moneycoach.engine.Bills.plan()
+            JSONObject().put("mainAccount", bp.mainAccount).put("mainBalance", bp.mainBalance ?: JSONObject.NULL)
+                .put("dueSoon", bp.dueSoon).put("shortfall", bp.shortfall).put("moveBy", bp.moveBy?.toString() ?: "")
+                .put("salaryDate", bp.salaryDate.toString()).put("keep", bp.keepOnSalaryDay)
+                .put("list", JSONArray().apply {
+                    bp.bills.forEach { b ->
+                        put(JSONObject().put("key", b.key).put("name", b.name).put("cat", b.category).put("amount", b.amount).put("day", b.day)
+                            .put("manual", b.manual).put("lastPaid", b.lastPaid?.toString() ?: "").put("due", b.nextDue.toString())
+                            .put("paid", b.paidThisCycle).put("failures", b.failures).put("retries", b.retries))
+                    }
+                })
+        }.getOrDefault(JSONObject().put("list", JSONArray())))
         o.put("hasTxns", Store.hasTxns())
         o.put("range", if (range == null) JSONObject.NULL else JSONObject().put("from", from).put("to", to))
         o.put("firstDate", Store.allTxns().firstOrNull()?.date ?: "")

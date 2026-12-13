@@ -155,6 +155,14 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .mapbox{background:#0b2c22;border-radius:14px;overflow:hidden;margin-top:12px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ok{color:var(--ok)}
+.short{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.short .stamp{position:static;display:inline-block;margin-bottom:6px}.short h3{font-size:21px}.short p{margin:6px 0}
+.keep{border-left:5px solid var(--gold)}.keep h3{font-size:18px}.keep p{margin:6px 0}
+.cd{font:700 13px ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+.cd.big2{font:800 30px ui-monospace,monospace;color:var(--red);margin-top:4px}
+.bill{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bill:last-of-type{border-bottom:0}.bill .e{font-size:22px;text-align:center}
+.bill .bt small{display:block;font-size:12.5px;color:var(--mut)}.bill .bt small.over{color:var(--red)}
+.bill .bd{text-align:right;display:grid;gap:2px}.bill.bad .bd b{color:var(--red)}
 .acc{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 .acc .an{font-weight:700}.acc .an small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
 .acc b{font:800 18px Archivo;white-space:nowrap}.acc.tot{border-bottom:0}.acc.tot b{color:var(--gold)}
@@ -479,6 +487,9 @@ function renderMoney() {
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
+  // BILLS
+  if (!MC.range) h += billsSection(d);
+
   // ACCOUNTS
   const accs = d.accounts || [];
   if (accs.length) {
@@ -564,6 +575,42 @@ function renderMoney() {
   if (!MC.allTx && m.txns.length > 60) h += `<button class="btn o" style="width:100%;margin-top:10px" data-act="alltx">Show all ${m.txns.length}</button>`;
   h += '</div>';
   $('#v-money').innerHTML = h;
+}
+
+function countdown(iso) {
+  const ms = pd(iso).getTime() - Date.now();
+  if (ms <= 0) return ms > -864e5 ? 'today' : 'overdue';
+  const dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4), ss = Math.floor(ms % 6e4 / 1e3);
+  return (dd ? dd + 'd ' : '') + String(hh).padStart(2, '0') + 'h ' + String(mm).padStart(2, '0') + 'm ' + String(ss).padStart(2, '0') + 's';
+}
+setInterval(() => { document.querySelectorAll('[data-due]').forEach(el => el.textContent = countdown(el.dataset.due)); }, 1000);
+
+function billsSection(d) {
+  const B = d.bills || { list: [] }; if (!B.list.length) return '';
+  const mainName = ((d.accounts || []).find(a => a.acc === B.mainAccount) || {}).name || 'your main account';
+  const today = iso(new Date());
+  const upcoming = B.list.filter(b => !b.paid).slice(0, 8), paid = B.list.filter(b => b.paid);
+  let run = 0, h = `<div class="sec"><h2>Bills coming</h2><small>so nothing declines</small></div>`;
+  if (B.shortfall > 0) h += `<div class="card short"><span class="stamp">MOVE MONEY</span><h3>⏰ Move ${R(Math.ceil(B.shortfall / 10) * 10)} to ${esc(mainName)}</h3>
+    <p>${R(B.dueSoon)} of debit orders go off in the next 7 days and ${esc(mainName)} has ${R(B.mainBalance || 0)}. Do it before <b>${dShort(pd(B.moveBy))}</b> — that's in</p>
+    <div class="cd big2" data-due="${B.moveBy}">${countdown(B.moveBy)}</div></div>`;
+  else if (B.dueSoon > 0) h += `<div class="card"><p style="margin:0">✅ ${esc(mainName)} has ${R(B.mainBalance || 0)} — enough for the ${R(B.dueSoon)} going off this week. Don't move it to savings yet.</p></div>`;
+  if (B.keep > 0) h += `<div class="card keep"><h3>💰 When salary lands on ${dShort(pd(B.salaryDate))}</h3><p>Leave at least <b>${R(Math.ceil((B.keep + 50) / 10) * 10)}</b> in ${esc(mainName)} for the debit orders that follow, then move the rest to savings. Pay rent yourself first.</p><div class="cd" data-due="${B.salaryDate}">${countdown(B.salaryDate)}</div></div>`;
+  h += `<div class="card bills">`;
+  for (const b of upcoming) {
+    run += b.amount;
+    const afterSalary = B.salaryDate && b.due >= B.salaryDate;
+    const short = !afterSalary && B.mainBalance != null && b.amount > 0 && run > B.mainBalance;
+    const c = CAT[b.cat] || { emoji: '🧾' };
+    h += `<div class="bill ${short ? 'bad' : ''}"><span class="e">${b.amount ? c.emoji : '⚠️'}</span><div class="bt"><b>${esc(b.name)}</b>
+      <small>${b.amount ? R(b.amount) : 'amount unknown'} · ${b.manual ? 'you pay it' : 'debit order'} · usually the ${b.day}${['th','st','nd','rd'][(b.day % 10 < 4 && Math.floor(b.day / 10) !== 1) ? b.day % 10 : 0]}</small>
+      ${b.failures ? `<small class="over">⚠ bounced ${b.failures}× in 3 months${b.retries ? ' — it retries every 2 days, a fee each time' : ''}</small>` : ''}
+      ${short ? `<small class="over">Not enough in ${esc(mainName)} for this one yet</small>` : afterSalary ? '<small class="ok">Salary covers it — if you leave it in</small>' : ''}</div>
+      <div class="bd"><b>${dShort(pd(b.due))}</b><span class="cd" data-due="${b.due}">${countdown(b.due)}</span></div></div>`;
+  }
+  if (paid.length) h += `<p class="note" style="margin:10px 0 0">Paid this month: ${paid.map(b => `${esc(b.name)} ✓`).join(' · ')}</p>`;
+  h += `<p class="note">Learned from your statement and alerts. The timer runs to midnight of the day it usually goes off — debit orders often run in the early morning. You'll get a reminder at 07:30 and 18:30 when money is short.</p></div>`;
+  return h;
 }
 
 function txList(list) {

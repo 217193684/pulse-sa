@@ -60,8 +60,13 @@ object Notify {
         for (t in fresh) {
             val cat = Cats.get(t.category)
             if (t.category == "income" && t.amount >= Prefs.salary * 0.5 && Prefs.salary > 0) {
+                val bp = za.co.moneycoach.engine.Bills.plan()
+                val debit = bp.bills.filter { !it.manual && !it.paidThisCycle && !it.nextDue.isAfter(LocalDate.now().plusDays(10)) }
+                val keep = debit.sumOf { it.amount }
                 post(ctx, SPEND, 1001, "💰 Salary landed: ${r(t.amount)}",
-                    "Needs take ${r(v.needsBudget)}. ${r(v.plannedLeftover)} is yours to direct this month — trip, life, treats and gym pots are set.", "money")
+                    (if (keep > 0) "Before you move money to savings: leave ${r(keep + 50)} in this account for ${debit.size} debit orders in the next 10 days (" +
+                        debit.joinToString(", ") { "${it.name} ${it.nextDue.dayOfMonth}th" } + "). " else "") +
+                        "${r(v.plannedLeftover)} is yours to direct this month.", "money")
                 continue
             }
             if (cat.kind != Kind.WANT || t.amount >= 0) continue
@@ -72,6 +77,32 @@ object Notify {
                 else "${pot.label} pot: ${r(left)} left of ${r(pot.plan)} with ${v.daysLeft} days to salary."
             } else "Free money left this month: ${r(v.leftoverNow)}."
             post(ctx, SPEND, (t.ts % 100000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text, "money")
+        }
+    }
+
+    /** Morning and evening: warn about bills that will bounce unless money is moved to the main account. */
+    fun bills(ctx: Context) {
+        val p = za.co.moneycoach.engine.Bills.plan()
+        val today = LocalDate.now()
+        val bal = p.mainBalance ?: return
+        var running = 0.0
+        val salaryLanded = !today.isBefore(p.salaryDate) || Store.txnsBetween(System.currentTimeMillis() - 3 * 86_400_000L, System.currentTimeMillis() + 86_400_000L)
+            .any { it.category == "income" && it.amount >= Prefs.salary * 0.5 && Prefs.salary > 0 }
+        for (b in p.bills.filter { !it.paidThisCycle && !it.nextDue.isAfter(today.plusDays(2)) && !it.nextDue.isBefore(today.minusDays(1)) &&
+            (salaryLanded || it.nextDue.isBefore(p.salaryDate)) }.sortedBy { it.nextDue }) {
+            running += b.amount
+            if (b.amount > 0 && running <= bal) continue
+            val slot = today.toString() + (if (java.time.LocalTime.now().hour < 12) "am" else "pm")
+            val seenKey = "bill-${b.key}-$slot"
+            if (Prefs.lastNudgeDay.contains(seenKey)) continue
+            Prefs.lastNudgeDay = (Prefs.lastNudgeDay.split(';').takeLast(20) + seenKey).joinToString(";")
+            val whenTxt = when (b.nextDue.toEpochDay() - today.toEpochDay()) { 0L -> "today"; 1L -> "tomorrow"; -1L -> "since yesterday"; else -> "on ${b.nextDue.dayOfMonth}" }
+            val need = (running - bal).coerceAtLeast(0.0)
+            val names = Prefs.accountNames
+            val main = names[p.mainAccount] ?: "your main account"
+            val text = if (b.amount > 0) "$main has ${r(bal)}. Move at least ${r(need)} there now so it doesn't decline (a declined debit costs you R8.50–R130)."
+                else "This one has failed ${b.failures} times — check or cancel it in the bank app, or leave money for it."
+            post(ctx, SPEND, 3000 + (b.key.hashCode() and 0xfff), "⏰ ${b.name} ${if (b.amount > 0) r(b.amount) + " " else ""}goes off $whenTxt", text, "money")
         }
     }
 
@@ -93,6 +124,14 @@ object Notify {
             else -> return
         }
         Prefs.lastNudgeDay = today
+    }
+}
+
+class BillWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        Store.init(applicationContext); Prefs.init(applicationContext)
+        runCatching { Notify.bills(applicationContext) }
+        return Result.success()
     }
 }
 

@@ -138,7 +138,7 @@ object MailSync {
                     runCatching { Sorter.sort(unsure, receipts) }
                 }
                 val after = fresh.mapNotNull { Store.txnByKey(it.key) }
-                if (after.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) Notify.onNewTxns(ctx, after)
+                if (after.isNotEmpty() && daysBack == null && Prefs.lastSync > 0) { Notify.onNewTxns(ctx, after); runCatching { Notify.bills(ctx) } }
                 val extra = if (unreadable > 0) " · $unreadable alert(s) I couldn't read — see Money tab" else ""
                 return Result(true, added, "Synced ${java.text.SimpleDateFormat("d MMM HH:mm").format(Date())} · ${msgs.size} bank emails checked, $added new$extra")
             } finally { runCatching { folder.close(false) } }
