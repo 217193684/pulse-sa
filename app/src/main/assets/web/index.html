@@ -83,6 +83,7 @@ nav.tb .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:
 .line .t span{flex:1}
 .line .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .over{color:var(--red)}
+.tally .tl{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0}.tally .ti{flex:0 0 120px}.tally .ti .pic{height:90px;border-radius:12px}.tally .ti b{display:block;font-size:13px;margin-top:4px;line-height:1.25}.tally .plus{font:800 22px Archivo;color:var(--gold)}
 .plan h4,#panel h4{margin:16px 0 6px;font:800 15px Archivo}
 .gli{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}
 .glt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.glt b small{font-weight:500;color:var(--mut)}
@@ -318,9 +319,37 @@ function approvedIdeas() {
   return ['life', 'price', 'events', 'week'].flatMap(k => c[k] || []).filter(x => x.status === 'approved' && +x.d.cost > 0)
     .map(x => ({ id: 'c' + x.id, name: x.title, p: Math.round(+x.d.cost), line: x.d.why || '', cat: 'mine', emoji: x.d.emoji, photo: x.d.photo }));
 }
+// Real events in the next 10 days that have a price — the best "could have been" of all.
+function eventIdeas() {
+  const c = (MC.d && MC.d.cards && MC.d.cards.events) || [], today = iso(new Date()), lim = iso(new Date(Date.now() + 10 * 864e5));
+  return c.filter(x => x.status !== 'declined' && x.day && x.day >= today && x.day <= lim && +x.d.cost > 0).map(x => {
+    const dd = pd(x.day); return { id: 'e' + x.id, name: `${x.title} (${DOW[dd.getDay()]} ${dShort(dd)})`, p: Math.round(+x.d.cost), line: x.d.why || x.d.where || '', cat: 'event', ev: true, emoji: x.d.emoji || '🎟', photo: x.d.photo || x.title, url: x.d.url };
+  });
+}
+function allBetter() {
+  const gs = MC.gs;
+  return eventIdeas().concat(approvedIdeas(), gs ? gs.L.filter(x => x.p > 0 && x.cat !== 'abr') : []);
+}
 function publishLife() {
-  const gs = MC.gs; const base = gs ? gs.L.filter(x => x.p > 0 && x.cat !== 'abr').map(x => ({ name: x.name, p: x.p })) : [];
-  try { if (N.setLifeList) N.setLifeList(JSON.stringify(base.concat(approvedIdeas().map(x => ({ name: x.name, p: x.p }))))); } catch (e) {}
+  const gs = MC.gs;
+  const out = allBetter().map(x => ({ name: x.name, p: x.p, line: x.line || '', ev: !!x.ev, q: x.photo || x.mq || x.wt || x.name,
+    img: (gs && gs.LIMG && gs.LIMG[x.id]) || IMGC[x.photo || x.mq || x.wt || x.name] || '' }));
+  const js = JSON.stringify(out);
+  if (js !== MC.lastLife) { MC.lastLife = js; try { if (N.setLifeList) N.setLifeList(js); } catch (e) {} }
+}
+// What a pile of money could have been: a few different things, biggest first.
+function bundleOf(total, max) {
+  let left = total; const out = [];
+  for (const x of allBetter().slice().sort((a, b) => b.p - a.p)) { if (out.length >= max) break; if (x.p <= left && !out.some(o => o.name === x.name)) { out.push(x); left -= x.p; } }
+  return out;
+}
+function leakTally(pm) {
+  const total = Math.max(0, pm.leak); if (total < 100 || !MC.gs) return '';
+  const things = bundleOf(total, 4); if (!things.length) return '';
+  const used = things.reduce((a, x) => a + x.p, 0);
+  return `<div class="card tally"><h3>🧾 Your leak this month, in things</h3><p class="note" style="margin-top:2px"><b class="over">${R(total)}</b> outside your goal could have been:</p>
+    <div class="tl">${things.map(x => `<div class="ti">${x.ev ? pic(x.photo, x.emoji, '#b0397a', `<span class="price">${R(x.p)}</span>`) : lifePic(x, `<span class="price">${R(x.p)}</span>`)}<b>${esc(x.name)}</b></div>`).join('<span class="plus">+</span>')}</div>
+    ${total - used > 20 ? `<p class="note">…with ${R(total - used)} still to spare.</p>` : ''}</div>`;
 }
 
 // Go Somewhere's week split reads this, so it shows the real month.
@@ -628,6 +657,7 @@ function renderMoney() {
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
 
+  if (setupDone) h += leakTally(pm);
   if (setupDone) h += `<div class="sec"><h2>My goal vs what I spent</h2><small>${isMonth ? 'this salary month' : 'these days'}</small></div>` + planCard(m, pm, isMonth, past);
 
   // BILLS
@@ -706,19 +736,20 @@ function renderMoney() {
 }
 
 function couldHaveBeen(m) {
-  const gs = MC.gs, L = approvedIdeas().concat(gs.L.filter(x => x.p > 0 && x.cat !== 'abr'));
+  const gs = MC.gs, L = allBetter();
   const weekAgo = Date.now() - 7 * 864e5;
   const spends = m.txns.filter(t => t.amount <= -60 && t.ts >= weekAgo && (CAT[t.cat] || {}).kind === 'WANT' && t.cat !== 'other').slice(0, 6);
   if (!spends.length) return '';
   const used = new Set();
   const rows = spends.map(t => {
     const v = -t.amount;
-    let x = L.filter(i => i.p >= v && i.p <= v + 250 && !used.has(i.id)).sort((a, b) => a.p - b.p)[0], top = true;
+    const upAll = L.filter(i => i.p >= v && i.p <= v + 250 && !used.has(i.id)).sort((a, b) => a.p - b.p);
+    let x = upAll.find(i => i.ev) || upAll[0], top = true;
     if (!x) { x = L.filter(i => i.p <= v && i.p >= v * .5 && !used.has(i.id)).sort((a, b) => b.p - a.p)[0]; top = false; }
     if (!x) return '';
     used.add(x.id);
     const c = CAT[t.cat] || {};
-    return `<button class="chb" data-life="${x.id}">${lifePic(x, `<span class="price">${R(x.p)}</span>`)}
+    return `<button class="chb" ${x.ev ? (x.url ? `data-open="${esc(x.url)}"` : '') : x.cat === 'mine' ? '' : `data-life="${x.id}"`}>${x.ev || x.cat === 'mine' ? pic(x.photo || x.name, x.emoji, x.ev ? '#b0397a' : '#2f7a3b', `<span class="price">${R(x.p)}</span>`) : lifePic(x, `<span class="price">${R(x.p)}</span>`)}
       <div class="cht"><small>${dShort(new Date(t.ts))} · ${c.emoji || ''} ${esc(t.merchant)}</small>
       <b class="over">${R(v)}</b> ${top ? `<span>+ ${R(x.p - v)} =</span>` : '<span>was</span>'}
       <h3>${esc(x.name)}</h3><p>${esc(x.line || '')}</p></div></button>`;

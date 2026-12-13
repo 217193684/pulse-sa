@@ -40,33 +40,39 @@ object Notify {
 
     private fun r(x: Double) = "R" + String.format("%,.0f", x).replace(',', ' ')
 
-    private fun post(ctx: Context, channel: String, id: Int, title: String, text: String, tab: String) {
+    private fun post(ctx: Context, channel: String, id: Int, title: String, text: String, tab: String, better: Better? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val open = PendingIntent.getActivity(
             ctx, id, Intent(ctx, MainActivity::class.java).putExtra("tab", tab).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = NotificationCompat.Builder(ctx, channel)
+        val b = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(open).setAutoCancel(true).build()
+            .setContentIntent(open).setAutoCancel(true)
+        if (better != null) {
+            // The picture of what it could have been, right on the lock screen, and one tap to save it to your list.
+            Treats.photo(better)?.let { bmp ->
+                b.setLargeIcon(bmp).setStyle(NotificationCompat.BigPictureStyle().bigPicture(bmp).bigLargeIcon(null as android.graphics.Bitmap?).setSummaryText(text))
+            }
+            val save = PendingIntent.getBroadcast(ctx, id, Intent(ctx, SaveIdeaReceiver::class.java).putExtra("name", better.name)
+                .putExtra("p", better.price).putExtra("line", better.line).putExtra("q", better.q).putExtra("ev", better.event).putExtra("nid", id),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            b.addAction(0, "⭐ Save it to my list", save)
+        }
+        val n = b.build()
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (e: SecurityException) { }
     }
 
     private fun ordinal(d: Int) = "$d" + if (d in 11..13) "th" else when (d % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
 
     /** "Add R50 and that was a comedy show" — from Go Somewhere's priced Life list. */
-    fun couldHaveBeen(spent: Double): String {
-        if (spent < 60) return ""
-        val items = runCatching {
-            val a = org.json.JSONArray(Prefs.lifeList)
-            (0 until a.length()).map { a.getJSONObject(it) }.map { it.getString("name") to it.getDouble("p") }
-        }.getOrDefault(emptyList()).filter { it.second > 0 }
-        val up = items.filter { it.second >= spent && it.second <= spent + 250 }.minByOrNull { it.second - spent }
-        if (up != null) return "\nAdd ${r(up.second - spent)} and that's ${up.first} (${r(up.second)}) instead."
-        val same = items.filter { it.second <= spent && it.second >= spent * 0.6 }.maxByOrNull { it.second }
-        return if (same != null) "\nThat money was ${same.first} (${r(same.second)})." else ""
+    fun couldHaveBeen(spent: Double): Pair<String, Better?> {
+        if (spent < 60) return "" to null
+        val (b, up) = Treats.pick(spent) ?: return "" to null
+        val what = if (b.event) "${b.name} 🎟" else b.name
+        return (if (up) "\nAdd ${r(b.price - spent)} and that's $what (${r(b.price)}) instead." else "\nThat money was $what (${r(b.price)}).") to b
     }
 
     /** Called after a sync finds new transactions. Rule-based, no AI cost. */
@@ -93,7 +99,8 @@ object Notify {
                 if (left < 0) "${pot.label} pot is ${r(-left)} over. This one comes out of your trip money."
                 else "${pot.label} pot: ${r(left)} left of ${r(pot.plan)} with ${v.daysLeft} days to salary."
             } else "Free money left this month: ${r(v.leftoverNow)}."
-            post(ctx, SPEND, 10_000 + (t.ts % 80_000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text + couldHaveBeen(-t.amount), "money")
+            val (swap, better) = couldHaveBeen(-t.amount)
+            post(ctx, SPEND, 10_000 + (t.ts % 80_000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text + swap, "money", better)
         }
     }
 
@@ -121,6 +128,25 @@ object Notify {
                 else "This one has failed ${b.failures} times — check or cancel it in the bank app, or leave money for it."
             post(ctx, SPEND, 3000 + (b.key.hashCode() and 0xfff), "⏰ ${b.name} ${if (b.amount > 0) r(b.amount) + " " else ""}goes off $whenTxt", text, "money")
         }
+    }
+
+    /** Sunday evening: this week's leak, in things it could have been. Once a week. */
+    fun sundayRecap(ctx: Context) {
+        val today = LocalDate.now()
+        if (today.dayOfWeek != java.time.DayOfWeek.SUNDAY || Prefs.raw("recap_day") == today.toString()) return
+        val leak = Treats.leakCats()
+        val week = Store.txnsBetween(System.currentTimeMillis() - 7 * 86_400_000L, System.currentTimeMillis() + 60_000L)
+            .filter { it.amount < 0 && it.category in leak }
+        Prefs.putRaw("recap_day", today.toString())
+        val total = week.sumOf { -it.amount }
+        if (total < 50) {
+            post(ctx, NUDGE, 2100, "🏆 Clean week", "Under R50 outside your goal this week. That's how the trip money grows.", "money"); return
+        }
+        val top = week.groupBy { it.category }.mapValues { e -> e.value.sumOf { -it.amount } }.entries.sortedByDescending { it.value }.take(2)
+            .joinToString(" and ") { "${r(it.value)} on ${Cats.get(it.key).label.lowercase()}" }
+        val things = Treats.bundle(total, 3)
+        val swap = if (things.isNotEmpty()) " That was " + things.joinToString(" + ") { it.name } + "." else ""
+        post(ctx, NUDGE, 2100, "🧾 This week: ${r(total)} outside your goal", "$top.$swap Next week, swap one of them for something on your list.", "money", things.firstOrNull())
     }
 
     /** Once a day after work: today's plan item, or a nudge if life has been only home and work. */
@@ -156,6 +182,7 @@ class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result {
         Store.init(applicationContext); Prefs.init(applicationContext)
         Notify.daily(applicationContext)
+        runCatching { Notify.sundayRecap(applicationContext) }
         // Once a day: look for live events coming up (only with a Claude key, inside your monthly cap).
         if (za.co.moneycoach.ai.Claude.ready() && Prefs.raw("events_day") != java.time.LocalDate.now().toString())
             runCatching { za.co.moneycoach.ai.Ideas.events() }

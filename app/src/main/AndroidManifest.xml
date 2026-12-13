@@ -42,6 +42,7 @@
                 android:value="Keeps a Gmail IMAP IDLE connection open so the user's own bank alert emails are read as they arrive" />
         </service>
 
+        <receiver android:name=".notify.SaveIdeaReceiver" android:exported="false" />
         <receiver android:name=".notify.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
