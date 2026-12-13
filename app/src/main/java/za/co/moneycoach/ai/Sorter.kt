@@ -56,9 +56,8 @@ How to think:
 Spends: $list
 
 Return a JSON array: [{"id": number, "cat": bucket key, "sure": 0..1, "why": "max 12 words"}]""",
-            1800,
         )
-        val arr = Claude.jsonArray(reply)
+        val arr = runCatching { Claude.jsonArray(reply) }.getOrElse { return 0 }
         var n = 0
         val valid = cats.split(", ").map { it.substringBefore(" (") }.toSet()
         for (i in 0 until arr.length()) {

@@ -35,12 +35,13 @@ object Claude {
 
     suspend fun ask(model: String, system: String, user: String, maxTokens: Int = 8000): String {
         // Newer models think before they answer, and that thinking uses up max_tokens. Keep thinking low and leave plenty of room.
-        val first = runCatching { call(model, system, user, maxTokens, lowEffort = true) }
-        first.exceptionOrNull()?.let { e -> if (e.message?.contains("400") == true && e.message!!.contains("output_config|effort".toRegex())) return call(model, system, user, maxTokens, lowEffort = false) else throw e }
+        val room = maxOf(maxTokens, 8000)
+        val first = runCatching { call(model, system, user, room, lowEffort = true) }
+        first.exceptionOrNull()?.let { e -> if (e.message?.contains("400") == true && e.message!!.contains("output_config|effort".toRegex())) return call(model, system, user, room, lowEffort = false) else throw e }
         val txt = first.getOrThrow()
         if (txt.isNotBlank()) return txt
         // Nothing but thinking came back: one more try with double the room.
-        val again = call(model, system, user, maxTokens * 2, lowEffort = true)
+        val again = call(model, system, user, room * 2, lowEffort = true)
         if (again.isBlank()) throw Exception("Claude ran out of room before answering. Try again in a minute.")
         return again
     }
@@ -86,7 +87,15 @@ object Claude {
     /** Pulls the first JSON array or object out of a reply. */
     fun jsonArray(text: String): JSONArray {
         val s = text.indexOf('['); val e = text.lastIndexOf(']')
-        if (s >= 0 && e > s) return JSONArray(text.substring(s, e + 1))
+        if (s >= 0 && e > s) runCatching { return JSONArray(text.substring(s, e + 1)) }
+        // Answer cut off part-way: keep every idea that came through whole.
+        if (s >= 0) {
+            var end = text.lastIndexOf('}')
+            while (end > s) {
+                runCatching { return JSONArray(text.substring(s, end + 1) + "]") }
+                end = text.lastIndexOf('}', end - 1)
+            }
+        }
         val o = jsonObject(text)
         return o.optJSONArray("items") ?: JSONArray().put(o)
     }

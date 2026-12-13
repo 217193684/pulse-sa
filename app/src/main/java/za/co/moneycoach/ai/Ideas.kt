@@ -29,7 +29,7 @@ Never invent his balances. Reply with JSON only, no prose around it."""
         sb.appendLine("Today: ${LocalDate.now().format(dfmt)}")
         if (Prefs.about.isNotBlank()) sb.appendLine("About me: ${Prefs.about}")
         if (Prefs.homeArea.isNotBlank()) sb.appendLine("I live in: ${Prefs.homeArea}")
-        sb.appendLine("Salary: ${r(v.salary)} after tax, paid around the ${Prefs.salaryDay}th. Salary month ${v.start} to ${v.end}, day ${v.dayN} of ${v.daysTotal}.")
+        sb.appendLine("Salary: ${r(v.salary)} after tax, paid around day ${Prefs.salaryDay} of the month. Salary month ${v.start} to ${v.end}, day ${v.dayN} of ${v.daysTotal}.")
         sb.appendLine("Needs budget: ${r(v.needsBudget)} (" + v.needs.joinToString(", ") { "${it.label} ${r(it.budget)}" } + ")")
         sb.appendLine("Planned leftover after needs: ${r(v.plannedLeftover)} a month. Leftover still free this month: ${r(v.leftoverNow)}, ${v.daysLeft} days to salary.")
         sb.appendLine("Pots per month: " + v.pots.joinToString(", ") { "${it.label} ${r(it.plan)} (used ${r(it.used)})" })
@@ -67,7 +67,7 @@ For each, show how to afford it by challenging one spending line (e.g. "R300 les
 ${if (extra.isNotBlank()) "\nThings already on my Life list app (priced): $extra\nYou may build on these but also go beyond them.\n" else ""}
 JSON array of objects: {"title","emoji","type" (this-week|trip|save-up|gear|wild),"cost": number,"when","months_to_save": number,
 "why","how_to_afford","first_step","photo" (2-4 words to find a real photo of it, e.g. "Kalk Bay harbour")}""")
-        return save("life", reply)
+        return save("life", parse(reply))
     }
 
     suspend fun pitches(): Int {
@@ -82,7 +82,7 @@ content, anything legal and realistic in South Africa). Give honest returns and 
 JSON array of objects: {"title","emoji","idea","why_you","start_cost": number,"months_to_save": number,"test_30_days",
 "return_low": number,"return_likely": number,"return_high": number,"return_period" (e.g. "per month"),"risk","first_step",
 "photo" (2-4 words to find a real photo, e.g. "soil testing kit")}""")
-        return save("pitch", reply)
+        return save("pitch", parse(reply))
     }
 
     suspend fun coach(): Int {
@@ -94,9 +94,10 @@ $txList
 
 Challenge my spending. Pick the 4 lines or habits that hurt my leftover most. For each, say plainly why it's too much,
 what a realistic number is, and what that difference buys me (from my pots, trip or the ideas I approved).
-JSON array: {"title","text"}""", 1500)
+JSON array: {"title","text"}""")
+        val arr = parse(reply)
         Store.deleteCards("coach", "new")
-        return save("coach", reply)
+        return save("coach", arr)
     }
 
     suspend fun week(extra: String = ""): Int {
@@ -111,13 +112,22 @@ Weekdays: small things after work (from about 17:30), mostly free or cheap. Week
 My spending pots have ${r(potLeft)} left for the rest of the salary month; keep the week's total well inside that.
 Prefer the real places near home listed above and include the petrol cost. If money is tight, keep it free.
 ${if (extra.isNotBlank()) "\nCheap things from my Life list app you can use: $extra\n" else ""}
-JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","photo" (2-4 words for a real photo of the place)}""", 2000)
+JSON array of 7 objects: {"date":"yyyy-MM-dd","title","emoji","cost": number,"where","why","photo" (2-4 words for a real photo of the place)}""")
+        val arr = parse(reply)   // read the answer first, so a bad answer never wipes your current week
         Store.clearWeek(start.toString())
-        return save("week", reply)
+        return save("week", arr)
     }
 
-    private fun save(tab: String, reply: String): Int {
-        val arr = Claude.jsonArray(reply)
+    private fun parse(reply: String): org.json.JSONArray {
+        val arr = try { Claude.jsonArray(reply) } catch (e: Exception) {
+            throw Exception("Claude's answer came back in a shape the app couldn't read. Tap again for a fresh batch.")
+        }
+        if ((0 until arr.length()).none { arr.optJSONObject(it)?.optString("title")?.isNotBlank() == true })
+            throw Exception("Claude's answer had no ideas in it. Tap again for a fresh batch.")
+        return arr
+    }
+
+    private fun save(tab: String, arr: org.json.JSONArray): Int {
         var n = 0
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue

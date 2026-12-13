@@ -40,16 +40,18 @@ object Jobs {
         val now = LocalDateTime.now()
         var at = now.withHour(17).withMinute(15).withSecond(0)
         if (!at.isAfter(now)) at = at.plusDays(1)
+        // Fixed times: set once (KEEP), so opening the app doesn't keep pushing them back.
+        wm.cancelUniqueWork("daily"); wm.cancelUniqueWork("bills")
         wm.enqueueUniquePeriodicWork(
-            "daily", ExistingPeriodicWorkPolicy.UPDATE,
+            "daily-1715", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<DailyWorker>(24, TimeUnit.HOURS)
                 .setInitialDelay(Duration.between(now, at).toMinutes(), TimeUnit.MINUTES).build(),
         )
         // Bill alarms at about 07:30 and 18:30.
-        var b = now.withHour(7).withMinute(30).withSecond(0)
-        while (!b.isAfter(now)) b = b.plusHours(11)
+        val b = listOf(now.withHour(7).withMinute(30).withSecond(0), now.withHour(18).withMinute(30).withSecond(0),
+            now.plusDays(1).withHour(7).withMinute(30).withSecond(0)).first { it.isAfter(now) }
         wm.enqueueUniquePeriodicWork(
-            "bills", ExistingPeriodicWorkPolicy.UPDATE,
+            "bills-0730", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<za.co.moneycoach.notify.BillWorker>(12, TimeUnit.HOURS)
                 .setInitialDelay(Duration.between(now, b).toMinutes(), TimeUnit.MINUTES).build(),
         )

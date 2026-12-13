@@ -81,7 +81,9 @@ object Importer {
             val t = Txn(ts = ts, date = date.toString(), amount = r.amount, account = r.account, merchant = merchant, kind = kind,
                 balance = r.balance, category = AlertParser.categorize(p), source = "import", raw = r.desc, key = key)
             val day = 86_400_000L
-            if (Store.hasSimilarAlert(t.amount, t.account, ts - 3 * day, ts + 3 * day)) return@forEachIndexed
+            // Already in from an email? Pair them one-to-one, so a second real spend of the same amount still counts.
+            val w0 = ts - 2 * day; val w1 = ts + 2 * day
+            if (Store.countSimilar(t.amount, t.account, w0, w1, "'email','ai'") > Store.countSimilar(t.amount, t.account, w0, w1, "'import'")) return@forEachIndexed
             // Same statement row imported before (from the PDF or the CSV): same amount and same running balance.
             if (r.balance != null && Store.hasImportRow(t.amount, r.balance, t.account)) return@forEachIndexed
             if (Store.insertTxn(t)) added++

@@ -65,6 +65,11 @@ object Store {
         w.update("txns", ContentValues().apply { put("merchant", merchant); put("category", cat) }, "id=?", arrayOf(id.toString()))
     }
 
+    /** How many rows of this amount, on this account, from these sources, in the time window. */
+    fun countSimilar(amount: Double, account: String, fromTs: Long, toTs: Long, sources: String): Int =
+        r.rawQuery("SELECT COUNT(*) FROM txns WHERE source IN ($sources) AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<?",
+            arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
     /** A statement row for the same amount on the same account within a few days. */
     fun hasSimilarImport(amount: Double, account: String, fromTs: Long, toTs: Long): Boolean =
         r.rawQuery("SELECT 1 FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<? LIMIT 1",

@@ -136,8 +136,8 @@ class Bridge(private val act: MainActivity) {
         o.put("bgLocation", MoveWorker.hasBackground(act))
         o.put("battery", act.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(act.packageName) == true)
         o.toString()
-    } catch (e: Exception) {
-        JSONObject().put("error", e.toString()).toString()
+    } catch (e: Throwable) {
+        JSONObject().put("error", "Couldn't load your numbers (${e.javaClass.simpleName}: ${e.message}). Pull down or reopen the app.").toString()
     }
 
     /**
@@ -162,7 +162,9 @@ class Bridge(private val act: MainActivity) {
         return out
     }
 
-    @JavascriptInterface fun setAnchor(acc: String, balance: Double): String {
+    @JavascriptInterface fun setAnchor(acc: String, balance: Double): String = try { anchor(acc, balance) } catch (e: Exception) { "Couldn't save that: ${e.message}" }
+
+    private fun anchor(acc: String, balance: Double): String {
         var msg = "Saved"
         if (acc in Prefs.externalAccounts) {
             // What should be there = last balance + what you moved in since. Anything less was spent at that bank.
@@ -184,30 +186,37 @@ class Bridge(private val act: MainActivity) {
     }
 
     @JavascriptInterface fun setAccountName(acc: String, name: String) {
+        runCatching {
         Prefs.accountNames = Prefs.accountNames + (acc to name.trim())
+        }
     }
 
     @JavascriptInterface fun setCategory(id: Long, merchant: String, cat: String, always: Boolean) {
+        runCatching {
         Store.setCategoryNote(id, cat, "You: sorted by hand")
         if (always) { Store.putRule(merchant, cat); Store.recategorizeMerchant(merchant, cat) }
+        }
     }
 
     @JavascriptInterface fun addCash(amount: Double, what: String, cat: String) {
+        runCatching {
         val now = System.currentTimeMillis()
         Store.insertTxn(Txn(ts = now, date = LocalDate.now().toString(), amount = -kotlin.math.abs(amount), account = "",
             merchant = what.ifBlank { "Cash" }, kind = "cash", balance = null, category = cat, source = "manual", key = "manual-$now"))
+        }
     }
 
-    @JavascriptInterface fun deleteTxn(id: Long) { Store.deleteTxn(id) }
-    @JavascriptInterface fun card(id: Long, status: String) { Store.setCardStatus(id, status) }
-    @JavascriptInterface fun swapDay(id: Long) { Store.cards("week").firstOrNull { it.id == id }?.let { Ideas.swapDay(it) } }
-    @JavascriptInterface fun dismissUnread(key: String) { Store.dismissUnread(key) }
-    @JavascriptInterface fun setSaved(key: String, value: Double) { Prefs.potSaved = Prefs.potSaved + (key to value) }
+    @JavascriptInterface fun deleteTxn(id: Long) { runCatching { Store.deleteTxn(id) } }
+    @JavascriptInterface fun card(id: Long, status: String) { runCatching { Store.setCardStatus(id, status) } }
+    @JavascriptInterface fun swapDay(id: Long) { runCatching { Store.cards("week").firstOrNull { it.id == id }?.let { Ideas.swapDay(it) } } }
+    @JavascriptInterface fun dismissUnread(key: String) { runCatching { Store.dismissUnread(key) } }
+    @JavascriptInterface fun setSaved(key: String, value: Double) { runCatching { Prefs.potSaved = Prefs.potSaved + (key to value) } }
     @JavascriptInterface fun applySetup(text: String): String =
         try { Prefs.applySetup(text) } catch (e: Exception) { "ERROR: " + (e.message ?: "not a setup block") }
 
     /** Saves settings fields sent as {"salary":..., "budgets":{...}, ...}. Secrets go through setSecret. */
     @JavascriptInterface fun savePrefs(json: String) {
+        runCatching {
         val o = JSONObject(json)
         fun d(k: String): Double? = if (o.has(k)) o.optDouble(k, Double.NaN).takeIf { !it.isNaN() } else null
         d("salary")?.let { Prefs.salary = it }
@@ -226,37 +235,40 @@ class Bridge(private val act: MainActivity) {
         d("aiCap")?.let { Prefs.aiCapZar = it }
         d("zarUsd")?.let { Prefs.zarPerUsd = it }
         if (o.has("gmail")) Prefs.gmail = o.optString("gmail")
+        }
     }
 
     @JavascriptInterface fun setSecret(name: String, value: String) {
+        runCatching {
         when (name) {
             "gmailPass" -> Prefs.gmailPass = value
             "claudeKey" -> Prefs.claudeKey = value
         }
+        }
     }
 
     @JavascriptInterface fun setHome(): Boolean {
-        val p = Store.lastPoint() ?: return false
+        val p = runCatching { Store.lastPoint() }.getOrNull() ?: return false
         Prefs.homeLat = p.lat; Prefs.homeLng = p.lng
         return true
     }
-    @JavascriptInterface fun setHomeAt(lat: Double, lng: Double) { Prefs.homeLat = lat; Prefs.homeLng = lng }
-    @JavascriptInterface fun open(url: String) { act.openExternal(url) }
+    @JavascriptInterface fun setHomeAt(lat: Double, lng: Double) { runCatching { Prefs.homeLat = lat; Prefs.homeLng = lng } }
+    @JavascriptInterface fun open(url: String) { runCatching { act.openExternal(url) } }
     @JavascriptInterface fun map(lat: Double, lng: Double, name: String) {
         act.openExternal("geo:$lat,$lng?q=$lat,$lng(${android.net.Uri.encode(name)})")
     }
-    @JavascriptInterface fun permission(kind: String) { act.askPermission(kind) }
-    @JavascriptInterface fun importCsv(cb: String) { act.pickCsv(cb) }
+    @JavascriptInterface fun permission(kind: String) { runCatching { act.askPermission(kind) } }
+    @JavascriptInterface fun importCsv(cb: String) { runCatching { act.pickCsv(cb) } }
     /** Go Somewhere's priced Life list, so notifications can say what a spend could have been. */
-    @JavascriptInterface fun setLifeList(json: String) { Prefs.lifeList = json }
+    @JavascriptInterface fun setLifeList(json: String) { runCatching { Prefs.lifeList = json } }
 
-    @JavascriptInterface fun setLive(on: Boolean) { Prefs.liveOn = on; act.setLive(on) }
-    @JavascriptInterface fun setAiSort(on: Boolean) { Prefs.aiSortOn = on }
-    @JavascriptInterface fun movesOff() { Prefs.movesOn = false; Jobs.scheduleMoves(act) }
+    @JavascriptInterface fun setLive(on: Boolean) { runCatching { Prefs.liveOn = on; act.setLive(on) } }
+    @JavascriptInterface fun setAiSort(on: Boolean) { runCatching { Prefs.aiSortOn = on } }
+    @JavascriptInterface fun movesOff() { runCatching { Prefs.movesOn = false; Jobs.scheduleMoves(act) } }
 
     /** Long jobs: sync, coach, life, pitch, week, quickweek, nearby. */
     @JavascriptInterface fun run(job: String, cb: String, extra: String) {
-        io.launch {
+        io.launch(kotlinx.coroutines.CoroutineExceptionHandler { _, e -> act.callback(cb, JSONObject().put("ok", false).put("msg", e.message ?: "Something went wrong").toString()) }) {
             val res = JSONObject()
             try {
                 val msg = when (job) {
@@ -264,7 +276,7 @@ class Bridge(private val act: MainActivity) {
                     "coach" -> "${Ideas.coach()} challenges"
                     "life" -> "${Ideas.lifeIdeas(extra)} new ideas"
                     "pitch" -> "${Ideas.pitches()} new pitches"
-                    "week" -> { Ideas.week(extra); "New week planned" }
+                    "week" -> { if (Ideas.week(extra) > 0) "New week planned" else { Ideas.fallbackWeek(); "Quick week planned" } }
                     "quickweek" -> { Ideas.fallbackWeek(); "Quick week planned" }
                     "nearby" -> "${Nearby.refresh()} places found"
                     "autosetup" -> za.co.moneycoach.engine.AutoSetup.run(extra == "force")
@@ -272,7 +284,7 @@ class Bridge(private val act: MainActivity) {
                     else -> "Unknown job"
                 }
                 res.put("ok", true).put("msg", msg)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 res.put("ok", false).put("msg", e.message ?: e.javaClass.simpleName)
             }
             act.callback(cb, res.toString())

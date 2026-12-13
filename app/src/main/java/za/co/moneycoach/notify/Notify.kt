@@ -93,7 +93,7 @@ object Notify {
                 if (left < 0) "${pot.label} pot is ${r(-left)} over. This one comes out of your trip money."
                 else "${pot.label} pot: ${r(left)} left of ${r(pot.plan)} with ${v.daysLeft} days to salary."
             } else "Free money left this month: ${r(v.leftoverNow)}."
-            post(ctx, SPEND, (t.ts % 100000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text + couldHaveBeen(-t.amount), "money")
+            post(ctx, SPEND, 10_000 + (t.ts % 80_000).toInt(), "${cat.emoji} ${r(-t.amount)} at ${t.merchant}", text + couldHaveBeen(-t.amount), "money")
         }
     }
 

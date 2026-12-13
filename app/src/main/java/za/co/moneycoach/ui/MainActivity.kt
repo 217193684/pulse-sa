@@ -119,6 +119,12 @@ class MainActivity : ComponentActivity() {
 
         Bus.listener = { refresh() }
         za.co.moneycoach.sync.LiveService.start(this)
+        // Spend alerts, bill countdowns and "could have been" nudges all need this — ask once on first open.
+        if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED && !getSharedPreferences("mc", MODE_PRIVATE).getBoolean("asked_notif", false)) {
+            getSharedPreferences("mc", MODE_PRIVATE).edit().putBoolean("asked_notif", true).apply()
+            notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
