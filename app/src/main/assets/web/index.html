@@ -326,9 +326,18 @@ function eventIdeas() {
     const dd = pd(x.day); return { id: 'e' + x.id, name: `${x.title} (${DOW[dd.getDay()]} ${dShort(dd)})`, p: Math.round(+x.d.cost), line: x.d.why || x.d.where || '', cat: 'event', ev: true, emoji: x.d.emoji || '🎟', photo: x.d.photo || x.title, url: x.d.url };
   });
 }
+// Things that only happen in some months — never suggest snow in December.
+const SEASON = { matroos: [6, 7, 8], hermanus: [6, 7, 8, 9, 10, 11], namaqua: [8, 9], pool: [11, 12, 1, 2, 3] };
+function inSeason(x, d) {
+  const mo = (d || new Date()).getMonth() + 1;
+  if (SEASON[x.id]) return SEASON[x.id].includes(mo);
+  const t = ((x.name || '') + ' ' + (x.line || '')).toLowerCase(), summer = [11, 12, 1, 2, 3].includes(mo);
+  if (/\bsnow|ski(ing)?\b|winter only/.test(t)) return !summer;
+  return true;
+}
 function allBetter() {
   const gs = MC.gs;
-  return eventIdeas().concat(approvedIdeas(), gs ? gs.L.filter(x => x.p > 0 && x.cat !== 'abr') : []);
+  return eventIdeas().concat(approvedIdeas(), gs ? gs.L.filter(x => x.p > 0 && x.cat !== 'abr') : []).filter(x => inSeason(x));
 }
 function publishLife() {
   const gs = MC.gs;
@@ -935,7 +944,7 @@ function missingOut(d) {
 // =====================================================================
 function lifeListText() {
   if (!MC.gs) return '';
-  return MC.gs.L.filter(x => x.cat !== 'abr').slice(0, 60).map(x => `${x.name} R${x.p}`).join('; ');
+  return MC.gs.L.filter(x => x.cat !== 'abr' && inSeason(x)).slice(0, 60).map(x => `${x.name} R${x.p}`).join('; ');
 }
 const PRICE_CHIPS = [0, 10, 50, 150, 300, 500, 1000, 2500, 5000, 10000, 30000, 100000];
 function goNow(x, title) {
@@ -977,7 +986,7 @@ function bandOf(a) { return a <= 0 ? [0, 0] : [Math.floor(a * .65), Math.ceil(a 
 function renderPrice() {
   const d = MC.d, amt = MC.priceAmt == null ? 150 : MC.priceAmt, [lo, hi] = bandOf(amt);
   const mine = (d.cards.price || []).filter(c => c.day === String(amt) && c.status !== 'declined');
-  const gsList = MC.gs ? MC.gs.L.filter(x => x.cat !== 'abr' && (amt <= 0 ? x.p <= 0 : x.p >= lo && x.p <= hi)) : [];
+  const gsList = MC.gs ? MC.gs.L.filter(x => x.cat !== 'abr' && inSeason(x) && (amt <= 0 ? x.p <= 0 : x.p >= lo && x.p <= hi)) : [];
   const appr = approvedIdeas().filter(x => amt <= 0 ? false : x.p >= lo && x.p <= hi);
   let h = head(amt <= 0 ? 'Free things to do' : `Things around ${R(amt)}`, 'Your eyes everywhere · from free to R100k',
     amt <= 0 ? 'Costs nothing but getting there.' : `Everything between <b>${R(lo)}</b> and <b>${R(hi)}</b>, petrol included.`, ideaSegs('price'));
@@ -1267,7 +1276,7 @@ document.addEventListener('click', async e => {
     case 'pricegen': runJob('price', '', String(MC.priceAmt == null ? 150 : MC.priceAmt) + '|' + lifeListText()); break;
     case 'events': runJob('events'); break;
     case 'pamt': { const v = Math.max(0, Math.min(1000000, Math.round(+($('#pamt') || {}).value || 0))); MC.priceAmt = v; render(); break; }
-    case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
+    case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr' && inSeason(x)).map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
     case 'quickweek': runJob('quickweek'); break;
     case 'editgoal': goalEditor(); break;
     case 'leak2goal': case 'goalrm': case 'goalamt': {
