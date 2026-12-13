@@ -601,7 +601,14 @@ function goalSheet(line) {
     return `${cross ? `<div class="cross">⬇ Goal of ${R(line.budget)} used up here — everything below is leak</div>` : ''}<button class="tx ${overNow || line.budget <= 0 ? 'want' : ''}" data-tx="${t.id}"><span class="e">${c.emoji || '❓'}</span><span><span class="m">${esc(t.merchant)}</span><small>${dShort(new Date(t.ts))} · ${esc(c.label || '')} · total ${R(run)}</small></span><span class="a">${R(t.amount, 1)}</span></button>`; });
   const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const leak = line.budget > 0 ? Math.max(0, run - line.budget) : run;
-  openSheet(`<h2>${esc(line.emoji)} ${esc(line.label)}</h2>
+  MC.sheetLine = line;
+  const inGoal = line.budget > 0 || goalOf(MC.d).lines.some(g => g.key === line.key);
+  const move = inGoal
+    ? `<div class="ge" style="grid-template-columns:1fr 110px"><span>Goal amount</span><input class="f" id="glamt" type="number" inputmode="numeric" value="${Math.round(line.amount || line.budget)}"></div>
+       <div class="row" style="gap:8px"><button class="btn s g" data-act="goalamt">Save amount</button><button class="btn s o" data-act="goalrm">➖ Remove from my goal</button></div>`
+    : `<div class="ge" style="grid-template-columns:1fr 110px"><span>Plan for it each month</span><input class="f" id="glamt" type="number" inputmode="numeric" value="${Math.max(10, Math.ceil(run / 10) * 10)}"></div>
+       <button class="btn s g" data-act="leak2goal" style="width:100%">➕ Add to my goal — it's planned, not a leak</button>`;
+  openSheet(`<h2>${esc(line.emoji)} ${esc(line.label)}</h2>${move}
     <div class="trio"><div><small>Goal</small><b>${line.budget > 0 ? R(line.budget) : 'not in goal'}</b></div><div><small>Spent</small><b>${R(run)}</b></div><div><small>Leak</small><b class="${leak > 0 ? 'over' : 'ok'}">${R(leak)}</b></div></div>
     ${top.length ? `<h4>Where it went</h4>${top.map(([mm, v]) => `<div class="pl-row"><span>${esc(mm)}</span><small></small><small></small><em>${R(v)}</em></div>`).join('')}` : ''}
     <h4>Every spend</h4>${rows.join('') || '<p class="note">Nothing yet.</p>'}<p class="note">Tap a spend to move it if it's in the wrong place.</p>`);
@@ -799,6 +806,10 @@ function billsSection(d) {
     bounce = `<div class="card bounce"><span class="stamp">BOUNCE DAMAGE</span><h3>${R(B.bounceTotal)} lost to bounced payments</h3>
       <p class="note" style="margin-top:4px">${B.bounceCount} declined cards, unpaid stop orders and honouring fees since ${B.bounceSince ? dShort(pd(B.bounceSince)) : 'the start'} — money paid for nothing.</p>
       <div class="bm">${months.map(([k, v]) => `<div><span>${R(v)}</span><i style="height:${Math.max(4, v / mx * 70)}px"></i><small>${MON[+k.slice(5) - 1]}</small></div>`).join('')}</div>
+      <p class="note">Bars are calendar months (1st–31st).</p>
+      ${(() => { const m = d.month, fees = m.txns.filter(t => t.cat === 'bankfee' && t.amount < 0), all = -fees.reduce((a, t) => a + t.amount, 0),
+          bo = -fees.filter(t => /declin|unpaid|honour/i.test(t.merchant)).reduce((a, t) => a + t.amount, 0);
+          return all > 0 ? `<p style="margin:8px 0 0">This salary month: <b>${R(bo)}</b> of your <b>${R(all)}</b> bank fees were bounces. The other <b>${R(all - bo)}</b> is normal fees (monthly fee, card and payment fees).</p>` : ''; })()}
       <p style="margin:8px 0 0">That's <b>${R(B.bounceTotal / Math.max(1, months.length))}</b> a month — leave enough in ACHIEVAACC on salary day and this goes to zero.</p></div>`;
   }
   return h + bounce;
@@ -1259,6 +1270,15 @@ document.addEventListener('click', async e => {
     case 'week': runJob('week', '', MC.gs ? MC.gs.L.filter(x => x.p <= 300 && x.cat !== 'abr').map(x => `${x.name} R${x.p}`).join('; ') : ''); break;
     case 'quickweek': runJob('quickweek'); break;
     case 'editgoal': goalEditor(); break;
+    case 'leak2goal': case 'goalrm': case 'goalamt': {
+      const L = goalOf(MC.d).lines.map(l => ({ ...l })), line = MC.sheetLine, amt = Math.max(0, Math.round(+($('#glamt') || {}).value || 0));
+      let next = L;
+      if (a.dataset.act === 'leak2goal') next = L.concat([{ key: line.key || line.cats[0], label: line.label, emoji: line.emoji, cats: line.cats, amount: amt }]);
+      if (a.dataset.act === 'goalrm') next = L.filter(l => l.key !== line.key);
+      if (a.dataset.act === 'goalamt') next = L.map(l => l.key === line.key ? { ...l, amount: amt } : l);
+      const r = N.setGoal(JSON.stringify(next.map(l => ({ key: l.key, label: l.label, emoji: l.emoji, cats: l.cats, amount: Math.round(+l.amount || 0) }))));
+      toast(a.dataset.act === 'goalrm' ? `${line.label} is out of your goal — it counts as leak now` : a.dataset.act === 'leak2goal' ? `${line.label} added to your goal at ${R(amt)}` : r || 'Saved');
+      closeSheet(); MC.refresh(); break; }
     case 'savegoal': { const r = N.setGoal(JSON.stringify(MC.goalDraft.map(l => ({ key: l.key, label: l.label, emoji: l.emoji, cats: l.cats, amount: Math.round(+l.amount || 0) })))); toast(r || 'Goal saved'); closeSheet && closeSheet(); MC.refresh(); break; }
     case 'nearby': runJob('nearby'); break;
     case 'aisort': runJob('aisort'); break;
