@@ -24,7 +24,7 @@ object Claude {
     const val SONNET = "claude-sonnet-5-5"
 
     private val http = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
+        .connectTimeout(20, TimeUnit.SECONDS).readTimeout(240, TimeUnit.SECONDS).build()
 
     fun ready() = Prefs.claudeKey.isNotBlank() && Prefs.aiSpentZar() < Prefs.aiCapZar
 
@@ -33,7 +33,19 @@ object Claude {
         return "AI this month: R%.2f of R%.0f cap".format(Prefs.aiSpentZar(), Prefs.aiCapZar)
     }
 
-    suspend fun ask(model: String, system: String, user: String, maxTokens: Int = 2500): String = withContext(Dispatchers.IO) {
+    suspend fun ask(model: String, system: String, user: String, maxTokens: Int = 8000): String {
+        // Newer models think before they answer, and that thinking uses up max_tokens. Keep thinking low and leave plenty of room.
+        val first = runCatching { call(model, system, user, maxTokens, lowEffort = true) }
+        first.exceptionOrNull()?.let { e -> if (e.message?.contains("400") == true && e.message!!.contains("output_config|effort".toRegex())) return call(model, system, user, maxTokens, lowEffort = false) else throw e }
+        val txt = first.getOrThrow()
+        if (txt.isNotBlank()) return txt
+        // Nothing but thinking came back: one more try with double the room.
+        val again = call(model, system, user, maxTokens * 2, lowEffort = true)
+        if (again.isBlank()) throw Exception("Claude ran out of room before answering. Try again in a minute.")
+        return again
+    }
+
+    private suspend fun call(model: String, system: String, user: String, maxTokens: Int, lowEffort: Boolean): String = withContext(Dispatchers.IO) {
         if (Prefs.claudeKey.isBlank()) throw CapReached("Add your Claude API key in Settings first.")
         if (Prefs.aiSpentZar() >= Prefs.aiCapZar) throw CapReached("This month's AI cap of R%.0f is reached. Raise it in Settings or wait for next month.".format(Prefs.aiCapZar))
         val body = JSONObject()
@@ -41,6 +53,7 @@ object Claude {
             .put("max_tokens", maxTokens)
             .put("system", system)
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", user)))
+        if (lowEffort) body.put("output_config", JSONObject().put("effort", "low"))
         val req = Request.Builder().url("https://api.anthropic.com/v1/messages")
             .header("x-api-key", Prefs.claudeKey)
             .header("anthropic-version", "2023-06-01")
@@ -80,6 +93,7 @@ object Claude {
 
     fun jsonObject(text: String): JSONObject {
         val s = text.indexOf('{'); val e = text.lastIndexOf('}')
+        if (s < 0 || e <= s) throw Exception("Claude's answer came back in a shape the app couldn't read. Tap again for a fresh batch.")
         return JSONObject(text.substring(s, e + 1))
     }
 
