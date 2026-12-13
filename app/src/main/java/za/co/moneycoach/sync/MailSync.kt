@@ -156,6 +156,8 @@ object MailSync {
 
     fun toTxn(p: Parsed, ts: Long, key: String, raw: String, source: String): Txn {
         val date = p.date.ifBlank { Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate().toString() }
+        val tr = Prefs.trackedAccounts()
+        if (p.account.length == 4 && p.account !in tr) Prefs.accounts = (tr + p.account).joinToString(",")
         val own = za.co.moneycoach.parse.Importer.ownAccount(p.merchant.uppercase(), p.account)
         return Txn(ts = ts, date = date, amount = p.amount, account = p.account,
             merchant = if (own != null) za.co.moneycoach.parse.Importer.ownLabel(own, p.amount) else p.merchant, kind = p.kind,

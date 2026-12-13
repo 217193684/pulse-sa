@@ -40,7 +40,8 @@ object AutoSetup {
                 val latest = normal.lastOrNull() ?: pay.last()
                 Prefs.salary = Math.round(latest.amount).toDouble()
                 val days = normal.map { LocalDate.parse(it.date).dayOfMonth }.sorted()
-                Prefs.salaryDay = days[days.size / 2]
+                // Paydays only ever move earlier (weekends, holidays), so the real salary day is the latest one seen.
+                Prefs.salaryDay = days.last()
                 done += "salary R${Prefs.salary.toInt()} on the ${Prefs.salaryDay}th"
             }
         }

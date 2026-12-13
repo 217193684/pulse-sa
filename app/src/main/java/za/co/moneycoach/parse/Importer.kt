@@ -44,8 +44,16 @@ object Importer {
         return rows
     }
 
+    /** The statement's own account is your main account: make sure it's tracked, and first in the list. */
+    fun trackMain(acc: String) {
+        if (acc.length != 4) return
+        val t = za.co.moneycoach.data.Prefs.trackedAccounts()
+        if (t.firstOrNull() != acc) za.co.moneycoach.data.Prefs.accounts = (listOf(acc) + t.filter { it != acc }).joinToString(",")
+    }
+
     fun importRows(rows: List<Row>): Pair<Int, Int> {
         var added = 0
+        rows.groupingBy { it.account }.eachCount().maxByOrNull { it.value }?.key?.let { trackMain(it) }
         rows.forEachIndexed { i, r ->
             val desc = r.desc.uppercase()
             val next = rows.getOrNull(i + 1)?.desc?.uppercase() ?: ""

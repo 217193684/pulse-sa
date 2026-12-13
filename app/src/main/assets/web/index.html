@@ -83,6 +83,14 @@ nav.tb .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:
 .line .t span{flex:1}
 .line .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .over{color:var(--red)}
+.plan h4{margin:16px 0 6px;font:800 15px Archivo}
+.pl-row{display:grid;grid-template-columns:1fr 72px 72px 84px;gap:4px;align-items:baseline;width:100%;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+.pl-row small{text-align:right;color:var(--mut)}.pl-row em{font-style:normal;text-align:right;font-weight:700;font-size:13.5px}.pl-row em.ok{color:var(--ok)}
+.pl-row.hd{border:0;padding:0}.pl-row.tot{font-weight:800}.pl-row.tot b,.pl-row.goal b,.pl-row.big b{grid-column:2/5;text-align:right}
+.pl-row.big{font:800 20px Archivo;border:0}.pl-row.goal{font-weight:800;color:var(--ok);border:0}
+.pbar{margin:8px 0}.pbar small{color:var(--mut)}.pbar div{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}.pbar i{display:block;height:100%}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle}
+.verdict{margin-top:12px;padding:12px;border-radius:12px;display:grid;gap:4px}.verdict.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}.verdict.bad{background:color-mix(in srgb,var(--red) 18%,transparent)}
 svg.chart{width:100%;height:auto;display:block}
 svg.chart text{font:11px Inter;fill:var(--mut)}
 .chal{border-left:5px solid var(--amb)}
@@ -466,6 +474,46 @@ function weeksChart(weeks) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 
+// ---------- SALARY -> PLAN -> WHERE IT WENT (the heart of the app) ----------
+function planMath(m, isMonth) {
+  const sal = isMonth && m.landed >= m.salary * 0.5 ? m.landed : m.salary;
+  const plan = m.needs.filter(l => l.budget > 0);
+  const planTotal = plan.reduce((a, l) => a + l.budget, 0);
+  // Bills not paid yet are counted at their planned amount, so the number doesn't look rosy mid-month.
+  const needsProj = plan.reduce((a, l) => a + Math.max(l.budget, l.spent), 0);
+  const over = plan.filter(l => l.spent > l.budget * 1.02).map(l => ({ ...l, leak: l.spent - l.budget }));
+  const extras = [...m.wants, ...m.needs.filter(l => l.budget <= 0)].filter(l => l.spent > 0.5).map(l => ({ ...l, leak: l.spent })).sort((a, b) => b.leak - a.leak);
+  const extrasTotal = extras.reduce((a, l) => a + l.leak, 0);
+  const goalPlan = sal - planTotal, goalNow = sal - needsProj - extrasTotal;
+  return { sal, plan, planTotal, needsProj, over, extras, extrasTotal, goalPlan, goalNow, leak: goalPlan - goalNow };
+}
+
+function planCard(m, pm, isMonth, past) {
+  const W = 100, seg = (v, c, lbl) => v > 0 ? `<i style="width:${Math.max(0, Math.min(100, v / pm.sal * W))}%;background:${c}" title="${lbl}"></i>` : '';
+  const leftNow = Math.max(0, pm.goalNow);
+  let h = `<div class="sec"><h2>Salary → plan → where it went</h2><small>${isMonth ? 'this salary month' : 'these days'}</small></div><div class="card plan">
+    <div class="pl-row big"><span>💰 Salary</span><b>${R(pm.sal)}</b></div>
+    <p class="note">${m.landed >= m.salary * 0.5 ? 'Landed in your account.' : isMonth ? 'Expected on payday.' : 'Your salary, scaled to these days.'}</p>
+    <div class="pbar"><small>Your plan</small><div>${seg(pm.planTotal, '#8aa39a', 'needs')}${seg(pm.goalPlan, 'var(--ok)', 'goals')}</div></div>
+    <div class="pbar"><small>${past ? 'What happened' : 'Heading for'}</small><div>${seg(pm.needsProj, '#8aa39a', 'needs')}${seg(pm.extrasTotal, 'var(--red)', 'leak')}${seg(leftNow, 'var(--ok)', 'goals')}</div></div>
+    <p class="note"><span class="lg" style="background:#8aa39a"></span>Plan bills &nbsp;<span class="lg" style="background:var(--red)"></span>Leak &nbsp;<span class="lg" style="background:var(--ok)"></span>Trip & goals</p>
+    <h4>📋 Your plan</h4>
+    <div class="pl-row hd"><span></span><small>Plan</small><small>Actual</small><small></small></div>
+    ${pm.plan.map(l => { const o = l.spent - l.budget, paid = FIXED.has(l.key) && l.spent >= l.budget * .98;
+      return `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)}</span><small>${R(l.budget)}</small><small>${R(l.spent)}</small><em class="${o > l.budget * .02 ? 'over' : 'ok'}">${o > l.budget * .02 ? '+' + R(o) : paid ? '✓ paid' : l.spent > 0 ? R(-o) + ' left' : past ? '—' : 'to come'}</em></button>`; }).join('')}
+    <div class="pl-row tot"><span>Plan total</span><small>${R(pm.planTotal)}</small><small>${R(pm.plan.reduce((a, l) => a + l.spent, 0))}</small><small></small></div>
+    <div class="pl-row goal"><span>✈️ Left for trip & goals</span><b>${R(pm.goalPlan)}</b></div>
+    <h4 class="over">🕳️ The leak — not in your plan</h4>
+    ${pm.extras.length ? pm.extras.map(l => `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)}</span><small></small><small></small><em class="over">${R(l.leak)}</em></button>`).join('') : '<p class="note">Nothing outside your plan yet. 👌</p>'}
+    ${pm.over.map(l => `<button class="pl-row" data-bucket="${l.key}"><span>${l.emoji} ${esc(l.label)} <small>over plan</small></span><small></small><small></small><em class="over">${R(l.leak)}</em></button>`).join('')}
+    <div class="pl-row tot over"><span>Leak total</span><b>${R(Math.max(0, pm.leak))}</b></div>
+    <div class="verdict ${pm.goalNow >= pm.goalPlan * .9 ? 'good' : 'bad'}">
+      <b>${past ? 'Left for your trip & goals' : 'On track to have for your trip & goals'}: ${R(pm.goalNow)}</b>
+      <span>Plan said ${R(pm.goalPlan)}. ${pm.leak > 50 ? `The leak took <b>${R(pm.leak)}</b>${pm.extras[0] ? ` — biggest: ${esc(pm.extras[0].label)} ${R(pm.extras[0].leak)}` : ''}. Plug it for 3 months and that's <b>${R(pm.leak * 3)}</b> towards the trip.` : 'No leak worth mentioning — this is the plan working.'}</span>
+    </div></div>`;
+  return h;
+}
+
 function renderMoney() {
   const d = MC.d, m = d.month, P = d.prefs;
   const start = pd(m.start), end = pd(m.end); end.setDate(end.getDate() - 1);
@@ -479,13 +527,13 @@ function renderMoney() {
   const setupDone = m.salary > 0, past = !!MC.range && pd(MC.range.to).getTime() <= Date.now();
   const isMonth = m.daysTotal >= 26 && m.daysTotal <= 35;
   const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
-  let h = head(setupDone ? `<span class="big ${free < 0 ? 'neg' : ''}">${R(free)}</span>` : 'Finish setup first',
+  const pm = planMath(m, isMonth);
+  let h = head(setupDone ? `<span class="big ${pm.goalNow < 0 ? 'neg' : ''}">${R(pm.goalNow)}</span>` : 'Finish setup first',
     crest,
     !setupDone ? 'Import your statement and I\'ll work out your salary and budgets myself.'
-      : MC.range && !isMonth ? `left of a fair share of <b>${R(m.planned)}</b> for these ${m.daysTotal} days (budgets scaled to the days)`
-      : past ? `was left after needs, out of <b>${R(m.planned)}</b>` : `free after needs, out of <b>${R(m.planned)}</b> · ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'} to salary`,
+      : `${past ? 'was left' : 'on track'} for your trip & goals · plan said <b>${R(pm.goalPlan)}</b>${pm.leak > 50 ? ` · leak <b style="color:#ff8a78">${R(pm.leak)}</b>` : ''}${past ? '' : ` · ${m.daysLeft} day${m.daysLeft === 1 ? '' : 's'} to payday`}`,
     `<div class="verd">${(setupDone ? verd : []).map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
-     <div class="stats"><div><small>Safe per day</small><b>${R(m.perDay)}</b></div><div data-act="accounts" style="cursor:pointer"><small>All accounts ›</small><b>${(() => { const a = (d.accounts || []).filter(x => x.balance != null); return a.length ? R(a.reduce((t, x) => t + x.balance, 0)) : (m.balance == null ? '—' : R(m.balance)); })()}</b></div><div><small>Impulse so far</small><b style="color:#ff8a78">${R(m.wantsSpent)}</b></div></div>
+     <div class="stats"><div><small>Salary</small><b>${R(pm.sal)}</b></div><div data-act="accounts" style="cursor:pointer"><small>All accounts ›</small><b>${(() => { const a = (d.accounts || []).filter(x => x.balance != null); return a.length ? R(a.reduce((t, x) => t + x.balance, 0)) : (m.balance == null ? '—' : R(m.balance)); })()}</b></div><div><small>Leak</small><b style="color:#ff8a78">${R(Math.max(0, pm.leak))}</b></div></div>
      <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc((d.sync.msg || '').replace(/^LOGIN: /, '⚠ '))}</div>`);
   h += rangeBar(d) + '<div class="wrap">';
   const gmailOk = (d.sync.msg || '').startsWith('Synced'), loginErr = (d.sync.msg || '').startsWith('LOGIN:');
@@ -496,6 +544,8 @@ function renderMoney() {
       ${step(setupDone, '2. Budgets', 'Worked out from your history automatically once the statement is in.', '<button class="btn s g" data-act="autosetup-soft">Do it</button>')}
       ${step(gmailOk, '3. Sign in to Gmail', loginErr ? '<span class="over">' + esc(d.sync.msg.slice(7)) + '</span>' : 'So every new bank email lands here by itself.', '<button class="btn s g" data-act="settings">Sign in</button>')}</div>`;
   }
+
+  if (setupDone) h += planCard(m, pm, isMonth, past);
 
   // BILLS
   if (!MC.range) h += billsSection(d);

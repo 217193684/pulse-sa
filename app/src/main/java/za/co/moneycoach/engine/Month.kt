@@ -55,23 +55,23 @@ data class PastMonth(val start: LocalDate, val end: LocalDate, val income: Doubl
 object Month {
     val FIXED = setOf("rent", "insurance", "wifi", "tracker", "claude", "playstation")
 
+    /**
+     * Payday by the calendar: your salary day (25th), moved back to the Friday / last working day
+     * when it falls on a weekend or public holiday (25 Oct 2026 is a Sunday -> Fri 23 Oct; 25 Dec -> Thu 24 Dec).
+     */
+    fun payday(month: LocalDate): LocalDate {
+        var d = month.withDayOfMonth(minOf(Prefs.salaryDay, month.lengthOfMonth()))
+        while (Holidays.isOff(d)) d = d.minusDays(1)
+        return d
+    }
+
     /** Salary months back in time, for the "what you've been missing" picture. */
     fun history(maxMonths: Int = 8): List<PastMonth> {
         val all = Store.allTxns()
         if (all.isEmpty()) return emptyList()
-        val salary = Prefs.salary
         val first = dateOf(all.first().ts)
-        val starts = all.filter { it.category == "income" && salary > 0 && it.amount >= salary * 0.5 }
-            .map { LocalDate.parse(it.date) }.distinct().sorted().toMutableList()
-        // Fill months with no detected salary using the usual salary day.
-        var d = LocalDate.now()
-        val fill = ArrayList<LocalDate>()
-        for (i in 0 until maxMonths + 1) {
-            val s0 = d.withDayOfMonth(minOf(Prefs.salaryDay, d.lengthOfMonth()))
-            if (starts.none { kotlin.math.abs(it.toEpochDay() - s0.toEpochDay()) < 20 }) fill += s0
-            d = d.minusMonths(1)
-        }
-        val bounds = (starts + fill).filter { !it.isAfter(LocalDate.now()) }.distinct().sorted()
+        val bounds = (0..maxMonths + 1).map { payday(LocalDate.now().minusMonths(it.toLong())) }
+            .filter { !it.isAfter(LocalDate.now()) }.distinct().sorted()
         val out = ArrayList<PastMonth>()
         for (i in bounds.indices) {
             val s = bounds[i]; val e = bounds.getOrNull(i + 1) ?: period().second
@@ -93,18 +93,9 @@ object Month {
 
     /** The salary month: from the last salary that landed (or the usual salary day) to the next. */
     fun period(today: LocalDate = LocalDate.now()): Pair<LocalDate, LocalDate> {
-        val salary = Prefs.salary
-        val recent = Store.txnsBetween(startTs(today.minusDays(40)), startTs(today.plusDays(1)))
-            .filter { it.category == "income" && it.amount >= salary * 0.5 && salary > 0 }
-            .maxByOrNull { it.ts }
-        val start = recent?.let { LocalDate.parse(it.date) } ?: run {
-            val day = Prefs.salaryDay
-            var s = today.withDayOfMonth(minOf(day, today.lengthOfMonth()))
-            if (s.isAfter(today)) s = today.minusMonths(1).let { it.withDayOfMonth(minOf(day, it.lengthOfMonth())) }
-            s
-        }
-        val next = start.plusMonths(1).let { it.withDayOfMonth(minOf(Prefs.salaryDay, it.lengthOfMonth())) }
-        return start to if (next.isAfter(start.plusDays(20))) next else start.plusMonths(1)
+        var start = payday(today)
+        if (start.isAfter(today)) start = payday(today.minusMonths(1))
+        return start to payday(start.plusMonths(1).withDayOfMonth(1))
     }
 
     fun build(now: LocalDate = LocalDate.now(), range: Pair<LocalDate, LocalDate>? = null): MonthView {
@@ -128,7 +119,10 @@ object Month {
             .filter { it.budget > 0 || it.spent > 0 }
 
         val salary = Prefs.salary * factor
-        val landed = txns.filter { it.category == "income" }.sumOf { it.amount }
+        // Salary that lands a few days early (before a weekend or holiday) still belongs to this month.
+        val landed = Store.txnsBetween(startTs(start.minusDays(4)), startTs(end.minusDays(4)))
+            .filter { it.category == "income" && Prefs.salary > 0 && it.amount >= Prefs.salary * 0.5 }.sumOf { it.amount }
+            .let { if (it > 0) it else txns.filter { t -> t.category == "income" }.sumOf { t -> t.amount } }
         val needsBudget = needs.sumOf { it.budget }
         val needsSpent = needs.sumOf { it.spent }
         val wantsSpent = wants.sumOf { it.spent }
