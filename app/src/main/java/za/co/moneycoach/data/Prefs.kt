@@ -92,7 +92,7 @@ object Prefs {
         putDbl("ai_$m", aiSpentZar(m) + zar)
     }
 
-    /** Names you know your accounts by, e.g. {"6560":"ACHIEVAACC","5410":"PureSave"}. */
+    /** Names you know your accounts by, e.g. {"1111":"Main","2222":"Savings"}. */
     var accountNames: Map<String, String>
         get() = try { val o = JSONObject(str("acc_names", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
         set(v) = putStr("acc_names", JSONObject(v).toString())
@@ -100,7 +100,7 @@ object Prefs {
     var anchors: Map<String, String>
         get() = try { val o = JSONObject(str("anchors", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
         set(v) = putStr("anchors", JSONObject(v).toString())
-    /** Names a payment shows that really mean "my own account", e.g. {"S KHUMALO":"7558"} for your Capitec. */
+    /** Names a payment shows that really mean "my own account", e.g. {"MY NAME":"3333"} for your other bank. */
     var accountAliases: Map<String, String>
         get() = try { val o = JSONObject(str("acc_alias", "{}")); o.keys().asSequence().associateWith { o.getString(it) } } catch (e: Exception) { emptyMap() }
         set(v) = putStr("acc_alias", JSONObject(v).toString())
@@ -152,9 +152,9 @@ object Prefs {
 
     /**
      * Applies a setup block like:
-     * {"salary":19591,"salary_day":24,"accounts":"6560,5410","savings_account":"5410",
-     *  "budgets":{"rent":5500,...},"pots":{"trip":2500,...},"rules":[["FLAT 4","rent"]],
-     *  "about":"...","home_area":"Parow, Cape Town","leave_days":15,"petrol_price":22,"l100":7.5}
+     * {"salary":10000,"salary_day":25,"accounts":"1111,2222","savings_account":"2222",
+     *  "budgets":{"rent":3000,...},"pots":{"trip":1000,...},"rules":[["LANDLORD","rent"]],
+     *  "about":"...","home_area":"Cape Town","leave_days":15,"petrol_price":22,"l100":7.5}
      */
     fun applySetup(text: String): String {
         val o = JSONObject(text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim())

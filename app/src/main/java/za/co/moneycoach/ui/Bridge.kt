@@ -43,7 +43,7 @@ class Bridge(private val act: MainActivity) {
     private fun monthJson(m: MonthView): JSONObject = JSONObject()
         .put("start", m.start.toString()).put("end", m.end.toString()).put("today", m.today.toString())
         .put("dayN", m.dayN).put("daysTotal", m.daysTotal).put("daysLeft", m.daysLeft)
-        .put("salary", m.salary).put("landed", m.salaryLanded)
+        .put("salary", m.salary).put("landed", m.salaryLanded).put("full", m.full).put("salaryOn", m.salaryOn).put("waiting", m.waiting)
         .put("needs", lines(m.needs)).put("wants", lines(m.wants))
         .put("pots", JSONArray().apply {
             m.pots.forEach { put(JSONObject().put("key", it.key).put("label", it.label).put("emoji", it.emoji).put("plan", it.plan).put("used", it.used).put("saving", it.isSaving)) }
@@ -124,7 +124,7 @@ class Bridge(private val act: MainActivity) {
                     bp.bills.forEach { b ->
                         put(JSONObject().put("key", b.key).put("name", b.name).put("cat", b.category).put("amount", b.amount).put("day", b.day)
                             .put("manual", b.manual).put("lastPaid", b.lastPaid?.toString() ?: "").put("due", b.nextDue.toString())
-                            .put("paid", b.paidThisCycle).put("failures", b.failures).put("retries", b.retries))
+                            .put("paid", b.paidThisCycle).put("paidAmount", b.paidAmount).put("failFee", b.failFee).put("bounced", b.bounced?.toString() ?: "").put("failures", b.failures).put("retries", b.retries))
                     }
                 })
         }.getOrDefault(JSONObject().put("list", JSONArray())))
@@ -149,14 +149,14 @@ class Bridge(private val act: MainActivity) {
         val names = Prefs.accountNames; val anchors = Prefs.anchors
         val out = JSONArray()
         for (acc in Prefs.trackedAccounts()) {
-            val own = all.filter { it.account == acc && it.balance != null }.maxByOrNull { it.ts }
+            val own = Month.lastBalance(acc, all)
             val anchor = anchors[acc]?.split("|")?.let { p -> p.getOrNull(0)?.toDoubleOrNull()?.let { b -> b to (p.getOrNull(1)?.toLongOrNull() ?: 0L) } }
-            val base: Pair<Double, Long>? = listOfNotNull(own?.let { it.balance!! to it.ts }, anchor).maxByOrNull { it.second }
+            val base: Pair<Double, Long>? = listOfNotNull(own, anchor).maxByOrNull { it.second }
             val moved = all.filter { it.account != acc && it.merchant.contains("…$acc") && (base == null || it.ts > base.second) }.sumOf { -it.amount }
             val bal = base?.let { it.first + moved }
             out.put(JSONObject().put("acc", acc).put("name", names[acc] ?: "…$acc")
                 .put("balance", bal ?: JSONObject.NULL).put("asOf", base?.second ?: 0L)
-                .put("source", when { base == null -> "unknown"; own != null && base.second == own.ts -> "bank"; else -> "you" })
+                .put("source", when { base == null -> "unknown"; own != null && base.second == own.second -> "bank"; else -> "you" })
                 .put("moved", moved))
         }
         return out
@@ -204,6 +204,14 @@ class Bridge(private val act: MainActivity) {
         } else if (always) { Store.putRule(merchant, cat); Store.recategorizeMerchant(merchant, cat) }
         }
     }
+
+    /** "This one is my salary": the month starts on the day this money landed. */
+    @JavascriptInterface fun markSalary(id: Long): String = try {
+        val t = Store.allTxns().first { it.id == id }
+        Store.setCategoryNote(id, "income", Month.SALARY_NOTE)
+        Prefs.salary = Math.round(t.amount).toDouble()
+        "Got it. Your month starts on ${t.date}."
+    } catch (e: Exception) { "Couldn't save that: ${e.message}" }
 
     @JavascriptInterface fun addCash(amount: Double, what: String, cat: String) {
         runCatching {

@@ -75,9 +75,25 @@ object Store {
         r.rawQuery("SELECT 1 FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND (account=? OR account='') AND ts>=? AND ts<? LIMIT 1",
             arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { it.moveToFirst() }
 
-    fun hasImportRow(amount: Double, balance: Double, account: String): Boolean =
-        r.rawQuery("SELECT 1 FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND ABS(balance-?)<0.005 AND account=? LIMIT 1",
-            arrayOf(amount.toString(), balance.toString(), account)).use { it.moveToFirst() }
+    fun importsLike(amount: Double, account: String, fromTs: Long, toTs: Long): List<Txn> =
+        r.rawQuery("SELECT * FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND account=? AND ts>=? AND ts<? ORDER BY ts",
+            arrayOf(amount.toString(), account, fromTs.toString(), toTs.toString())).use { c -> readTxns(c) }
+
+    fun countSameRow(amount: Double, account: String, date: String, raw: String): Int =
+        r.rawQuery("SELECT COUNT(*) FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND account=? AND date=? AND raw=?",
+            arrayOf(amount.toString(), account, date, raw)).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
+    fun redate(amount: Double, balance: Double, account: String, date: String, ts: Long) {
+        w.update("txns", ContentValues().apply { put("date", date); put("ts", ts) },
+            "source='import' AND ABS(amount-?)<0.005 AND ABS(balance-?)<0.005 AND account=? AND date<>?",
+            arrayOf(amount.toString(), balance.toString(), account, date))
+    }
+
+    fun fixTs(id: Long, ts: Long) { w.update("txns", ContentValues().apply { put("ts", ts) }, "id=?", arrayOf(id.toString())) }
+
+    fun countImportRow(amount: Double, balance: Double, account: String): Int =
+        r.rawQuery("SELECT COUNT(*) FROM txns WHERE source='import' AND ABS(amount-?)<0.005 AND ABS(balance-?)<0.005 AND account=?",
+            arrayOf(amount.toString(), balance.toString(), account)).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
 
     fun setCategoryNote(id: Long, cat: String, note: String) {
         w.update("txns", ContentValues().apply { put("category", cat); put("note", note.take(300)) }, "id=?", arrayOf(id.toString()))
@@ -117,7 +133,7 @@ object Store {
     // ---------- merchant rules learned from you ----------
     fun removeRule(pattern: String) { w.delete("rules", "pattern=?", arrayOf(pattern.uppercase())) }
 
-    /** Longest pattern first, so "SIPHESIHLE ZULU KHUMALO" beats "KHUMALO". */
+    /** Longest pattern first, so a full name beats a surname. */
     fun rules(): List<Pair<String, String>> =
         r.rawQuery("SELECT pattern, category FROM rules ORDER BY LENGTH(pattern) DESC", null).use { c ->
             val out = ArrayList<Pair<String, String>>()

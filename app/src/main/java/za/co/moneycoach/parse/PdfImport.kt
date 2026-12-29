@@ -56,7 +56,7 @@ object PdfImport {
                 // "5222*2101 25 JUN CHEQUE CARD PURCHASE"
                 runCatching { LocalDate.parse("${d.groupValues[1]} ${d.groupValues[2].lowercase().replaceFirstChar { it.uppercase() }} ${posted.year % 100}", FMT) }.getOrNull()
                     ?.let { if (it.isAfter(posted)) it.minusYears(1) else it }
-            })?.takeIf { !it.isAfter(posted) && it.isAfter(posted.minusDays(8)) }
+            })?.takeIf { !it.isAfter(posted) && it.isAfter(posted.minusDays(16)) }
             out += Importer.Row(shopDate ?: posted, desc, amt, bal, acc)
         }
         if (out.isEmpty()) throw Exception("I couldn't find any transactions in that PDF.")

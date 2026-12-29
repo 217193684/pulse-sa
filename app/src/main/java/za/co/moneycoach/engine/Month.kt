@@ -43,6 +43,9 @@ data class MonthView(
     val gaps: List<Gap>,
     val challenges: List<Challenge>,
     val savedThisMonth: Double,
+    val full: Boolean = false,          // one whole salary month (not a week or a custom range)
+    val salaryOn: String = "",          // the day the salary that started this month landed
+    val waiting: Boolean = false,       // payday has passed and the salary isn't in yet
 ) {
     val dayN get() = (today.toEpochDay() - start.toEpochDay() + 1).toInt()
     val daysTotal get() = (end.toEpochDay() - start.toEpochDay()).toInt()
@@ -70,11 +73,9 @@ object Month {
         val all = Store.allTxns()
         if (all.isEmpty()) return emptyList()
         val first = dateOf(all.first().ts)
-        val bounds = (0..maxMonths + 1).map { payday(LocalDate.now().minusMonths(it.toLong())) }
-            .filter { !it.isAfter(LocalDate.now()) }.distinct().sorted()
         val out = ArrayList<PastMonth>()
-        for (i in bounds.indices) {
-            val s = bounds[i]; val e = bounds.getOrNull(i + 1) ?: period().second
+        for (c in cycles()) {
+            val s = c.start; val e = c.end
             if (e.isBefore(first)) continue
             val tx = all.filter { it.ts >= startTs(s) && it.ts < startTs(e) }
             if (tx.isEmpty()) continue
@@ -91,20 +92,64 @@ object Month {
     fun startTs(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli()
     fun dateOf(ts: Long): LocalDate = Instant.ofEpochMilli(ts).atZone(zone).toLocalDate()
 
-    /** The salary month: from the last salary that landed (or the usual salary day) to the next. */
-    fun period(today: LocalDate = LocalDate.now()): Pair<LocalDate, LocalDate> {
-        var start = payday(today)
-        if (start.isAfter(today)) start = payday(today.minusMonths(1))
-        return start to payday(start.plusMonths(1).withDayOfMonth(1))
+    // ---------- the salary month starts the day your own salary lands ----------
+    const val SALARY_NOTE = "You: my salary"
+    /** How long after the usual payday we wait for the money before starting the month by the calendar. */
+    private const val WAIT_DAYS = 10L
+    private val SAYS_SALARY = Regex("SALARY|PAYROLL|WAGES")
+
+    data class Cycle(val start: LocalDate, val end: LocalDate, val salary: Txn?, val waiting: Boolean)
+
+    /** Your own salary: about the usual amount. A once-off payout, a refund or money from a friend is not a new month. */
+    fun isSalary(t: Txn): Boolean {
+        if (t.amount <= 0) return false
+        if (t.note == SALARY_NOTE) return true
+        val s = Prefs.salary
+        if (s <= 0 || t.category != "income") return false
+        val says = SAYS_SALARY.containsMatchIn((t.raw + " " + t.merchant).uppercase())
+        return if (says) t.amount in s * 0.5..s * 2.5 else t.amount in s * 0.8..s * 1.3
     }
 
+    /** Every salary month we have, oldest first; the last one is the month you are in now. */
+    fun cycles(today: LocalDate = LocalDate.now()): List<Cycle> {
+        val all = Store.allTxns()
+        val sal = all.filter { isSalary(it) }
+        val first = minOf(all.firstOrNull()?.let { LocalDate.parse(it.date) } ?: today, today)
+        val months = generateSequence(first.withDayOfMonth(1).minusMonths(2)) { it.plusMonths(1) }
+            .takeWhile { !it.isAfter(today.withDayOfMonth(1).plusMonths(2)) }.toList()
+        fun gap(m: LocalDate, d: LocalDate) = abs(payday(m).toEpochDay() - d.toEpochDay())
+        val landed = HashMap<LocalDate, Txn>()
+        for (t in sal.sortedBy { it.ts }) {
+            val d = LocalDate.parse(t.date)
+            val m = months.minByOrNull { gap(it, d) } ?: continue
+            val marked = t.note == SALARY_NOTE
+            if (!marked && gap(m, d) > 12) continue
+            if (m !in landed || (marked && landed[m]!!.note != SALARY_NOTE)) landed[m] = t
+        }
+        data class Bound(val at: LocalDate, val t: Txn?)
+        val bounds = months.map { m -> landed[m]?.let { Bound(LocalDate.parse(it.date), it) } ?: Bound(payday(m), null) }
+            .sortedBy { it.at }.distinctBy { it.at }
+        var cur = bounds.indexOfLast { !it.at.isAfter(today) }.coerceAtLeast(0)
+        // Payday has come but the money hasn't: stay in the old month until it lands.
+        val waiting = cur > 0 && sal.isNotEmpty() && bounds[cur].t == null && today.isBefore(bounds[cur].at.plusDays(WAIT_DAYS))
+        if (waiting) cur--
+        return (0..cur).map { i ->
+            Cycle(bounds[i].at, if (i == cur && waiting) today.plusDays(1) else bounds[i + 1].at, bounds[i].t, i == cur && waiting)
+        }
+    }
+
+    /** The salary month: from the day your salary landed to the next payday. */
+    fun period(today: LocalDate = LocalDate.now()): Pair<LocalDate, LocalDate> = cycles(today).last().let { it.start to it.end }
+
     fun build(now: LocalDate = LocalDate.now(), range: Pair<LocalDate, LocalDate>? = null): MonthView {
-        val (start, end) = range ?: period(now)
+        val all = cycles(now)
+        val cycle = if (range == null) all.last() else all.firstOrNull { it.start == range.first && it.end == range.second }
+        val (start, end) = range ?: (cycle!!.start to cycle.end)
         val today = if (now.isBefore(end)) now else end.minusDays(1)
         val txns = Store.txnsBetween(startTs(start), startTs(end))
         // For a week or any custom range, budgets are scaled to the number of days.
         val days = (end.toEpochDay() - start.toEpochDay()).toDouble()
-        val factor = if (range != null && (days < 26 || days > 35)) days / 30.44 else 1.0
+        val factor = if (cycle == null && (days < 26 || days > 35)) days / 30.44 else 1.0
         val paidIn = txns.filter { it.amount < 0 }.map { it.category }.toSet()
         val budgets = Prefs.budgets.mapValues { (k, v) -> if (k in FIXED && k in paidIn) v else v * factor }
         val spentBy = txns.filter { it.amount < 0 }.groupBy { it.category }.mapValues { e -> e.value.sumOf { -it.amount } }
@@ -119,9 +164,7 @@ object Month {
             .filter { it.budget > 0 || it.spent > 0 }
 
         val salary = Prefs.salary * factor
-        // Salary that lands a few days early (before a weekend or holiday) still belongs to this month.
-        val landed = Store.txnsBetween(startTs(start.minusDays(4)), startTs(end.minusDays(4)))
-            .filter { it.category == "income" && Prefs.salary > 0 && it.amount >= Prefs.salary * 0.5 }.sumOf { it.amount }
+        val landed = txns.filter { isSalary(it) }.sumOf { it.amount }
             .let { if (it > 0) it else txns.filter { t -> t.category == "income" }.sumOf { t -> t.amount } }
         val needsBudget = needs.sumOf { it.budget }
         val needsSpent = needs.sumOf { it.spent }
@@ -141,16 +184,25 @@ object Month {
 
         val withBal = txns.filter { it.balance != null }
         val primary = withBal.groupBy { it.account }.maxByOrNull { it.value.size }?.key ?: ""
-        val latest = Store.allTxns().filter { it.balance != null && (primary.isEmpty() || it.account == primary) }.maxByOrNull { it.ts }
+        val latest = lastBalance(primary.ifEmpty { Prefs.trackedAccounts().firstOrNull() ?: "" })
         val series = withBal.filter { it.account == primary }.map { it.ts to it.balance!! }
 
         val view = MonthView(
             start, end, today, salary, landed, needs, wants, pots, needsBudget, needsSpent, wantsSpent,
-            planned, leftoverNow, 0.0, latest?.balance, latest?.account ?: "", series,
+            planned, leftoverNow, 0.0, latest?.first, primary, series,
             txns.sortedByDescending { it.ts }, gaps(txns), emptyList(), savedThisMonth,
+            full = cycle != null, salaryOn = cycle?.salary?.date ?: "", waiting = cycle?.waiting ?: false,
         )
         val freePerDay = max(0.0, leftoverNow - pots.filter { it.isSaving }.sumOf { max(0.0, it.plan - it.used) }) / view.daysLeft
         return view.copy(freePerDay = freePerDay, challenges = challenges(view, txns))
+    }
+
+    /** The newest balance the bank told us for an account: the last alert, or the closing line of your last statement. */
+    fun lastBalance(acc: String, all: List<Txn> = Store.allTxns()): Pair<Double, Long>? {
+        val closing = Prefs.raw("closing_$acc").split("|").let { p -> p.getOrNull(0)?.toDoubleOrNull()?.let { it to (p.getOrNull(1)?.toLongOrNull() ?: 0L) } }
+        // Statement rows sit on the day you spent, not the order the bank cleared them, so only the closing line is the balance.
+        val row = all.filter { it.account == acc && it.balance != null && (closing == null || it.source != "import") }.maxByOrNull { it.ts }?.let { it.balance!! to it.ts }
+        return listOfNotNull(closing, row).maxByOrNull { it.second }
     }
 
     /** Uses the balance in each alert to spot money that moved without an alert (fees, debit orders...). */
@@ -160,6 +212,7 @@ object Month {
             val s = list.sortedBy { it.ts }
             for (i in 1 until s.size) {
                 val a = s[i - 1]; val b = s[i]
+                if (a.source == "import" || b.source == "import") continue   // the statement has everything, just in clearing order
                 val diff = b.balance!! - (a.balance!! + b.amount)
                 if (abs(diff) >= 1.0) out += Gap(acc, a.ts, b.ts, diff)
             }

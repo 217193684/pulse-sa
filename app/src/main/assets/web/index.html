@@ -220,6 +220,21 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-to
 .trend b{font:800 18px Archivo}
 .trend.good{background:color-mix(in srgb,var(--ok) 16%,transparent)}.trend.good>b{color:var(--ok)}
 .trend.bad{background:color-mix(in srgb,var(--red) 16%,transparent)}.trend.bad>b{color:var(--red)}
+.hl{display:block;font:600 15px Inter,sans-serif;letter-spacing:0;color:#d7e4dc;margin-bottom:4px}
+.dstrip{margin:14px -16px 0;padding:2px 16px}
+.dbtn{flex:none;min-width:58px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;padding:7px 8px;display:grid;justify-items:center;gap:1px}
+.dbtn small{font-size:12px;color:#d7e4dc;white-space:nowrap}.dbtn b{font:800 19px Archivo}
+.dbtn.on{background:var(--gold);color:#1d1606}.dbtn.on small{color:#1d1606}
+.stats b.neg{color:#ff8a78}
+.dor{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dor:last-child{border-bottom:0}
+.dor .mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px dashed var(--mut)}
+.dor.done .mk{background:var(--ok);border:0;color:#fff}.dor.bad .mk{background:var(--red);border:0;color:#fff}
+.dor small{display:block;color:var(--mut);font-size:13px}.dor.bad small{color:light-dark(#a82513,#ffb4a6)}
+.dor .da{white-space:nowrap;font-variant-numeric:tabular-nums}.dor.done .da{color:var(--mut)}
+.dos .lbl:first-child{margin-top:0}
+.mtot{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.mtot b{font:800 26px Archivo;white-space:nowrap}
+.dh2{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
 <body>
@@ -298,8 +313,10 @@ MC.back = () => {
   if (MC.tab === 'set') { go(MC.prev || 'money'); return true; }
   if (MC.tab === 'go') { try { const w = $('#go').contentWindow; const sh = w.document.getElementById('sheet'); if (sh && sh.classList.contains('open')) { w.history.back(); return true; } } catch (e) {} }
   if (MC.tab !== 'money') { go('money'); return true; }
+  if (MC.deep || MC.range) { front(); return true; }
   return false;
 };
+function front() { MC.deep = false; MC.day = null; setRange(null); }
 window.MC_gsReady = gs => {
   MC.gs = gs;
   publishLife();
@@ -477,7 +494,7 @@ function render() {
   else if (t === 'ideas') renderIdeas();
   else if (t === 'week') renderWeek();
   else if (t === 'set') renderSettings();
-  if (v) { v.scrollTop = keep; paintPhotos(v); const on = v.querySelector('.rbar .ch.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  if (v) { v.scrollTop = keep; paintPhotos(v); const on = v.querySelector('.rbar .ch.on, .dbtn.on'); if (on) { const p = on.parentElement; p.scrollLeft = on.offsetLeft - p.offsetLeft - (p.clientWidth - on.offsetWidth) / 2; } }
 }
 
 // =====================================================================
@@ -675,8 +692,87 @@ function drawGoalEditor() {
     <button class="btn g" style="width:100%;margin-top:12px" data-act="savegoal">Save my goal</button>`);
 }
 
+// =====================================================================
+// FRONT SCREEN: today, debit orders, this month. Everything else is one tap behind it (MC.deep).
+// =====================================================================
+const isSpend = t => { const k = (CAT[t.cat] || {}).kind; return k === 'NEED' || k === 'WANT' || !k; };
+const sumSpend = l => Math.max(0, Math.round(l.filter(isSpend).reduce((a, t) => a - t.amount, 0) * 100) / 100);
+const plusDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
+const daysTo = s => Math.round((pd(s) - pd(iso(new Date()))) / 864e5);
+const dayName = s => { const n = -daysTo(s); return n === 0 ? 'today' : n === 1 ? 'yesterday' : DOW[pd(s).getDay()] + ' ' + dShort(pd(s)); };
+// "SMC*QUICKE CAPE TOWN" -> "Quicke"
+function shopName(t) {
+  if (/UNPAID STOP ORDER/i.test(t.merchant)) return 'Failed stop order fee';
+  let s = String(t.merchant || '').replace(/^(YOCO|AP|SMC|DL|S2S|IK|PAYPAL|SQ)\s*\*\s*/i, '').replace(/\s+(CAPE TOWN|LONDON|ZAF|GBR)\b.*$/i, '').replace(/\bDEBICHECK.*$/i, '').replace(/\d{2}[A-Z]{3}\d*.*$/, '').replace(/\d{6,}\w*/g, '').replace(/\s+(SB|SU|S)$/i, '').trim();
+  s = s || String(t.merchant || 'Spend');
+  return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s*&-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s;
+}
+function spendRows(list) {
+  // Small bank fees are one line, so they don't bury the real spends.
+  const fees = list.filter(t => t.cat === 'bankfee' && t.amount < 0 && t.amount > -60), rest = list.filter(t => !fees.includes(t));
+  let h = rest.map(t => { const c = CAT[t.cat] || { emoji: '❓', label: 'Not sorted' };
+    return `<button class="tx" data-tx="${t.id}"><span class="e">${c.emoji}</span><span><span class="m">${esc(shopName(t))}</span><small>${t.amount > 0 ? 'money back · ' : ''}${esc(c.label)}</small></span><span class="a ${t.amount > 0 ? 'in' : ''}">${t.amount > 0 ? '+' : ''}${R(Math.abs(t.amount), 1)}</span></button>`; }).join('');
+  if (fees.length) h += `<button class="tx" data-fees="${fees[0].date}"><span class="e">🏦</span><span><span class="m">Bank fees</span><small>${fees.length} small fee${fees.length > 1 ? 's' : ''}</small></span><span class="a">${R(-fees.reduce((a, t) => a + t.amount, 0), 1)}</span></button>`;
+  return h;
+}
+function debitOrders(d) {
+  const m = d.month, B = (d.bills || {}).list || [], real = B.filter(b => b.amount > 0), failing = B.filter(b => !(b.amount > 0) && b.failures);
+  const now = real.filter(b => b.paid || b.due < m.end || b.bounced);
+  const todo = now.filter(b => !b.paid).sort((a, b) => (b.bounced ? 1 : 0) - (a.bounced ? 1 : 0) || a.due.localeCompare(b.due)), paid = now.filter(b => b.paid).sort((a, b) => a.lastPaid.localeCompare(b.lastPaid));
+  return { now, todo, paid, failing, left: todo.reduce((a, b) => a + b.amount, 0) };
+}
+function debitCard(d) {
+  const O = debitOrders(d); if (!O.now.length && !O.failing.length) return '';
+  const row = (b, cls, mark, line, amt) => `<div class="dor ${cls}"><span class="mk">${mark}</span><span class="dt"><b>${esc(b.name)}</b><small>${line}</small></span><b class="da">${amt}</b></div>`;
+  const when = b => { const n = daysTo(b.due), x = dShort(pd(b.due)); return n < -2 ? `usually goes off by ${x}, not seen yet` : n < 0 ? `due ${x}, not seen yet` : n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : `due ${x}, in ${n} days`; };
+  return `<div class="sec"><h2>Debit orders</h2><small>${O.paid.length} of ${O.now.length} paid</small></div><div class="card dos">
+    ${O.todo.length ? `<div class="lbl">Still to pay · ${R(O.left)}</div>` : '<p class="note" style="margin:0 0 6px">Everything is paid for this month.</p>'}
+    ${O.todo.map(b => b.bounced ? row(b, 'bad', '!', `sent back ${dShort(pd(b.bounced))}, not enough money. Still unpaid`, R(b.amount)) : row(b, 'wait', '', when(b), R(b.amount))).join('')}
+    ${O.paid.length ? '<div class="lbl">Paid</div>' : ''}${O.paid.map(b => row(b, 'done', '✓', 'paid ' + dShort(pd(b.lastPaid)), R(b.paidAmount || b.amount))).join('')}
+    ${O.failing.map(b => row(b, 'bad', '!', `fails every month and the bank charges ${R(b.failFee)} each time. Cancel it in the bank app if you don't need it`, R(b.failFee) + ' fee')).join('')}</div>`;
+}
+function unclearCard(m, max) {
+  const unclear = m.txns.filter(t => t.cat === 'other' && t.amount < 0); if (!unclear.length) return '';
+  return `<div class="card unc"><h3>❓ What ${unclear.length > 1 ? 'were these ' + unclear.length : 'was this'}? · ${R(unclear.reduce((a, t) => a - t.amount, 0))}</h3>
+    ${unclear.slice(0, max).map(t => `<div class="uq"><div class="row" style="justify-content:space-between"><b>${esc(shopName(t))}</b><b>${R(-t.amount, 1)}</b></div><small class="note">${dayName(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</small><div class="hs">${['groceries', 'takeaways', 'treats', 'fun', 'shopping', 'petrol', 'people', 'care', 'cash', 'transfer'].map(k => `<button class="ch" data-quick="${t.id}" data-cat="${k}" data-m="${esc(t.merchant)}">${CAT[k].emoji} ${esc(CAT[k].label)}</button>`).join('')}</div></div>`).join('')}
+    ${unclear.length > max ? `<p class="note">${unclear.length - max} more after these.</p>` : ''}</div>`;
+}
+function renderHome() {
+  const d = MC.d, m = d.month, past = !!MC.range, todayS = iso(new Date()), lastDay = plusDays(m.end, -1), last = past || lastDay < todayS ? lastDay : todayS;
+  if (!MC.day || MC.day < m.start || MC.day > last) MC.day = last;
+  const day = MC.day, spends = m.txns.filter(isSpend), by = {};
+  spends.forEach(t => (by[t.date] = by[t.date] || []).push(t));
+  const total = sumSpend(spends), O = debitOrders(d), dayTotal = sumSpend(by[day] || []);
+  const days = []; for (let k = m.start; k <= last && days.length < 80; k = plusDays(k, 1)) days.push(k);
+  const toPay = Math.max(0, daysTo(m.end)), left = (m.landed || m.salary) - total - O.left;
+  const moved = m.txns.filter(t => t.date === day && (CAT[t.cat] || {}).kind === 'MOVE');
+  const crest = past ? `${dShort(pd(m.start))} – ${dShort(pd(lastDay))}` : m.salaryOn ? `Salary landed ${dShort(pd(m.salaryOn))} · day ${m.dayN}` : `Since ${dShort(pd(m.start))} · day ${m.dayN}`;
+  let h = head(`<small class="hl">Spent ${dayName(day)}</small><span class="big">${R(dayTotal)}</span>`, crest, '',
+    `<div class="dstrip hs">${days.map(k => `<button class="dbtn ${k === day ? 'on' : ''}" data-day="${k}"><small>${k === todayS ? 'Today' : DOW[pd(k).getDay()]}</small><b>${pd(k).getDate()}</b><small>${by[k] ? R(sumSpend(by[k])) : '–'}</small></button>`).join('')}</div>
+     <div class="stats"><div><small>${past ? 'Spent' : 'This month'}</small><b>${R(total)}</b></div>${past ? `<div><small>Salary</small><b>${R(m.landed)}</b></div><div><small>${m.landed - total < 0 ? 'Over by' : 'Not spent'}</small><b>${R(Math.abs(m.landed - total))}</b></div>` : `<div><small>Still to pay</small><b>${R(O.left)}</b></div><div><small>${left < 0 ? 'Over by' : 'Salary left'}</small><b class="${left < 0 ? 'neg' : ''}">${R(Math.abs(left))}</b></div>`}</div>
+     <div class="syncline">${past ? 'An older month. Nothing here is lost.' : m.waiting ? 'Payday has passed. Your new month starts when your salary lands.' : `${toPay} day${toPay === 1 ? '' : 's'} to payday, about ${dShort(pd(m.end))}`}</div>`);
+  h += '<div class="wrap">';
+  if (past) h += `<button class="btn s o" data-act="thismonth" style="margin-top:12px">‹ Back to this month</button>`;
+  const msg = d.sync.msg || '';
+  if (!past && (msg.startsWith('LOGIN:') || !d.prefs.hasPass)) h += `<div class="card short"><h3>I can't read your bank emails</h3><p>New spends won't show until you sign in to Gmail again.</p><button class="btn s g" data-act="settings">Sign in</button></div>`;
+  const prev = (d.history || []).filter(x => x.end <= m.start).pop();
+  if (!past && m.salaryOn && m.dayN <= 3) h += `<div class="card keep"><h3>Fresh start</h3><p>Your salary landed: <b>${R(m.landed)}</b>. This month counts from zero.${prev ? ` Last month you spent ${R(prev.needs + prev.wants)}. It's saved below.` : ''}</p></div>`;
+  h += `<div class="sec"><h2>${past ? DOW[pd(day).getDay()] + ' ' + dShort(pd(day)) : dayName(day).replace(/^./, c => c.toUpperCase())}</h2><small>${R(dayTotal, 1)}</small></div><div class="card">${by[day] ? spendRows(by[day]) : '<p class="note" style="margin:0">Nothing spent.</p>'}
+    ${moved.length ? `<p class="note">${moved.length} move${moved.length > 1 ? 's' : ''} between your own accounts, not counted as spending.</p>` : ''}
+    ${past ? '' : '<button class="btn s o" data-act="cash" style="margin-top:10px">+ Add a cash spend</button>'}</div>`;
+  if (!past) h += debitCard(d);
+  h += unclearCard(m, 3);
+  h += `<div class="sec"><h2>${past ? 'The whole month' : 'This month'}</h2><small>since ${dShort(pd(m.start))}</small></div><div class="card"><div class="mtot"><span>Total spent</span><b>${R(total, 1)}</b></div>
+    ${Object.keys(by).sort().reverse().map(k => `<div class="dayh dh2"><span>${DOW[pd(k).getDay()]} ${dShort(pd(k))}</span><span>${R(sumSpend(by[k]), 1)}</span></div>${spendRows(by[k])}`).join('') || '<p class="note">Nothing yet.</p>'}</div>`;
+  const old = (d.history || []).filter(x => x.end <= (d.curStart || m.start) && x.start !== (MC.range || {}).from).reverse().slice(0, 6);
+  if (old.length) h += `<div class="sec"><h2>Older months</h2></div><div class="card accs">${old.map(x => `<button class="acc" data-old="${x.start}|${x.end}"><span class="an">${dShort(pd(x.start))} – ${dShort(pd(plusDays(x.end, -1)))}<small>${x.complete ? '' : 'part of the month'}</small></span><b>${R(x.needs + x.wants)}</b></button>`).join('')}</div>`;
+  h += `<button class="btn o" data-act="deep" style="width:100%;margin-top:18px">Everything else ›</button><p class="note" style="text-align:center">Goal budget, accounts, week by week, coach</p></div>`;
+  $('#v-money').innerHTML = h;
+}
+
 function renderMoney() {
   const d = MC.d, m = d.month, P = d.prefs;
+  if (!MC.deep && m.salary > 0 && d.hasTxns && m.full) return renderHome();
   const start = pd(m.start), end = pd(m.end); end.setDate(end.getDate() - 1);
   const wantsCats = new Set(d.cats.filter(c => c.kind === 'WANT').map(c => c.key));
   const needCats = new Set(d.cats.filter(c => c.kind === 'NEED').map(c => c.key));
@@ -686,7 +782,7 @@ function renderMoney() {
   const live = d.live || {};
 
   const setupDone = m.salary > 0, past = !!MC.range && pd(MC.range.to).getTime() <= Date.now();
-  const isMonth = m.daysTotal >= 26 && m.daysTotal <= 35;
+  const isMonth = m.full || (m.daysTotal >= 26 && m.daysTotal <= 35);
   const crest = MC.range ? `Viewing ${dShort(start)} – ${dShort(end)}${past ? '' : ' · day ' + m.dayN + ' of ' + m.daysTotal}` : `Salary month · ${dShort(start)} – ${dShort(end)} · day ${m.dayN} of ${m.daysTotal}`;
   const pm = planMath(m, isMonth);
   pm.leaks.slice(0, 2).forEach(l => verd.push({ lvl: 2, t: `🕳️ ${l.emoji} ${esc(l.label)}: <b>${R(l.leak)}</b> ${l.budget > 0 ? 'over your goal' : 'not in your goal'}` }));
@@ -698,7 +794,7 @@ function renderMoney() {
     `<div class="verd">${(setupDone ? verd : []).map(v => `<p class="v${v.lvl}">${v.t}</p>`).join('')}</div>
      <div class="stats"><div><small>Salary</small><b>${R(pm.sal)}</b></div><div data-act="accounts" style="cursor:pointer"><small>All accounts ›</small><b>${(() => { const a = (d.accounts || []).filter(x => x.balance != null); return a.length ? R(a.reduce((t, x) => t + x.balance, 0)) : (m.balance == null ? '—' : R(m.balance)); })()}</b></div><div><small>Leak</small><b style="color:#ff8a78">${R(Math.max(0, pm.leak))}</b></div></div>
      <div class="syncline">${live.on ? `<span class="dot"></span>${esc(live.status || 'Live')}` : 'Checks every 15 min · turn on <b>Live</b> in Settings for instant'} · ${esc((d.sync.msg || '').replace(/^LOGIN: /, '⚠ '))}</div>`);
-  h += rangeBar(d) + '<div class="wrap">';
+  h += rangeBar(d) + '<div class="wrap">' + (setupDone && d.hasTxns ? '<button class="btn s o" data-act="front" style="margin-top:12px">‹ Back to today</button>' : '');
   const gmailOk = (d.sync.msg || '').startsWith('Synced'), loginErr = (d.sync.msg || '').startsWith('LOGIN:');
   if (!setupDone || !d.hasTxns || !gmailOk) {
     const step = (ok, t, sub, btn) => `<div class="stp ${ok ? 'done' : ''}"><span>${ok ? '✓' : '•'}</span><div><b>${t}</b><small>${sub}</small></div>${ok ? '' : btn}</div>`;
@@ -855,7 +951,7 @@ function billsSection(d) {
       ${(() => { const m = d.month, fees = m.txns.filter(t => t.cat === 'bankfee' && t.amount < 0), all = -fees.reduce((a, t) => a + t.amount, 0),
           bo = -fees.filter(t => /declin|unpaid|honour/i.test(t.merchant)).reduce((a, t) => a + t.amount, 0);
           return all > 0 ? `<p style="margin:8px 0 0">This salary month: <b>${R(bo)}</b> of your <b>${R(all)}</b> bank fees were bounces. The other <b>${R(all - bo)}</b> is normal fees (monthly fee, card and payment fees).</p>` : ''; })()}
-      <p style="margin:8px 0 0">That's <b>${R(B.bounceTotal / Math.max(1, months.length))}</b> a month — leave enough in ACHIEVAACC on salary day and this goes to zero.</p></div>`;
+      <p style="margin:8px 0 0">That's <b>${R(B.bounceTotal / Math.max(1, months.length))}</b> a month — leave enough in ${esc(mainName)} on salary day and this goes to zero.</p></div>`;
   }
   return h + bounce;
 }
@@ -1222,6 +1318,7 @@ function txSheet(id) {
   openSheet(`<h2>${R(t.amount, 1)}</h2><p style="margin:0;font-weight:600">${esc(t.merchant)}</p><p class="note">${esc(new Date(t.ts).toLocaleString())}${t.account ? ' · …' + esc(t.account) : ''}${t.balance != null ? ' · balance after ' + R(t.balance, 1) : ''}</p>
    ${t.note ? `<p class="note">${t.note.startsWith('AI:') ? '🤖 ' : ''}${esc(t.note)}</p>` : ''}
    ${t.raw ? `<p class="note" style="background:var(--pp2);padding:8px 10px;border-radius:10px">${esc(t.raw)}</p>` : ''}
+   ${t.amount > 1000 && (CAT[t.cat] || {}).kind !== 'MOVE' ? `<button class="btn g" data-act="marksalary" style="width:100%;margin:8px 0">This is my salary. Start my month here</button>` : ''}
    <div id="catbox">${catButtons(t.cat)}</div>
    <label class="setrow"><span>Always use this for “${esc(t.merchant)}”</span><input type="checkbox" id="always" checked style="width:24px;height:24px"></label>
    <div class="row" style="margin-top:12px"><button class="btn g" data-act="savecat">Save</button>${t.source === 'manual' ? `<button class="btn r" data-act="deltx">Delete</button>` : ''}</div>`);
@@ -1278,10 +1375,13 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const t = e.target;
   const pick = t.closest('[data-pick]'); if (pick) { MC.sel.cat = pick.dataset.pick; document.querySelectorAll('#catbox [data-pick]').forEach(b => b.classList.toggle('on', b === pick)); return; }
+  const dy = t.closest('[data-day]'); if (dy) { MC.day = dy.dataset.day; render(); return; }
+  const ol = t.closest('[data-old]'); if (ol) { const [from, to] = ol.dataset.old.split('|'); MC.day = null; setRange({ from, to }); return; }
+  const fe = t.closest('[data-fees]'); if (fe) return openSheet(`<h2>Bank fees, ${dayName(fe.dataset.fees)}</h2>${txList(MC.d.month.txns.filter(x => x.date === fe.dataset.fees && x.cat === 'bankfee' && x.amount > -60))}`);
   const tx = t.closest('[data-tx]'); if (tx) return txSheet(tx.dataset.tx);
   const ac = t.closest('[data-acc]'); if (ac && !t.closest('[data-act="saveacc"]')) return accSheet(ac.dataset.acc);
   const bk = t.closest('[data-bucket]'); if (bk) return bucketSheet(bk.dataset.bucket);
-  const gl = t.closest('[data-goal]'); if (gl) { const pm = planMath(MC.d.month, MC.d.month.daysTotal >= 26 && MC.d.month.daysTotal <= 35); return goalSheet(pm.plan[+gl.dataset.goal]); }
+  const gl = t.closest('[data-goal]'); if (gl) { const pm = planMath(MC.d.month, MC.d.month.full || (MC.d.month.daysTotal >= 26 && MC.d.month.daysTotal <= 35)); return goalSheet(pm.plan[+gl.dataset.goal]); }
   const lk = t.closest('[data-leak]'); if (lk) { const k = lk.dataset.leak; return goalSheet({ cats: [k], label: (CAT[k] || {}).label || k, emoji: (CAT[k] || {}).emoji || '❓', budget: 0 }); }
   const gd = t.closest('[data-gdel]'); if (gd) { MC.goalDraft.splice(+gd.dataset.gdel, 1); return drawGoalEditor(); }
   const qk = t.closest('[data-quick]'); if (qk) { N.setCategory(+qk.dataset.quick, qk.dataset.m, qk.dataset.cat, false); toast('Moved to ' + CAT[qk.dataset.cat].label); MC.refresh(); return; }
@@ -1302,6 +1402,9 @@ document.addEventListener('click', async e => {
   const a = t.closest('[data-act]'); if (!a) return;
   switch (a.dataset.act) {
     case 'settings': go('set'); break;
+    case 'deep': MC.deep = true; render(); $('#v-money').scrollTop = 0; break;
+    case 'front': case 'thismonth': front(); break;
+    case 'marksalary': toast(N.markSalary(+MC.sel.id)); closeSheet(); front(); break;
     case 'close-set': go(MC.prev || 'money'); break;
     case 'close': closeSheet(); break;
     case 'sync': runJob('sync'); break;

@@ -82,11 +82,11 @@ object Notify {
         val recent = fresh.filter { it.ts > System.currentTimeMillis() - 2 * 86_400_000L }.sortedByDescending { it.ts }.take(5)
         for (t in recent) {
             val cat = Cats.get(t.category)
-            if (t.category == "income" && t.amount >= Prefs.salary * 0.5 && Prefs.salary > 0) {
+            if (Month.isSalary(t)) {
                 val bp = za.co.moneycoach.engine.Bills.plan()
                 val debit = bp.bills.filter { !it.manual && !it.paidThisCycle && !it.nextDue.isAfter(LocalDate.now().plusDays(10)) }
                 val keep = debit.sumOf { it.amount }
-                post(ctx, SPEND, 1001, "💰 Salary landed: ${r(t.amount)}",
+                post(ctx, SPEND, 1001, "💰 Salary landed: ${r(t.amount)}. Fresh start!",
                     (if (keep > 0) "Before you move money to savings: leave ${r(keep + 50)} in this account for ${debit.size} debit orders in the next 10 days (" +
                         debit.joinToString(", ") { "${it.name} ${ordinal(it.nextDue.dayOfMonth)}" } + "). " else "") +
                         "${r(v.plannedLeftover)} is yours to direct this month.", "money")
@@ -111,7 +111,7 @@ object Notify {
         val bal = p.mainBalance ?: return
         var running = 0.0
         val salaryLanded = !today.isBefore(p.salaryDate) || Store.txnsBetween(System.currentTimeMillis() - 3 * 86_400_000L, System.currentTimeMillis() + 86_400_000L)
-            .any { it.category == "income" && it.amount >= Prefs.salary * 0.5 && Prefs.salary > 0 }
+            .any { Month.isSalary(it) }
         for (b in p.bills.filter { !it.paidThisCycle && !it.nextDue.isAfter(today.plusDays(2)) && !it.nextDue.isBefore(today.minusDays(1)) &&
             (salaryLanded || it.nextDue.isBefore(p.salaryDate)) }.sortedBy { it.nextDue }) {
             running += b.amount

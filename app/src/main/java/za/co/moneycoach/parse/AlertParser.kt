@@ -15,11 +15,11 @@ data class Parsed(
 
 /**
  * Reads Standard Bank MyUpdates alert text. Formats seen so far:
- *  "An amount of R129.90 was paid from Standard Bank account ending in 6560 to SterKineko Johannesburg ZAF 12-12-2026 2 on 2026-12-12.
- *   The actual balance at the time of the above transaction was R48.87."
- *  "A prepaid recharge to the amount of R50.00 was purchased for VAS00310749541 from Standard Bank account ending in 6560 on 2026-12-12.
- *   The available balance at the time of the above transaction was R91.27."
- *  "Standard Bank: R209.95 paid from Acc. 6560 to Checkers S Cape Town ZAF 06-12-2026 14H3. Acl bal R2.52"
+ *  "An amount of R129.90 was paid from Standard Bank account ending in 1111 to SterKineko Johannesburg ZAF 12-12-2026 2 on 2026-12-12.
+ *   The actual balance at the time of the above transaction was R100.00."
+ *  "A prepaid recharge to the amount of R50.00 was purchased for VAS00000000000 from Standard Bank account ending in 1111 on 2026-12-12.
+ *   The available balance at the time of the above transaction was R100.00."
+ *  "Standard Bank: R209.95 paid from Acc. 1111 to Checkers S Cape Town ZAF 06-12-2026 14H3. Acl bal R100.00"
  */
 object AlertParser {
     private const val AMT = "(-?[0-9][0-9 ,]*\\.[0-9]{2})"

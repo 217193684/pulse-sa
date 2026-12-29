@@ -10,11 +10,14 @@ import za.co.moneycoach.parse.Parsed
  * Never touches a spend you sorted yourself.
  */
 object Resort {
-    const val VERSION = 8
+    const val VERSION = 9
 
     fun run(): Int {
         var n = 0
         for (t in Store.allTxns()) {
+            // Long statements used to push late rows past midnight into the next day.
+            if (t.source == "import" && Month.dateOf(t.ts).toString() != t.date)
+                Store.fixTs(t.id, Month.startTs(java.time.LocalDate.parse(t.date)) + 8 * 3_600_000L + (t.id % 36_000) * 1000L)
             if (t.note.startsWith("You:") || t.source == "manual") continue
             val raw = t.raw.uppercase()
             var merchant = t.merchant
