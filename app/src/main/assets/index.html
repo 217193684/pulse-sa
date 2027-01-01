@@ -26,8 +26,8 @@ p{color:var(--soft)}
 @keyframes b{to{opacity:.25}}
 .pw{width:56px;height:56px;min-height:0;border-radius:50%;color:var(--red)}
 .pw.down{color:#fff;background:var(--red)}
-.pad{position:relative;height:min(72vw,36vh,290px);aspect-ratio:1;margin:0 auto;flex:none}
-.ring{position:absolute;inset:0;border-radius:50%;background:var(--key);overflow:hidden;transform:rotate(45deg)}
+.pad{position:relative;z-index:0;height:min(72vw,36vh,290px);aspect-ratio:1;margin:0 auto;flex:none}
+.ring{position:absolute;inset:0;border-radius:50%;background:var(--key);overflow:hidden;clip-path:circle(50%);transform:rotate(45deg)}
 .ring button{position:absolute;width:50%;height:50%}
 .ring button.down{background:var(--key2);color:var(--lamp)}
 .ring svg{position:absolute;width:30px;height:30px;left:50%;top:50%;margin:-15px}
@@ -39,6 +39,8 @@ p{color:var(--soft)}
 #touch{display:none;position:absolute;top:0;bottom:0;left:50%;width:calc(min(100vw,480px) - 36px);transform:translateX(-50%);border-radius:26px;background:var(--key);border:1px solid var(--line);touch-action:none;align-items:center;justify-content:center;text-align:center;color:var(--soft);padding:20px}
 .swipe #touch{display:flex}.swipe .ring,.swipe .ok{display:none}
 #dot{position:absolute;width:56px;height:56px;border-radius:50%;background:var(--lamp);opacity:0;margin:-28px;pointer-events:none;left:0;top:0}
+/* the ring is a turned square: its hidden corners must never cover the buttons around it */
+.top,.row,.mid,#note{position:relative;z-index:1}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;height:clamp(118px,19vh,150px)}
 .rock{background:var(--key);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;position:relative}
@@ -105,7 +107,7 @@ input{width:100%;height:54px;border-radius:14px;border:1px solid var(--line);bac
 
 <section class="screen" id="remote">
   <div class="top">
-    <button id="who" aria-label="TV settings"><b id="name">TV</b><span><i id="lamp"></i><span id="st"></span></span></button>
+    <button id="who"><b id="name">TV</b><span><i id="lamp"></i><span id="st"></span></span></button>
     <button class="k pw" data-k="POWER" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg></button>
   </div>
   <div id="note" role="alert"><span></span><button id="retry">Try again</button></div>

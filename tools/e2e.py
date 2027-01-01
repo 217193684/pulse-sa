@@ -36,9 +36,16 @@ r = find(r"Android TV(, )?.*|.*10\.0\.2\.2.*", 60); shot("1_find"); ok(bool(r), 
 if r: sh(f"input tap {(r[0]+r[2])//2} {(r[1]+r[3])//2}")
 c = tv(r"CODE (\w{6})", 25); ok(bool(c), "TV shows a pairing code"); time.sleep(3); shot("2_pair")
 if c: sh("input text " + c[-1])
-ok(bool(tv("CONNECTED", 20)), "pairs and connects"); ok(bool(find("Connected", 20)), "screen says Connected"); time.sleep(1); shot("3_remote")
+ok(bool(tv("CONNECTED", 20)), "pairs and connects"); ok(bool(find(".*Connected", 20)), "screen says Connected"); time.sleep(1); shot("3_remote")
 for label, k in [("Up", "DPAD_UP"), ("Down", "DPAD_DOWN"), ("Left", "DPAD_LEFT"), ("Right", "DPAD_RIGHT"), ("OK", "DPAD_CENTER"), ("Back", "BACK"), ("Home", "HOME"), ("TV menu", "SETTINGS"), ("Mute", "VOLUME_MUTE"), ("Input, HDMI", "TV_INPUT"), ("Channel up", "CHANNEL_UP")]:
-    tap(label); ok(bool(tv(rf"KEY {k} SHORT", 6)), f"button {label}")
+    tap(label); got = tv(rf"KEY {k} SHORT", 6); last = re.findall(r"KEY (\S+)", open(LOG).read())[-1:]; ok(bool(got) and last == [k], f"button {label}")
+# hit every corner of the buttons next to the ring
+for label, k in [("Home", "HOME"), ("Back", "BACK"), ("TV menu", "SETTINGS")]:
+    r = find(label)
+    for fx, fy in [(.15, .2), (.85, .2), (.5, .1), (.5, .9)]:
+        sh(f"input tap {int(r[0]+(r[2]-r[0])*fx)} {int(r[1]+(r[3]-r[1])*fy)}"); time.sleep(.5)
+        ok(re.findall(r"KEY (\S+)", open(LOG).read())[-1] == k, f"{label} at {fx},{fy}")
+tap("Power"); ok(bool(tv("KEY POWER", 6)) and bool(find(".*asleep", 10)), "power off shows on screen"); tap("Power")
 n = len(tv("KEY VOLUME_UP") if "KEY VOLUME_UP" in open(LOG).read() else []); sh("input keyevent 24"); ok(len(tv("KEY VOLUME_UP", 6)) > n, "phone's own volume button")
 tap("Netflix"); ok(bool(tv("LAUNCH .*netflix", 6)), "opens Netflix")
 tap("Type"); time.sleep(1.5); sh("input text Skeem%sSaam"); shot("4_type"); tap("Send"); ok(bool(tv("TEXT 'Skeem Saam'", 6)), "types on the TV"); sh("input keyevent 4"); time.sleep(.5); sh("input keyevent 4") if find("Type on the TV", 1) else None
