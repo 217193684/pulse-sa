@@ -131,6 +131,7 @@ public final class Hub {
             tell("t", "state", "s", "connecting", "name", name, "type", type);
             Tv t = null;
             try {
+                myIps.get(); // settles which Wi-Fi to use; it may have dropped and come back
                 t = make(ip, type, mine);
                 synchronized (lock) { if (turn != mine) return; tv = t; }
                 t.connect();

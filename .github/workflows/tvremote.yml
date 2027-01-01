@@ -67,7 +67,7 @@ jobs:
         with: { name: shots, path: shots }
   publish:
     needs: [build, test]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

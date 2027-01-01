@@ -31,8 +31,15 @@ def tv(p, sec=15):
     return []
 fake = subprocess.Popen([sys.executable, here + "/fake_tv.py", LOG, "atv"]); tv("UP")
 print(adb("install", "-r", apk, t=180)); adb("logcat", "-c")
+def wifi():
+    for _ in range(40):
+        if "inet 10." in sh("ip -4 addr show wlan0") and "State: CONNECTED" in sh("dumpsys connectivity | grep -i wifi | sed 's/state: CONNECTED/State: CONNECTED/'"): return True
+        time.sleep(3)
+print("wifi:", wifi()); time.sleep(10)
 sh("settings put secure show_ime_with_hard_keyboard 0"); sh("am start -W -n za.co.tvremote/.MainActivity")
-r = find(r"Android TV(, )?.*|.*10\.0\.2\.2.*", 60); shot("1_find"); ok(bool(r), "finds the TV on the network")
+r = find(r".*10\.0\.2\.2( .*)?", 40); shot("1_find"); 
+if not r: print("retry, wifi:", wifi()); tap("Search again"); r = find(r".*10\.0\.2\.2.*", 60); shot("1_find")
+ok(bool(r), "finds the TV on the network")
 if r: sh(f"input tap {(r[0]+r[2])//2} {(r[1]+r[3])//2}")
 c = tv(r"CODE (\w{6})", 25); ok(bool(c), "TV shows a pairing code"); time.sleep(3); shot("2_pair")
 if c: sh("input text " + c[-1])
@@ -51,6 +58,9 @@ tap("Netflix"); ok(bool(tv("LAUNCH .*netflix", 6)), "opens Netflix")
 tap("Type"); time.sleep(1.5); sh("input text Skeem%sSaam"); shot("4_type"); tap("Send"); ok(bool(tv("TEXT 'Skeem Saam'", 6)), "types on the TV"); sh("input keyevent 4"); time.sleep(.5); sh("input keyevent 4") if find("Type on the TV", 1) else None
 n = open(LOG).read().count("CONNECTED"); sh("input keyevent 3"); time.sleep(3); sh("am start -n za.co.tvremote/.MainActivity"); time.sleep(4); ok(open(LOG).read().count("CONNECTED") == n + 1, "comes back by itself after leaving the app")
 n += 1; sh("am force-stop za.co.tvremote"); sh("am start -n za.co.tvremote/.MainActivity"); time.sleep(6); ok(open(LOG).read().count("CONNECTED") == n + 1 and len(tv("CODE")) == 1, "full restart needs no new code"); shot("5_restart")
+n = open(LOG).read().count("CONNECTED"); sh("svc wifi disable"); time.sleep(8); shot("5b_nowifi"); sh("svc wifi enable"); time.sleep(3); print("wifi:", wifi()); time.sleep(5)
+if open(LOG).read().count("CONNECTED") == n: tap("Mute")
+time.sleep(8); ok(open(LOG).read().count("CONNECTED") > n, "recovers after Wi-Fi drops")
 fake.kill(); fake.wait(); ok(bool(find("Try again", 60)), "TV off: clear message"); shot("6_off")
 open(f"{out}/tv.log", "w").write(open(LOG).read()); crash = adb("logcat", "-d", "-b", "crash"); ok("za.co.tvremote" not in crash, "no crashes"); open(f"{out}/logcat.txt", "w").write(crash + adb("logcat", "-d")[-60000:])
 # plain Android path: the emulator itself is the TV

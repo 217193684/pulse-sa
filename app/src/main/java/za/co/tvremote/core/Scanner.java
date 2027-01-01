@@ -75,11 +75,16 @@ public final class Scanner {
     /** Every other address in the same /24 as each of this phone's addresses. */
     static List<String> neighbours(List<String> mine) {
         List<String> r = new ArrayList<>();
+        Set<String> self = new java.util.HashSet<>(mine); // never list this phone itself
+        try {
+            for (java.net.NetworkInterface n : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces()))
+                if (!n.isLoopback()) for (InetAddress a : java.util.Collections.list(n.getInetAddresses())) self.add(a.getHostAddress());
+        } catch (IOException | RuntimeException ignored) { }
         for (String me : mine) {
             String base = me.substring(0, me.lastIndexOf('.') + 1);
             for (int i = 1; i < 255; i++) {
                 String ip = base + i;
-                if (!mine.contains(ip) && !r.contains(ip)) r.add(ip);
+                if (!self.contains(ip) && !r.contains(ip)) r.add(ip);
             }
         }
         return r;

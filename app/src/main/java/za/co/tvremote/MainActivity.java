@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
-        new Thread(() -> { myAddresses(); hub.wake(); }).start();
+        hub.wake();
     }
 
     @Override protected void onStop() { super.onStop(); hub.sleep(); }
