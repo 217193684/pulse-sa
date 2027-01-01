@@ -1,0 +1,87 @@
+name: TV Remote APK
+on:
+  push:
+    branches: [tvremote]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle --no-daemon assembleRelease lintRelease 2>&1 | tee out/build.log
+          cp app/build/outputs/apk/release/app-release.apk out/TVRemote.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build, path: out }
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: build, path: out }
+      - name: Engine tests
+        run: |
+          mkdir -p shots classes
+          pip install -q androidtvremote2 pyOpenSSL cryptography websockets
+          javac -d classes app/src/main/java/za/co/tvremote/core/*.java tools/Try.java
+          python tools/test_core.py classes 2>/dev/null | tee shots/core.txt
+      - name: Start a phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | $S/sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | $S/avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > shots/emu.log 2>&1 &
+          $ANDROID_HOME/platform-tools/adb wait-for-device
+          timeout 400 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          sleep 15
+      - name: Use the app
+        run: |
+          set -o pipefail
+          python tools/e2e.py out/TVRemote.apk shots classes 2>&1 | tee shots/e2e.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
+  publish:
+    needs: [build, test]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got }
+      - name: Publish APK
+        if: needs.test.result == 'success'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete tvremote-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create tvremote-latest got/build/TVRemote.apk --target "${{ github.sha }}" --latest=false \
+            --title "TV Remote (build ${{ github.run_number }})" \
+            --notes "Open TVRemote.apk on your phone and allow installing when asked. New builds install over the old one and keep your TV paired."
+      - name: Save results
+        run: |
+          mv got /tmp/got
+          echo "build=${{ needs.build.result }} test=${{ needs.test.result }} run=${{ github.run_number }} sha=${{ github.sha }}" > /tmp/got/status.txt
+          git config user.name "tvremote-bot"; git config user.email "tvremote-bot@users.noreply.github.com"
+          git checkout -q --orphan tvremote-log; git rm -rfq .; cp -r /tmp/got/* .
+          git add -A; git commit -qm "results ${{ github.run_number }}"; git push -qf origin tvremote-log
