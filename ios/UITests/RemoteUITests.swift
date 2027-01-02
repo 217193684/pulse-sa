@@ -40,6 +40,7 @@ final class RemoteUITests: XCTestCase {
         let w = times("KEY VOLUME_UP"); sleep(1); XCTAssertEqual(times("KEY VOLUME_UP"), w, "repeat stops on release")
         button("Netflix").tap(); XCTAssert(tv("LAUNCH market://launch?id=com.netflix.ninja"), "opens Netflix")
         button("Type").tap(); let t = app.webViews.textFields.firstMatch; XCTAssert(t.waitForExistence(timeout: 5)); t.tap(); sleep(1); t.typeText("Skeem Saam"); shot("4_type")
+        XCTAssertLessThan(app.webViews.firstMatch.frame.maxY - button("Send").frame.maxY, 40, "typing panel sits on the keyboard")
         button("Send").tap(); XCTAssert(tv("TEXT 'Skeem Saam' 5 9"), "types"); app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap(); sleep(1)
         button("Swipe").tap(); sleep(1); let r = times("DPAD_RIGHT"); text("Swipe to move").swipeRight(); usleep(600_000); XCTAssertGreaterThan(times("DPAD_RIGHT"), r, "swipe pad"); shot("5_swipe"); button("Swipe").tap()
         button("Power").tap(); XCTAssert(text("asleep").waitForExistence(timeout: 8), "power state"); button("Power").tap()
@@ -47,6 +48,6 @@ final class RemoteUITests: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(4); app.activate(); sleep(4); XCTAssertEqual(times("CONNECTED"), n + 1, "comes back after leaving the app")
         n = times("CONNECTED"); app.terminate(); app.launch(); sleep(6); XCTAssertEqual(times("CONNECTED"), n + 1, "restart reconnects"); XCTAssertEqual(times("CODE "), 1, "no second code"); shot("6_restart")
         try? "go".write(toFile: "/tmp/kill_tv", atomically: true, encoding: .utf8)
-        XCTAssert(text("Try again").waitForExistence(timeout: 60), "TV off explains itself"); shot("7_off")
+        XCTAssert(text("Try again").waitForExistence(timeout: 60), "TV off explains itself"); shot("7_off"); XCTAssertLessThanOrEqual(button("Type").frame.maxY, app.webViews.firstMatch.frame.maxY, "bottom row still fits")
     }
 }
