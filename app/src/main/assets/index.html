@@ -27,8 +27,8 @@ p{color:var(--soft)}
 @keyframes b{to{opacity:.25}}
 .pw{width:56px;height:56px;min-height:0;border-radius:50%;color:var(--red)}
 .pw.down{color:#fff;background:var(--red)}
-.pad{position:relative;z-index:0;height:min(72vw,36vh,290px);aspect-ratio:1;margin:0 auto;flex:none}
-#note.on~.pad{height:min(56vw,26vh,240px)}
+.pad{position:relative;z-index:0;--p:min(72vw,36vh,290px);width:var(--p);height:var(--p);margin:0 auto;flex:none}
+#note.on~.pad{--p:min(56vw,26vh,240px)}
 .ring{position:absolute;inset:0;border-radius:50%;background:var(--key);overflow:hidden;clip-path:circle(50%);transform:rotate(45deg)}
 .ring button{position:absolute;width:50%;height:50%}
 .ring button.down{background:var(--key2);color:var(--lamp)}

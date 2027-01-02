@@ -10,6 +10,8 @@ final class RemoteUITests: XCTestCase {
     func text(_ t: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t)).firstMatch }
     func button(_ t: String) -> XCUIElement { app.webViews.buttons[t].firstMatch }
 
+    func round(_ when: String) { let f = button("OK").frame; XCTAssertEqual(f.width, f.height, accuracy: 2, "OK button is round \(when)") }
+
     func testWholeApp() {
         continueAfterFailure = true
         app.launchEnvironment["TVR_IP"] = "127.0.0.77"
@@ -22,7 +24,7 @@ final class RemoteUITests: XCTestCase {
         let code = log.components(separatedBy: "CODE ").last!.prefix(6)
         box.typeText("00000"); shot("2_pair"); box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5))
         box.typeText(String(code))
-        XCTAssert(tv("CONNECTED", 20), "pairs"); XCTAssert(button("OK").waitForExistence(timeout: 10)); sleep(1); shot("3_remote")
+        XCTAssert(tv("CONNECTED", 20), "pairs"); XCTAssert(button("OK").waitForExistence(timeout: 10)); sleep(1); shot("3_remote"); round("normally")
         for (b, k) in [("Up", "DPAD_UP"), ("Down", "DPAD_DOWN"), ("Left", "DPAD_LEFT"), ("Right", "DPAD_RIGHT"), ("OK", "DPAD_CENTER"), ("Back", "BACK"), ("Home", "HOME"), ("TV menu", "SETTINGS"),
                        ("Volume up", "VOLUME_UP"), ("Volume down", "VOLUME_DOWN"), ("Mute", "VOLUME_MUTE"), ("Input, HDMI", "TV_INPUT"), ("Channel up", "CHANNEL_UP"), ("Channel down", "CHANNEL_DOWN")] {
             let n = times("KEY \(k) SHORT")
@@ -48,6 +50,6 @@ final class RemoteUITests: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(4); app.activate(); sleep(4); XCTAssertEqual(times("CONNECTED"), n + 1, "comes back after leaving the app")
         n = times("CONNECTED"); app.terminate(); app.launch(); sleep(6); XCTAssertEqual(times("CONNECTED"), n + 1, "restart reconnects"); XCTAssertEqual(times("CODE "), 1, "no second code"); shot("6_restart")
         try? "go".write(toFile: "/tmp/kill_tv", atomically: true, encoding: .utf8)
-        XCTAssert(text("Try again").waitForExistence(timeout: 60), "TV off explains itself"); shot("7_off"); XCTAssertLessThanOrEqual(button("Type").frame.maxY, app.webViews.firstMatch.frame.maxY, "bottom row still fits")
+        XCTAssert(text("Try again").waitForExistence(timeout: 60), "TV off explains itself"); shot("7_off"); round("after the message"); XCTAssertLessThanOrEqual(button("Type").frame.maxY, app.webViews.firstMatch.frame.maxY, "bottom row still fits")
     }
 }
