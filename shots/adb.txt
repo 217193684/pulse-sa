@@ -1,0 +1,4 @@
+{"t":"state","s":"connecting","name":"Plain","type":"adb"}
+{"t":"power","on":true}
+{"t":"state","s":"ready","name":"Plain","type":"adb","ip":"127.0.0.1"}
+{"t":"app","id":"com.android.settings"}

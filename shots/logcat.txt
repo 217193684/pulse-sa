@@ -1,0 +1,576 @@
+ with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.928  7167  7838 D TrafficStats: tagSocket(290) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.928  7167  7861 D TrafficStats: tagSocket(300) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7785 D TrafficStats: tagSocket(351) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7877 D TrafficStats: tagSocket(315) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7796 D TrafficStats: tagSocket(303) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7767 D TrafficStats: tagSocket(298) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7789 D TrafficStats: tagSocket(331) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.929  7167  7790 D TrafficStats: tagSocket(360) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.930  7167  7795 D TrafficStats: tagSocket(251) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.930  7167  7876 D TrafficStats: tagSocket(272) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.930  7167  7843 D TrafficStats: tagSocket(278) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.930  7167  7904 D TrafficStats: tagSocket(75) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.936  7167  7871 D TrafficStats: tagSocket(246) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.938  7167  7859 D TrafficStats: tagSocket(307) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.938  7167  7860 D TrafficStats: tagSocket(243) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.938  7167  7829 D TrafficStats: tagSocket(317) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.939  7167  7797 D TrafficStats: tagSocket(274) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.940  7167  7916 D TrafficStats: tagSocket(376) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.941  7167  7848 D TrafficStats: tagSocket(323) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.941  7167  7771 D TrafficStats: tagSocket(264) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.941  7167  7854 D TrafficStats: tagSocket(366) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.944  7167  7878 D TrafficStats: tagSocket(373) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.944  7167  7791 D TrafficStats: tagSocket(273) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.944  7167  7788 D TrafficStats: tagSocket(73) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.945  7167  7849 D TrafficStats: tagSocket(259) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.947  7167  7815 D TrafficStats: tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.947  7167  7846 D TrafficStats: tagSocket(363) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.947  7167  7855 D TrafficStats: tagSocket(371) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.975  7167  7777 D TrafficStats: tagSocket(245) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.975  7167  7821 D TrafficStats: tagSocket(197) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.975  7167  7912 D TrafficStats: tagSocket(342) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.976  7167  7801 D TrafficStats: tagSocket(255) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.976  7167  7808 D TrafficStats: tagSocket(284) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.981  7167  7778 D TrafficStats: tagSocket(215) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.981  7167  7836 D TrafficStats: tagSocket(309) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.981  7167  7920 D TrafficStats: tagSocket(265) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.983  7167  7802 D TrafficStats: tagSocket(162) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:45.997  7167  7805 D TrafficStats: tagSocket(294) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.008  7167  7885 D TrafficStats: tagSocket(296) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.008  7167  7839 D TrafficStats: tagSocket(312) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.008  7167  7907 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.008  7167  7853 D TrafficStats: tagSocket(282) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.008  7167  7772 D TrafficStats: tagSocket(233) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.018  7167  7896 D TrafficStats: tagSocket(277) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.018  7167  7866 D TrafficStats: tagSocket(236) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.018  7167  7779 D TrafficStats: tagSocket(241) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.018  7167  7899 D TrafficStats: tagSocket(276) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.018  7167  7903 D TrafficStats: tagSocket(263) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7832 D TrafficStats: tagSocket(199) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7816 D TrafficStats: tagSocket(372) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7865 D TrafficStats: tagSocket(234) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7784 D TrafficStats: tagSocket(254) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7844 D TrafficStats: tagSocket(216) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7828 D TrafficStats: tagSocket(310) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7765 D TrafficStats: tagSocket(213) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7810 D TrafficStats: tagSocket(244) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.021  7167  7798 D TrafficStats: tagSocket(313) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7863 D TrafficStats: tagSocket(269) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7856 D TrafficStats: tagSocket(368) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7909 D TrafficStats: tagSocket(260) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7870 D TrafficStats: tagSocket(333) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7774 D TrafficStats: tagSocket(343) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.022  7167  7845 D TrafficStats: tagSocket(346) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.023  7167  7898 D TrafficStats: tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.024  7167  7893 D TrafficStats: tagSocket(239) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.025  7167  7875 D TrafficStats: tagSocket(275) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.025  7167  7763 D TrafficStats: tagSocket(207) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.026  7167  7775 D TrafficStats: tagSocket(76) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.026  7167  7800 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.030  7167  7902 D TrafficStats: tagSocket(252) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.037  7167  7799 D TrafficStats: tagSocket(295) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.040  7167  7783 D TrafficStats: tagSocket(249) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.042  7167  7868 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.044  7167  7764 D TrafficStats: tagSocket(297) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.052  7167  7776 D TrafficStats: tagSocket(250) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.056  7167  7901 D TrafficStats: tagSocket(320) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.056  7167  7780 D TrafficStats: tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.056  7167  7900 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.057  7167  7850 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.064  7167  7769 D TrafficStats: tagSocket(257) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7886 D TrafficStats: tagSocket(228) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7897 D TrafficStats: tagSocket(240) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7879 D TrafficStats: tagSocket(283) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7917 D TrafficStats: tagSocket(314) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7867 D TrafficStats: tagSocket(231) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7770 D TrafficStats: tagSocket(229) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7895 D TrafficStats: tagSocket(279) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.069  7167  7819 D TrafficStats: tagSocket(319) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.072  7167  7859 D TrafficStats: tagSocket(307) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.072  7167  7809 D TrafficStats: tagSocket(330) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.072  7167  7882 D TrafficStats: tagSocket(266) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.075  7167  7862 D TrafficStats: tagSocket(321) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.075  7167  7864 D TrafficStats: tagSocket(232) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.075  7167  7914 D TrafficStats: tagSocket(218) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.075  7167  7814 D TrafficStats: tagSocket(280) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.075  7167  7842 D TrafficStats: tagSocket(306) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.080  7167  7766 D TrafficStats: tagSocket(291) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.109  7167  7812 D TrafficStats: tagSocket(268) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.110  7167  7905 D TrafficStats: tagSocket(225) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.110  7167  7869 D TrafficStats: tagSocket(242) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.110  7167  7831 D TrafficStats: tagSocket(345) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.114  7167  7768 D TrafficStats: tagSocket(302) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.185  7167  7832 D TrafficStats: tagSocket(199) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.188  7167  7899 D TrafficStats: tagSocket(276) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.188  7167  7762 D TrafficStats: tagSocket(212) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.188  7167  7903 D TrafficStats: tagSocket(263) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.407  7167  7872 D TrafficStats: tagSocket(206) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.498  7167  7873 D TrafficStats: tagSocket(248) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.498  7167  7906 D TrafficStats: tagSocket(224) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.498  7167  7891 D TrafficStats: tagSocket(226) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.498  7167  7781 D TrafficStats: tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.498  7167  7892 D TrafficStats: tagSocket(171) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.502  7167  7890 D TrafficStats: tagSocket(261) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.516  7167  7874 D TrafficStats: tagSocket(220) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.523  7167  7782 D TrafficStats: tagSocket(223) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.524  7167  7910 D TrafficStats: tagSocket(271) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.567  7167  7803 D TrafficStats: tagSocket(301) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.567  7167  7826 D TrafficStats: tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.568  7167  7835 D TrafficStats: tagSocket(359) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.568  7167  7852 D TrafficStats: tagSocket(292) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.568  7167  7880 D TrafficStats: tagSocket(286) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.570  7167  7883 D TrafficStats: tagSocket(364) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.572  7167  7888 D TrafficStats: tagSocket(253) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.572  7167  7830 D TrafficStats: tagSocket(222) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.572  7167  7792 D TrafficStats: tagSocket(281) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.572  7167  7894 D TrafficStats: tagSocket(341) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.572  7167  7806 D TrafficStats: tagSocket(270) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7824 D TrafficStats: tagSocket(256) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7787 D TrafficStats: tagSocket(258) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7884 D TrafficStats: tagSocket(316) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7840 D TrafficStats: tagSocket(344) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7818 D TrafficStats: tagSocket(289) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7908 D TrafficStats: tagSocket(217) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7881 D TrafficStats: tagSocket(235) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.576  7167  7834 D TrafficStats: tagSocket(380) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.577  7167  7773 D TrafficStats: tagSocket(237) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.577  7167  7827 D TrafficStats: tagSocket(287) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.577  7167  7804 D TrafficStats: tagSocket(299) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.582  7167  7913 D TrafficStats: tagSocket(308) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.582  7167  7921 D TrafficStats: tagSocket(325) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.582  7167  7858 D TrafficStats: tagSocket(354) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.583  7167  7786 D TrafficStats: tagSocket(293) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.583  7167  7825 D TrafficStats: tagSocket(329) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.583  7167  7918 D TrafficStats: tagSocket(332) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.585  7167  7807 D TrafficStats: tagSocket(288) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.589  7167  7794 D TrafficStats: tagSocket(318) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.589  7167  7811 D TrafficStats: tagSocket(247) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.589  7167  7915 D TrafficStats: tagSocket(267) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.589  7167  7833 D TrafficStats: tagSocket(349) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.589  7167  7857 D TrafficStats: tagSocket(370) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.590  7167  7847 D TrafficStats: tagSocket(378) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.613  7167  7793 D TrafficStats: tagSocket(311) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.613  7167  7823 D TrafficStats: tagSocket(340) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.616  7167  7837 D TrafficStats: tagSocket(335) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.616  7167  7817 D TrafficStats: tagSocket(350) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.624  7167  7887 D TrafficStats: tagSocket(214) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.624  7167  7851 D TrafficStats: tagSocket(358) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.624  7167  7820 D TrafficStats: tagSocket(328) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.625  7167  7822 D TrafficStats: tagSocket(304) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.625  7167  7911 D TrafficStats: tagSocket(362) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.626  7167  7889 D TrafficStats: tagSocket(327) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.637  7167  7871 D TrafficStats: tagSocket(246) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.638  7167  7829 D TrafficStats: tagSocket(317) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.639  7167  7860 D TrafficStats: tagSocket(243) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.641  7167  7848 D TrafficStats: tagSocket(323) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.642  7167  7854 D TrafficStats: tagSocket(366) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.642  7167  7771 D TrafficStats: tagSocket(264) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.645  7167  7791 D TrafficStats: tagSocket(273) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.645  7167  7788 D TrafficStats: tagSocket(73) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.645  7167  7849 D TrafficStats: tagSocket(259) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.646  7167  7878 D TrafficStats: tagSocket(348) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.648  7167  7846 D TrafficStats: tagSocket(363) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.648  7167  7855 D TrafficStats: tagSocket(371) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.648  7167  7815 D TrafficStats: tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.654  7167  7813 D TrafficStats: tagSocket(262) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.655  7167  7919 D TrafficStats: tagSocket(202) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.655  7167  7841 D TrafficStats: tagSocket(305) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7795 D TrafficStats: tagSocket(251) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7843 D TrafficStats: tagSocket(278) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7904 D TrafficStats: tagSocket(75) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7861 D TrafficStats: tagSocket(300) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7796 D TrafficStats: tagSocket(303) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7797 D TrafficStats: tagSocket(274) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7767 D TrafficStats: tagSocket(298) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.660  7167  7838 D TrafficStats: tagSocket(290) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.661  7167  7916 D TrafficStats: tagSocket(336) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.662  7167  7876 D TrafficStats: tagSocket(272) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.662  7167  7789 D TrafficStats: tagSocket(331) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.662  7167  7790 D TrafficStats: tagSocket(360) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.662  7167  7785 D TrafficStats: tagSocket(351) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.662  7167  7877 D TrafficStats: tagSocket(315) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.663  7167  7887 D TrafficStats: tagSocket(374) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.676  7167  7912 D TrafficStats: tagSocket(342) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.676  7167  7808 D TrafficStats: tagSocket(284) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.676  7167  7821 D TrafficStats: tagSocket(197) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.676  7167  7801 D TrafficStats: tagSocket(255) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.676  7167  7777 D TrafficStats: tagSocket(214) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.682  7167  7920 D TrafficStats: tagSocket(265) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.682  7167  7778 D TrafficStats: tagSocket(215) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.683  7167  7836 D TrafficStats: tagSocket(309) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.685  7167  7802 D TrafficStats: tagSocket(162) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.702  7167  7805 D TrafficStats: tagSocket(294) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.713  7167  7885 D TrafficStats: tagSocket(296) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.714  7167  7839 D TrafficStats: tagSocket(312) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.714  7167  7907 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.714  7167  7853 D TrafficStats: tagSocket(282) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.714  7167  7772 D TrafficStats: tagSocket(233) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.720  7167  7896 D TrafficStats: tagSocket(277) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.722  7167  7866 D TrafficStats: tagSocket(236) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.725  7167  7898 D TrafficStats: tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.729  7167  7845 D TrafficStats: tagSocket(346) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.729  7167  7893 D TrafficStats: tagSocket(239) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.729  7167  7800 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.730  7167  7875 D TrafficStats: tagSocket(275) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.730  7167  7763 D TrafficStats: tagSocket(207) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.730  7167  7774 D TrafficStats: tagSocket(322) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.735  7167  7775 D TrafficStats: tagSocket(343) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.736  7167  7779 D TrafficStats: tagSocket(241) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.737  7167  7865 D TrafficStats: tagSocket(234) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.737  7167  7798 D TrafficStats: tagSocket(313) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.751  7167  7810 D TrafficStats: tagSocket(244) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.751  7167  7856 D TrafficStats: tagSocket(368) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.751  7167  7870 D TrafficStats: tagSocket(333) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.751  7167  7765 D TrafficStats: tagSocket(213) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7844 D TrafficStats: tagSocket(216) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7863 D TrafficStats: tagSocket(269) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7909 D TrafficStats: tagSocket(260) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7902 D TrafficStats: tagSocket(252) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7799 D TrafficStats: tagSocket(295) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7816 D TrafficStats: tagSocket(372) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.752  7167  7784 D TrafficStats: tagSocket(254) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.758  7167  7828 D TrafficStats: tagSocket(310) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.759  7167  7783 D TrafficStats: tagSocket(76) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.778  7167  7871 D TrafficStats: tagSocket(228) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.778  7167  7897 D TrafficStats: tagSocket(240) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.778  7167  7809 D TrafficStats: tagSocket(330) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7770 D TrafficStats: tagSocket(229) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7859 D TrafficStats: tagSocket(307) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7917 D TrafficStats: tagSocket(314) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7771 D TrafficStats: tagSocket(264) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7867 D TrafficStats: tagSocket(231) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7895 D TrafficStats: tagSocket(279) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7819 D TrafficStats: tagSocket(319) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.779  7167  7879 D TrafficStats: tagSocket(283) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.780  7167  7882 D TrafficStats: tagSocket(266) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.780  7167  7854 D TrafficStats: tagSocket(366) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.781  7167  7886 D TrafficStats: tagSocket(409) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.781  7167  7868 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.781  7167  7764 D TrafficStats: tagSocket(297) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.781  7167  7776 D TrafficStats: tagSocket(250) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.782  7167  7842 D TrafficStats: tagSocket(306) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.783  7167  7780 D TrafficStats: tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.783  7167  7829 D TrafficStats: tagSocket(317) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.783  7167  7848 D TrafficStats: tagSocket(323) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.784  7167  7851 D TrafficStats: tagSocket(358) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.784  7167  7860 D TrafficStats: tagSocket(243) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.784  7167  7864 D TrafficStats: tagSocket(232) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.784  7167  7814 D TrafficStats: tagSocket(280) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.784  7167  7862 D TrafficStats: tagSocket(321) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.785  7167  7850 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.785  7167  7769 D TrafficStats: tagSocket(257) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.785  7167  7901 D TrafficStats: tagSocket(320) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.785  7167  7900 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.785  7167  7914 D TrafficStats: tagSocket(218) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.786  7167  7822 D TrafficStats: tagSocket(304) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.787  7167  7849 D TrafficStats: tagSocket(259) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.787  7167  7855 D TrafficStats: tagSocket(371) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.787  7167  7889 D TrafficStats: tagSocket(246) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.787  7167  7846 D TrafficStats: tagSocket(324) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.788  7167  7766 D TrafficStats: tagSocket(291) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.788  7167  7878 D TrafficStats: tagSocket(348) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7839 D TrafficStats: tagSocket(312) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7805 D TrafficStats: tagSocket(294) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7907 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7802 D TrafficStats: tagSocket(162) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7920 D TrafficStats: tagSocket(265) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7885 D TrafficStats: tagSocket(296) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7898 D TrafficStats: tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7876 D TrafficStats: tagSocket(272) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7815 D TrafficStats: tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7841 D TrafficStats: tagSocket(305) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7789 D TrafficStats: tagSocket(331) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.804  7167  7821 D TrafficStats: tagSocket(197) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.805  7167  7767 D TrafficStats: tagSocket(298) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.810  7167  7774 D TrafficStats: tagSocket(322) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.811  7167  7869 D TrafficStats: tagSocket(242) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.811  7167  7905 D TrafficStats: tagSocket(225) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.812  7167  7831 D TrafficStats: tagSocket(268) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.812  7167  7812 D TrafficStats: tagSocket(355) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.817  7167  7768 D TrafficStats: tagSocket(285) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.833  7167  7896 D TrafficStats: tagSocket(277) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.833  7167  7778 D TrafficStats: tagSocket(215) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.840  7167  7853 D TrafficStats: tagSocket(282) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.840  7167  7772 D TrafficStats: tagSocket(233) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.840  7167  7801 D TrafficStats: tagSocket(255) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.840  7167  7836 D TrafficStats: tagSocket(309) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.869  7167  7779 D TrafficStats: tagSocket(241) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.886  7167  7832 D TrafficStats: tagSocket(199) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.889  7167  7903 D TrafficStats: tagSocket(263) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.889  7167  7762 D TrafficStats: tagSocket(212) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.889  7167  7899 D TrafficStats: tagSocket(276) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.898  7167  7909 D TrafficStats: tagSocket(260) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.898  7167  7870 D TrafficStats: tagSocket(333) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.898  7167  7856 D TrafficStats: tagSocket(368) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7784 D TrafficStats: tagSocket(254) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7765 D TrafficStats: tagSocket(213) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7863 D TrafficStats: tagSocket(269) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7865 D TrafficStats: tagSocket(234) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7828 D TrafficStats: tagSocket(310) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.904  7167  7185 D EGL_emulation: app_time_stats: avg=31.60ms min=13.69ms max=48.77ms count=28
+01-02 01:13:46.905  7167  7875 D TrafficStats: tagSocket(275) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.905  7167  7868 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.905  7167  7893 D TrafficStats: tagSocket(239) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.906  7167  7798 D TrafficStats: tagSocket(313) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.906  7167  7763 D TrafficStats: tagSocket(207) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.906  7167  7775 D TrafficStats: tagSocket(343) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.906  7167  7816 D TrafficStats: tagSocket(372) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.906  7167  7800 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.929  7167  7771 D TrafficStats: tagSocket(264) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.929  7167  7780 D TrafficStats: tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.929  7167  7871 D TrafficStats: tagSocket(228) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.929  7167  7810 D TrafficStats: tagSocket(244) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.933  7167  7897 D TrafficStats: tagSocket(240) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.942  7167  7900 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.942  7167  7769 D TrafficStats: tagSocket(257) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.942  7167  7850 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7885 D TrafficStats: tagSocket(296) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7907 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7898 D TrafficStats: tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7849 D TrafficStats: tagSocket(259) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7805 D TrafficStats: tagSocket(294) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7839 D TrafficStats: tagSocket(312) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.961  7167  7766 D TrafficStats: tagSocket(291) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:46.962  7167  7802 D TrafficStats: tagSocket(162) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.002  7167  7821 D TrafficStats: tagSocket(197) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.002  7167  7876 D TrafficStats: tagSocket(272) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.002  7167  7815 D TrafficStats: tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.002  7167  7789 D TrafficStats: tagSocket(265) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.003  7167  7841 D TrafficStats: tagSocket(245) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.003  7167  7920 D TrafficStats: tagSocket(305) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.096  7167  7774 D TrafficStats: tagSocket(302) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.140  7167  7872 D TrafficStats: tagSocket(206) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.200  7167  7906 D TrafficStats: tagSocket(224) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.201  7167  7891 D TrafficStats: tagSocket(226) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.201  7167  7781 D TrafficStats: tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.201  7167  7892 D TrafficStats: tagSocket(171) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.218  7167  7874 D TrafficStats: tagSocket(220) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.218  7167  7890 D TrafficStats: tagSocket(261) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.218  7167  7873 D TrafficStats: tagSocket(248) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.232  7167  7782 D TrafficStats: tagSocket(223) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.232  7167  7910 D TrafficStats: tagSocket(271) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.267  7167  7803 D TrafficStats: tagSocket(301) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.268  7167  7826 D TrafficStats: tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.268  7167  7852 D TrafficStats: tagSocket(292) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.270  7167  7880 D TrafficStats: tagSocket(286) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.284  7167  7881 D TrafficStats: tagSocket(235) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.285  7167  7913 D TrafficStats: tagSocket(308) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.285  7167  7918 D TrafficStats: tagSocket(332) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7835 D TrafficStats: tagSocket(352) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7804 D TrafficStats: tagSocket(299) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7824 D TrafficStats: tagSocket(256) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7840 D TrafficStats: tagSocket(344) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7773 D TrafficStats: tagSocket(237) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.286  7167  7827 D TrafficStats: tagSocket(287) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7833 D TrafficStats: tagSocket(318) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7834 D TrafficStats: tagSocket(380) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7908 D TrafficStats: tagSocket(217) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7807 D TrafficStats: tagSocket(288) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7787 D TrafficStats: tagSocket(258) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.289  7167  7818 D TrafficStats: tagSocket(289) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7884 D TrafficStats: tagSocket(316) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7894 D TrafficStats: tagSocket(341) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7825 D TrafficStats: tagSocket(329) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7858 D TrafficStats: tagSocket(354) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7786 D TrafficStats: tagSocket(293) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7830 D TrafficStats: tagSocket(222) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7921 D TrafficStats: tagSocket(325) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7888 D TrafficStats: tagSocket(253) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7794 D TrafficStats: tagSocket(349) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7915 D TrafficStats: tagSocket(267) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7811 D TrafficStats: tagSocket(247) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.290  7167  7847 D TrafficStats: tagSocket(378) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.291  7167  7857 D TrafficStats: tagSocket(370) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.292  7167  7792 D TrafficStats: tagSocket(281) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.295  7167  7806 D TrafficStats: tagSocket(270) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.295  7167  7883 D TrafficStats: tagSocket(364) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.318  7167  7837 D TrafficStats: tagSocket(335) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.318  7167  7817 D TrafficStats: tagSocket(350) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.319  7167  7812 D TrafficStats: tagSocket(338) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.319  7167  7793 D TrafficStats: tagSocket(311) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.319  7167  7823 D TrafficStats: tagSocket(339) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.334  7167  7820 D TrafficStats: tagSocket(328) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.334  7167  7911 D TrafficStats: tagSocket(337) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.346  7167  7791 D TrafficStats: tagSocket(273) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.346  7167  7788 D TrafficStats: tagSocket(73) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.354  7167  7813 D TrafficStats: tagSocket(262) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.355  7167  7919 D TrafficStats: tagSocket(202) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.363  7167  7843 D TrafficStats: tagSocket(278) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.363  7167  7904 D TrafficStats: tagSocket(75) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7796 D TrafficStats: tagSocket(303) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7797 D TrafficStats: tagSocket(274) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7861 D TrafficStats: tagSocket(300) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7877 D TrafficStats: tagSocket(315) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7790 D TrafficStats: tagSocket(360) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7887 D TrafficStats: tagSocket(362) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.364  7167  7795 D TrafficStats: tagSocket(251) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.368  7167  7838 D TrafficStats: tagSocket(290) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.368  7167  7785 D TrafficStats: tagSocket(351) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.370  7167  7916 D TrafficStats: tagSocket(336) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.377  7167  7777 D TrafficStats: tagSocket(214) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:47.936  7167  7185 D EGL_emulation: app_time_stats: avg=29.61ms min=17.46ms max=45.57ms count=30
+01-02 01:13:48.022  7167  7866 D TrafficStats: tagSocket(236) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7778 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7836 D TrafficStats: tagSocket(226) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7896 D TrafficStats: tagSocket(232) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7845 D TrafficStats: tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7772 D TrafficStats: tagSocket(228) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7853 D TrafficStats: tagSocket(234) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.023  7167  7831 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.024  7167  7808 D TrafficStats: tagSocket(217) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.032  7167  7768 D TrafficStats: tagSocket(229) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.033  7167  7912 D TrafficStats: tagSocket(162) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.554     0     0 I binder  : undelivered transaction 624818, process died.
+01-02 01:13:48.745  7167  7742 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 01:13:48.934  1614  1989 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+01-02 01:13:48.988  7167  7185 D EGL_emulation: app_time_stats: avg=30.04ms min=16.08ms max=53.64ms count=29
+01-02 01:13:49.048   519  2545 D OomAdjuster: Not killing cached processes
+01-02 01:13:49.088  5238  7689 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 425 [CONTEXT service_id=218 ]
+01-02 01:13:49.146  5238  7689 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 108 uptime_millis: 108 exec_start_elapsed_seconds: 425 [CONTEXT service_id=218 ]
+01-02 01:13:49.201  7935  7935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:13:49.205  7935  7935 I AndroidRuntime: Using default boot image
+01-02 01:13:49.205  7935  7935 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:13:49.207  7935  7935 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:13:49.208  7935  7935 I app_process: Using CollectorTypeCC GC.
+01-02 01:13:49.315  7935  7935 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 01:13:49.338  7935  7935 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:13:49.338  7935  7935 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+01-02 01:13:49.344  7935  7935 W app_process: Unexpected CPU variant for x86: x86_64.
+01-02 01:13:49.344  7935  7935 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 01:13:49.345  7935  7935 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+01-02 01:13:49.346  7935  7935 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+01-02 01:13:49.380  7935  7935 W main    : type=1400 audit(0.0:206): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:13:49.387  7935  7935 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 01:13:49.384  7935  7935 W main    : type=1400 audit(0.0:207): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:13:49.397  7935  7935 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 01:13:49.397  7935  7935 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 01:13:49.398  7935  7935 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 01:13:49.396  7935  7935 W main    : type=1400 audit(0.0:208): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:13:49.416  7935  7935 D UiAutomationConnection: Created on user UserHandle{0}
+01-02 01:13:49.416  7935  7935 I UiAutomation: Initialized for user 0 on display 0
+01-02 01:13:49.416  7935  7935 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+01-02 01:13:49.417   519  2545 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+01-02 01:13:49.417   519  2545 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+01-02 01:13:49.418   519  2545 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:13:49.419   519   519 D BatterySaverPolicy: accessibility changed to true, updating policy.
+01-02 01:13:49.424  1611  7127 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:49.434  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:49.442  7935  7949 V UiAutomation: Init UiAutomation@89859ac[id=27, displayId=0, flags=0]
+01-02 01:13:49.446  1683  2133 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+01-02 01:13:49.446  1683  2133 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+01-02 01:13:49.450  1615  1673 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+01-02 01:13:49.456  1615  1673 I A       : [Memory] eligibility: StashEligibility{4}
+01-02 01:13:49.456  1615  2197 I A       : Unsubscribed to apa or classic variant change.
+01-02 01:13:49.458  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-02 01:13:49.458  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-02 01:13:49.480   827   827 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-02 01:13:49.481   519  2106 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:13:49.482  1611  1625 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:49.482  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:49.483  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-02 01:13:49.483  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-02 01:13:49.483   827   827 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-02 01:13:50.803  1614  1989 W MediaProvider: isAppCloneUserPair for user 0: false
+01-02 01:13:50.813  7935  7935 W AccessibilityNodeInfoDumper: Fetch time: 11ms
+01-02 01:13:50.814   519  2547 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:13:50.815   519  2547 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+01-02 01:13:50.815  1611  1625 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+01-02 01:13:50.815  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:50.815  7935  7935 D AndroidRuntime: Shutting down VM
+01-02 01:13:50.815  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:50.815  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:50.815  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:50.816  1611  1923 I AiAiEcho: Predicting[0]: 
+01-02 01:13:50.816  1611  1923 I AiAiEcho: EchoTargets: 
+01-02 01:13:50.816  1611  1923 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 01:13:50.816  1611  1923 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 01:13:50.816  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-02 01:13:50.816  1611  1923 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-02 01:13:50.819   827   827 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-02 01:13:50.820  5238  5811 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 427 [CONTEXT service_id=218 ]
+01-02 01:13:50.822   519   519 D BatterySaverPolicy: accessibility changed to false, updating policy.
+01-02 01:13:50.822  1683  2138 I A       : NGA enabled in interactor.
+01-02 01:13:50.822  1683  2138 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+01-02 01:13:50.823  1615  1673 I A       : Initializing all components
+01-02 01:13:50.823  1615  1673 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+01-02 01:13:50.823  1615  1673 I A       : [Memory] eligibility: StashEligibility{6}
+01-02 01:13:50.823  1615  2197 I A       : onIsEnabledChanged, isEnabled: false
+01-02 01:13:50.823  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.823  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.823  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.823  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.823  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 I A       : onOpaVisibilityChanged: false
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 I A       : Setting session to type: NO_SESSION
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.824  1615  2197 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+01-02 01:13:50.825  1615  2191 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+01-02 01:13:50.825  1615  2191 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+01-02 01:13:50.825  1615  2191 I A       : onActiveStateChangeEvent: IDLE => IDLE
+01-02 01:13:50.826  1615  2191 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-02 01:13:50.827  1615  2197 I A       : onDisabled. Registered: false
+01-02 01:13:50.828  1615  2197 I NgaEntryPointEventSendr: setupConnection
+01-02 01:13:50.830  5238  7925 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 427 [CONTEXT service_id=218 ]
+01-02 01:13:50.831  1683  1683 I A       : Creating pss binder().
+01-02 01:13:50.831  1615  2191 I A       : Initialize
+01-02 01:13:50.832  1615  2197 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+01-02 01:13:50.832  1615  2197 I NgaEntryPointEventSendr: onServiceConnected
+01-02 01:13:50.832  1683  4955 I A       : Calling beginBinderSession().
+01-02 01:13:50.833  1683  4955 I A       : beginBinderSession(): calling binder
+01-02 01:13:50.833  1615  2191 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+01-02 01:13:50.833  1615  2191 I A       : on opa visibility changed false
+01-02 01:13:50.833  1615  2191 I A       : on opa visibility changed false
+01-02 01:13:50.834  1615  2197 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+01-02 01:13:50.836   519  2547 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 01:13:50.842  1615  2191 I A       : Successfully initialized all components
+01-02 01:13:50.861  1615  2191 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+01-02 01:13:50.861  1683  3160 I PBSessionCacheImpl: Deleted sessionId[7403711130225062] from persistence.
+01-02 01:13:50.862  1683  2496 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+01-02 01:13:50.868  1683  2496 W SearchServiceCore: Abort, client detached.
+01-02 01:13:51.316   827   827 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 01:13:51.711  7955  7955 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 01:13:51.711  7955  7955 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 01:13:51.725   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 01:13:51.725  7955  7956 I Gralloc4: mapper 4.x is not supported
+01-02 01:13:51.982     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 01:13:52.141     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7957 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+01-02 01:13:52.154     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7960 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

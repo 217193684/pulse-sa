@@ -1,0 +1,45 @@
+PASS scan finds the Android TV
+PASS scan finishes
+PASS asks for the code
+PASS rejects a code that isn't one
+PASS rejects a wrong code, keeps the same one on screen
+PASS pairs and connects
+PASS TV agrees
+PASS shows volume
+PASS knows the app on screen
+PASS every button reaches the TV, in order
+PASS long press
+PASS typing
+PASS opens an app
+PASS power off shows
+PASS power on shows
+PASS answers the TV's pings
+PASS still running
+PASS reconnects by itself after a drop
+PASS a press reconnects
+PASS and that press still arrives
+PASS app restart needs no code
+PASS TV switched off gives a clear message
+    {"t":"state","s":"failed","name":"Supersonic TV","type":"atv","msg":"The TV isn't answering. Check that it is switched on and on the same Wi-Fi as this phone."}
+PASS TV that forgot the phone asks again
+PASS starting over gives a new code
+PASS new code works
+PASS webOS: found
+PASS webOS: asks to allow
+PASS webOS: connects
+PASS webOS: volume and app
+PASS webOS: buttons, typing, apps, power
+PASS webOS: remembers
+PASS webOS: no second prompt
+PASS Roku: found
+PASS Roku: connects
+PASS Roku: buttons and typing
+PASS Roku: says when a button is missing
+PASS plain Android: found
+PASS plain Android: asks to allow
+PASS plain Android: key accepted, connects
+PASS plain Android: names the app
+PASS plain Android: buttons and typing
+PASS plain Android: remembered
+PASS wrong address explains itself
+ALL PASSED 

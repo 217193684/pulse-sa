@@ -1,0 +1,46 @@
+Performing Streamed Install
+Success
+
+wifi: None
+PASS finds the TV on the network
+PASS TV shows a pairing code
+PASS pairs and connects
+PASS screen says Connected
+PASS button Up
+PASS button Down
+PASS button Left
+PASS button Right
+PASS button OK
+PASS button Back
+PASS button Home
+PASS button TV menu
+PASS button Mute
+PASS button Input, HDMI
+PASS button Channel up
+PASS Home at 0.15,0.2
+PASS Home at 0.85,0.2
+PASS Home at 0.5,0.1
+PASS Home at 0.5,0.9
+PASS Back at 0.15,0.2
+PASS Back at 0.85,0.2
+PASS Back at 0.5,0.1
+PASS Back at 0.5,0.9
+PASS TV menu at 0.15,0.2
+PASS TV menu at 0.85,0.2
+PASS TV menu at 0.5,0.1
+PASS TV menu at 0.5,0.9
+PASS power off shows on screen
+PASS phone's own volume button
+PASS opens Netflix
+PASS types on the TV
+PASS comes back by itself after leaving the app
+PASS full restart needs no new code
+wifi: None
+PASS recovers after Wi-Fi drops
+PASS TV off: clear message
+PASS no crashes
+auth asked: False
+PASS plain Android: connects
+PASS plain Android: opens and names an app
+PASS plain Android: Home button
+ALL PASSED []
