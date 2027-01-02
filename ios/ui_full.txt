@@ -1,0 +1,550 @@
+output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/dd/ModuleCache.noindex -sdk-module-cache-path /tmp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-generated-files.hmap -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-own-target-headers.hmap -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-project-headers.hmap -Xcc -I/tmp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/DerivedSources-normal/arm64 -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/DerivedSources/arm64 -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote-Swift.h -working-directory /Users/runner/work/pulse-sa/pulse-sa/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib normal (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/dd/Build/Products/Debug-iphonesimulator -F/tmp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/dd/Build/Products/Debug-iphonesimulator -filelist /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote.LinkFileList -install_name @rpath/TVRemote.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote.swiftmodule @/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib
+
+SwiftDriverJobDiscovery normal arm64 Compiling RemoteUITests.swift (in target 'UITests' from project 'TVRemote')
+
+SwiftDriver\ Compilation UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITests -Onone @/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /tmp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/dd/ModuleCache.noindex -sdk-module-cache-path /tmp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap -Xcc -I/tmp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/DerivedSources/arm64 -Xcc -I/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests-Swift.h -working-directory /Users/runner/work/pulse-sa/pulse-sa/ios -experimental-emit-module-separately -disable-cmo
+
+ConstructStubExecutorLinkFileList /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-ExecutorLinkFileList-normal-arm64.txt (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    construct-stub-executor-link-file-list /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'TVRemote' from project 'TVRemote')
+
+Ld /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote normal (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/dd/Build/Products/Debug-iphonesimulator -F/tmp/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote.app-Simulated.xcent.der /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote
+
+CopySwiftLibs /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Frameworks --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/PlugIns --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/SystemExtensions --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Dv2Ub3/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Dv2Ub3/Metal.xctoolchain --module-name TVRemote --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier za.co.tvremote --output /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app --target-triple arm64-apple-ios15.0-simulator --binary-file /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote --dependency-file /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote_dependency_info.dat --stringsdata-file /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote.SwiftFileList --metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote.DependencyMetadataFileList --static-metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/Objects-normal/arm64/TVRemote.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 01:09:39.619 appintentsmetadataprocessor[7986:28634] Starting appintentsmetadataprocessor export
+2027-01-02 01:09:39.648 appintentsmetadataprocessor[7986:28634] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Info.plist --temp-dir-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/ssu --bundle-id za.co.tvremote --product-path /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app --extracted-metadata-path /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Metadata.appintents --metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/TVRemote.build/TVRemote.DependencyMetadataFileList --source-file /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/Info.plist --archive-ssu-assets
+2027-01-02 01:09:39.800 appintentsnltrainingprocessor[7988:28671] Parsing options for appintentsnltrainingprocessor
+2027-01-02 01:09:39.802 appintentsnltrainingprocessor[7988:28671] Starting AppIntents SSU YAML Generation
+2027-01-02 01:09:39.811 appintentsnltrainingprocessor[7988:28671] No AppShortcuts found - Skipping.
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/TVRemote.debug.dylib
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/__preview.dylib (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app/__preview.dylib
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app
+
+RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app
+
+Validate /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-validationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app (in target 'TVRemote' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /usr/bin/touch -c /tmp/dd/Build/Products/Debug-iphonesimulator/TVRemote.app
+
+ProcessInfoPlistFile /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-infoPlistUtility /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist
+
+Ld /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests normal (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.swiftmodule @/tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests
+
+ExtractAppIntentsMetadata (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Dv2Ub3/Metal.xctoolchain --module-name UITests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier za.co.UITests --output /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest --target-triple arm64-apple-ios15.0-simulator --binary-file /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests --dependency-file /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests_dependency_info.dat --stringsdata-file /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.SwiftFileList --metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList --static-metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/Objects-normal/arm64/UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 01:09:41.419 appintentsmetadataprocessor[8002:28775] Starting appintentsmetadataprocessor export
+2027-01-02 01:09:41.439 appintentsmetadataprocessor[8002:28775] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Frameworks --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/PlugIns --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/SystemExtensions --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Dv2Ub3/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+AppIntentsSSUTraining (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist --temp-dir-path /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/ssu --bundle-id za.co.UITests --product-path /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest --extracted-metadata-path /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Metadata.appintents --metadata-file-list /tmp/dd/Build/Intermediates.noindex/TVRemote.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList --source-file /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist --archive-ssu-assets
+2027-01-02 01:09:41.470 appintentsnltrainingprocessor[8003:28776] Parsing options for appintentsnltrainingprocessor
+2027-01-02 01:09:41.473 appintentsnltrainingprocessor[8003:28776] Starting AppIntents SSU YAML Generation
+2027-01-02 01:09:41.473 appintentsnltrainingprocessor[8003:28776] No AppShortcuts found - Skipping.
+
+MkDir /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /bin/mkdir -p /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app
+
+CopyPlistFile /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Info.plist /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME UITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER za.co.UITests.xctrunner --macro-expansion TESTPRODUCTNAME UITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER za.co.UITests --copy-value UIDeviceFamily /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist --outdir /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/UITests-Runner (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/UITests-Runner -extract arm64
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PkgInfo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app
+/tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    builtin-RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+Touch /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'TVRemote')
+    cd /Users/runner/work/pulse-sa/pulse-sa/ios
+    /usr/bin/touch -c /tmp/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+2027-01-02 01:10:09.799442+0000 UITests-Runner[8595:30571] [Default] Running tests...
+2027-01-02 01:10:09.916839+0000 UITests-Runner[8595:31051] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2027-01-02 01:10:09.958558+0000 UITests-Runner[8595:31054] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[8595]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10716c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105d0c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2027-01-02 01:10:16.468.
+Test Suite 'UITests.xctest' started at 2027-01-02 01:10:16.469.
+Test Suite 'RemoteUITests' started at 2027-01-02 01:10:16.470.
+Test Case '-[UITests.RemoteUITests testWholeApp]' started.
+    t =     0.00s Start Test at 2027-01-02 01:10:16.473
+    t =     0.93s Set Up
+    t =     0.94s Open za.co.tvremote
+    t =     0.94s     Launch za.co.tvremote
+2027-01-02 01:10:18.546 xcodebuild[4321:19325] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 01:10:18.546 xcodebuild[4321:19325] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.93s         Setting up automation session
+    t =     8.74s         Wait for za.co.tvremote to idle
+    t =    10.68s Waiting 60.0s for Any (First Match) to exist
+    t =    11.81s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    11.81s         Checking existence of `Any (First Match)`
+    t =    12.40s         Capturing element debug description
+    t =    12.76s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    12.76s         Checking existence of `Any (First Match)`
+    t =    13.88s         Capturing element debug description
+    t =    14.76s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.77s         Checking existence of `Any (First Match)`
+    t =    15.06s         Capturing element debug description
+    t =    15.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.71s         Checking existence of `Any (First Match)`
+    t =    15.85s         Capturing element debug description
+    t =    16.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.72s         Checking existence of `Any (First Match)`
+    t =    16.80s         Capturing element debug description
+    t =    17.81s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    17.82s         Checking existence of `Any (First Match)`
+    t =    19.05s         Capturing element debug description
+    t =    19.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.70s         Checking existence of `Any (First Match)`
+    t =    20.05s         Capturing element debug description
+    t =    20.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    20.72s         Checking existence of `Any (First Match)`
+    t =    21.06s         Capturing element debug description
+    t =    21.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    21.71s         Checking existence of `Any (First Match)`
+    t =    21.85s         Capturing element debug description
+    t =    22.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    22.71s         Checking existence of `Any (First Match)`
+    t =    22.84s         Capturing element debug description
+    t =    23.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.70s         Checking existence of `Any (First Match)`
+    t =    23.81s         Capturing element debug description
+    t =    24.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    24.79s         Checking existence of `Any (First Match)`
+    t =    25.16s Added attachment named '1_find'
+    t =    25.39s Tap Any (First Match)
+    t =    25.39s     Wait for za.co.tvremote to idle
+    t =    25.40s     Find the Any (First Match)
+    t =    25.51s     Check for interrupting elements affecting "Android TV Google TV / Android TV, 127.0.0.1" Button
+    t =    25.75s     Synthesize event
+    t =    26.38s     Wait for za.co.tvremote to idle
+    t =    28.94s Waiting 10.0s for TextField (First Match) to exist
+    t =    30.02s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    30.06s         Checking existence of `TextField (First Match)`
+    t =    30.88s Tap TextField (First Match)
+    t =    30.88s     Wait for za.co.tvremote to idle
+    t =    30.91s     Find the TextField (First Match)
+    t =    31.86s     Check for interrupting elements affecting "Code on the TV" TextField
+    t =    31.97s     Synthesize event
+    t =    32.29s     Wait for za.co.tvremote to idle
+    t =    40.81s Type '00000' into "Code on the TV" TextField
+    t =    40.81s     Wait for za.co.tvremote to idle
+    t =    40.99s     Find the "Code on the TV" TextField
+    t =    47.89s     Check for interrupting elements affecting "Code on the TV" TextField
+    t =    52.51s     Synthesize event
+    t =    52.86s     Wait for za.co.tvremote to idle
+    t =    54.79s Added attachment named '2_pair'
+    t =    55.03s Type '' into "Code on the TV" TextField
+    t =    55.03s     Wait for za.co.tvremote to idle
+    t =    55.32s     Find the "Code on the TV" TextField
+    t =    57.38s     Check for interrupting elements affecting "Code on the TV" TextField
+    t =    57.47s     Synthesize event
+    t =    57.80s     Wait for za.co.tvremote to idle
+    t =    57.80s Type 'FBE4F1' into "Code on the TV" TextField
+    t =    57.80s     Wait for za.co.tvremote to idle
+    t =    57.81s     Find the "Code on the TV" TextField
+    t =    58.05s     Check for interrupting elements affecting "Code on the TV" TextField
+    t =    58.11s     Synthesize event
+    t =    58.42s     Wait for za.co.tvremote to idle
+    t =    58.65s Waiting 10.0s for "OK" Button to exist
+    t =    59.76s     Checking `Expect predicate `existsNoRetry == 1` for object "OK" Button`
+    t =    59.76s         Checking existence of `"OK" Button`
+    t =    61.10s Added attachment named '3_remote'
+    t =    61.40s Find the "OK" Button
+    t =    61.61s Tap "Up" Button
+    t =    61.61s     Wait for za.co.tvremote to idle
+    t =    61.62s     Find the "Up" Button
+    t =    61.73s     Check for interrupting elements affecting "Up" Button
+    t =    61.83s     Synthesize event
+    t =    62.30s     Wait for za.co.tvremote to idle
+    t =    63.09s Tap "Down" Button
+    t =    63.09s     Wait for za.co.tvremote to idle
+    t =    63.09s     Find the "Down" Button
+    t =    63.21s     Check for interrupting elements affecting "Down" Button
+    t =    63.38s     Synthesize event
+    t =    63.71s     Wait for za.co.tvremote to idle
+    t =    64.13s Tap "Left" Button
+    t =    64.13s     Wait for za.co.tvremote to idle
+    t =    64.13s     Find the "Left" Button
+    t =    64.24s     Check for interrupting elements affecting "Left" Button
+    t =    64.35s     Synthesize event
+    t =    64.66s     Wait for za.co.tvremote to idle
+    t =    65.08s Tap "Right" Button
+    t =    65.08s     Wait for za.co.tvremote to idle
+    t =    65.08s     Find the "Right" Button
+    t =    65.16s     Check for interrupting elements affecting "Right" Button
+    t =    65.26s     Synthesize event
+    t =    65.58s     Wait for za.co.tvremote to idle
+    t =    65.99s Tap "OK" Button
+    t =    65.99s     Wait for za.co.tvremote to idle
+    t =    66.00s     Find the "OK" Button
+    t =    66.09s     Check for interrupting elements affecting "OK" Button
+    t =    66.22s     Synthesize event
+    t =    66.54s     Wait for za.co.tvremote to idle
+    t =    66.95s Tap "Back" Button
+    t =    66.95s     Wait for za.co.tvremote to idle
+    t =    66.95s     Find the "Back" Button
+    t =    67.05s     Check for interrupting elements affecting "Back" Button
+    t =    67.21s     Synthesize event
+    t =    67.52s     Wait for za.co.tvremote to idle
+    t =    67.94s Tap "Home" Button
+    t =    67.94s     Wait for za.co.tvremote to idle
+    t =    67.95s     Find the "Home" Button
+    t =    68.01s     Check for interrupting elements affecting "Home" Button
+    t =    68.06s     Synthesize event
+    t =    68.37s     Wait for za.co.tvremote to idle
+    t =    68.78s Tap "TV menu" Button
+    t =    68.78s     Wait for za.co.tvremote to idle
+    t =    68.79s     Find the "TV menu" Button
+    t =    68.86s     Check for interrupting elements affecting "TV menu" Button
+    t =    68.93s     Synthesize event
+    t =    69.24s     Wait for za.co.tvremote to idle
+    t =    69.66s Tap "Volume up" Button
+    t =    69.66s     Wait for za.co.tvremote to idle
+    t =    69.66s     Find the "Volume up" Button
+    t =    69.75s     Check for interrupting elements affecting "Volume up" Button
+    t =    69.83s     Synthesize event
+    t =    70.14s     Wait for za.co.tvremote to idle
+    t =    70.55s Tap "Volume down" Button
+    t =    70.55s     Wait for za.co.tvremote to idle
+    t =    70.55s     Find the "Volume down" Button
+    t =    70.65s     Check for interrupting elements affecting "Volume down" Button
+    t =    70.71s     Synthesize event
+    t =    71.01s     Wait for za.co.tvremote to idle
+    t =    71.42s Tap "Mute" Button
+    t =    71.42s     Wait for za.co.tvremote to idle
+    t =    71.43s     Find the "Mute" Button
+    t =    71.59s     Check for interrupting elements affecting "Mute" Button
+    t =    71.64s     Synthesize event
+    t =    71.94s     Wait for za.co.tvremote to idle
+    t =    72.37s Tap "Input, HDMI" Button
+    t =    72.37s     Wait for za.co.tvremote to idle
+    t =    72.37s     Find the "Input, HDMI" Button
+    t =    72.49s     Check for interrupting elements affecting "Input, HDMI" Button
+    t =    72.55s     Synthesize event
+    t =    72.86s     Wait for za.co.tvremote to idle
+    t =    73.27s Tap "Channel up" Button
+    t =    73.28s     Wait for za.co.tvremote to idle
+    t =    73.28s     Find the "Channel up" Button
+    t =    73.35s     Check for interrupting elements affecting "Channel up" Button
+    t =    73.39s     Synthesize event
+    t =    73.69s     Wait for za.co.tvremote to idle
+    t =    74.10s Tap "Channel down" Button
+    t =    74.10s     Wait for za.co.tvremote to idle
+    t =    74.11s     Find the "Channel down" Button
+    t =    74.21s     Check for interrupting elements affecting "Channel down" Button
+    t =    74.28s     Synthesize event
+    t =    74.60s     Wait for za.co.tvremote to idle
+    t =    75.01s Tap "Home" Button[0.15, 0.20]
+    t =    75.01s     Wait for za.co.tvremote to idle
+    t =    75.01s     Find the "Home" Button
+    t =    75.08s     Check for interrupting elements affecting "Home" Button
+    t =    75.13s     Synthesize event
+    t =    75.13s         Find the "Home" Button
+    t =    75.20s         Find the "Home" Button
+    t =    75.27s         Find the "Home" Button
+    t =    75.61s     Wait for za.co.tvremote to idle
+    t =    76.21s Tap "Home" Button[0.85, 0.20]
+    t =    76.21s     Wait for za.co.tvremote to idle
+    t =    76.22s     Find the "Home" Button
+    t =    76.28s     Check for interrupting elements affecting "Home" Button
+    t =    76.34s     Synthesize event
+    t =    76.34s         Find the "Home" Button
+    t =    76.48s         Find the "Home" Button
+    t =    76.54s         Find the "Home" Button
+    t =    76.88s     Wait for za.co.tvremote to idle
+    t =    77.50s Tap "Home" Button[0.50, 0.10]
+    t =    77.50s     Wait for za.co.tvremote to idle
+    t =    77.50s     Find the "Home" Button
+    t =    77.58s     Check for interrupting elements affecting "Home" Button
+    t =    77.62s     Synthesize event
+    t =    77.62s         Find the "Home" Button
+    t =    77.76s         Find the "Home" Button
+    t =    77.89s         Find the "Home" Button
+    t =    78.27s     Wait for za.co.tvremote to idle
+    t =    78.88s Tap "Back" Button[0.15, 0.20]
+    t =    78.88s     Wait for za.co.tvremote to idle
+    t =    78.88s     Find the "Back" Button
+    t =    78.92s     Check for interrupting elements affecting "Back" Button
+    t =    78.96s     Synthesize event
+    t =    78.96s         Find the "Back" Button
+    t =    79.07s         Find the "Back" Button
+    t =    79.19s         Find the "Back" Button
+    t =    79.56s     Wait for za.co.tvremote to idle
+    t =    80.17s Tap "Back" Button[0.85, 0.20]
+    t =    80.17s     Wait for za.co.tvremote to idle
+    t =    80.18s     Find the "Back" Button
+    t =    80.32s     Check for interrupting elements affecting "Back" Button
+    t =    80.40s     Synthesize event
+    t =    80.40s         Find the "Back" Button
+    t =    80.61s         Find the "Back" Button
+    t =    80.69s         Find the "Back" Button
+    t =    81.04s     Wait for za.co.tvremote to idle
+    t =    81.66s Tap "Back" Button[0.50, 0.10]
+    t =    81.67s     Wait for za.co.tvremote to idle
+    t =    81.69s     Find the "Back" Button
+    t =    81.77s     Check for interrupting elements affecting "Back" Button
+    t =    81.82s     Synthesize event
+    t =    81.82s         Find the "Back" Button
+    t =    81.90s         Find the "Back" Button
+    t =    81.99s         Find the "Back" Button
+    t =    82.36s     Wait for za.co.tvremote to idle
+    t =    82.98s Press "OK" Button for 1.2 seconds
+    t =    82.98s     Wait for za.co.tvremote to idle
+    t =    82.98s     Find the "OK" Button
+    t =    83.04s     Check for interrupting elements affecting "OK" Button
+    t =    83.16s     Synthesize event
+    t =    84.60s     Wait for za.co.tvremote to idle
+    t =    84.61s Press "Volume up" Button for 1.5 seconds
+    t =    84.61s     Wait for za.co.tvremote to idle
+    t =    84.61s     Find the "Volume up" Button
+    t =    84.66s     Check for interrupting elements affecting "Volume up" Button
+    t =    84.70s     Synthesize event
+    t =    86.43s     Wait for za.co.tvremote to idle
+    t =    88.06s Tap "Netflix" Button
+    t =    88.07s     Wait for za.co.tvremote to idle
+    t =    88.15s     Find the "Netflix" Button
+    t =    93.33s     Check for interrupting elements affecting "Netflix" Button
+    t =    94.52s     Synthesize event
+    t =    94.96s     Wait for za.co.tvremote to idle
+    t =    95.67s Tap "Type" Button
+    t =    95.67s     Wait for za.co.tvremote to idle
+    t =    95.67s     Find the "Type" Button
+    t =    97.34s     Check for interrupting elements affecting "Type" Button
+    t =    99.51s     Synthesize event
+    t =    99.92s     Wait for za.co.tvremote to idle
+    t =   100.45s Waiting 5.0s for TextField (First Match) to exist
+    t =   101.54s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =   101.54s         Checking existence of `TextField (First Match)`
+    t =   105.73s         Capturing element debug description
+    t =   105.74s     Checking existence of `TextField (First Match)`
+    t =   136.93s     Checking existence of `TextField (First Match)` (retry 1)
+    t =   162.25s Tap TextField (First Match)
+    t =   162.25s     Wait for za.co.tvremote to idle
+    t =   162.26s     Find the TextField (First Match)
+    t =   164.97s     Check for interrupting elements affecting "What to type" TextField
+    t =   165.43s     Synthesize event
+    t =   165.75s     Wait for za.co.tvremote to idle
+    t =   166.77s Type 'Skeem Saam' into "What to type" TextField
+    t =   166.77s     Wait for za.co.tvremote to idle
+    t =   166.77s     Find the "What to type" TextField
+    t =   168.01s     Check for interrupting elements affecting "What to type" TextField
+    t =   168.11s     Synthesize event
+    t =   168.49s     Wait for za.co.tvremote to idle
+    t =   168.84s Added attachment named '4_type'
+    t =   169.04s Find the WebView (First Match)
+    t =   169.41s Find the "Send" Button
+    t =   170.59s Tap "Send" Button
+    t =   170.59s     Wait for za.co.tvremote to idle
+    t =   170.61s     Find the "Send" Button
+    t =   171.48s     Check for interrupting elements affecting "Send" Button
+    t =   172.08s     Synthesize event
+    t =   172.44s     Wait for za.co.tvremote to idle
+    t =   173.00s Tap WebView (First Match)[0.50, 0.05]
+    t =   173.00s     Wait for za.co.tvremote to idle
+    t =   173.01s     Find the WebView (First Match)
+    t =   173.24s     Check for interrupting elements affecting WebView
+    t =   173.66s     Synthesize event
+    t =   173.67s         Find the WebView at {{0.0, 62.0}, {402.0, 744.0}}
+    t =   173.99s         Find the WebView at {{0.0, 62.0}, {402.0, 744.0}}
+    t =   174.07s         Find the WebView at {{0.0, 62.0}, {402.0, 744.0}}
+    t =   174.39s     Wait for za.co.tvremote to idle
+    t =   175.41s Tap "Swipe" Button
+    t =   175.41s     Wait for za.co.tvremote to idle
+    t =   175.41s     Find the "Swipe" Button
+    t =   175.51s     Check for interrupting elements affecting "Swipe" Button
+    t =   175.58s     Synthesize event
+    t =   175.89s     Wait for za.co.tvremote to idle
+    t =   176.92s Swipe right Any (First Match)
+    t =   176.92s     Wait for za.co.tvremote to idle
+    t =   176.93s     Find the Any (First Match)
+    t =   177.08s     Check for interrupting elements affecting "Swipe to move" StaticText
+    t =   177.18s     Synthesize event
+    t =   177.96s     Wait for za.co.tvremote to idle
+    t =   178.73s Added attachment named '5_swipe'
+    t =   178.91s Tap "Swipe" Button
+    t =   178.91s     Wait for za.co.tvremote to idle
+    t =   178.92s     Find the "Swipe" Button
+    t =   179.02s     Check for interrupting elements affecting "Swipe" Button
+    t =   179.09s     Synthesize event
+    t =   179.41s     Wait for za.co.tvremote to idle
+    t =   179.42s Tap "Power" Button
+    t =   179.42s     Wait for za.co.tvremote to idle
+    t =   179.43s     Find the "Power" Button
+    t =   179.51s     Check for interrupting elements affecting "Power" Button
+    t =   179.57s     Synthesize event
+    t =   179.92s     Wait for za.co.tvremote to idle
+    t =   179.93s Waiting 8.0s for Any (First Match) to exist
+    t =   181.02s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   181.05s         Checking existence of `Any (First Match)`
+    t =   181.17s Tap "Power" Button
+    t =   181.17s     Wait for za.co.tvremote to idle
+    t =   181.17s     Find the "Power" Button
+    t =   181.26s     Check for interrupting elements affecting "Power" Button
+    t =   181.34s     Synthesize event
+    t =   181.68s     Wait for za.co.tvremote to idle
+    t =   181.69s Pressing Home button
+    t =   186.17s Open za.co.tvremote
+    t =   186.17s     Activate za.co.tvremote
+    t =   186.31s         Wait for za.co.tvremote to idle
+    t =   190.33s Terminate za.co.tvremote:9196
+    t =   191.42s Open za.co.tvremote
+    t =   191.42s     Launch za.co.tvremote
+2027-01-02 01:13:27.975 xcodebuild[4321:19325] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 01:13:27.976 xcodebuild[4321:19325] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   193.07s         Setting up automation session
+    t =   195.03s         Wait for za.co.tvremote to idle
+    t =   203.13s Added attachment named '6_restart'
+    t =   203.36s Waiting 60.0s for Any (First Match) to exist
+    t =   204.41s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   204.42s         Checking existence of `Any (First Match)`
+    t =   204.62s         Capturing element debug description
+    t =   205.37s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   205.37s         Checking existence of `Any (First Match)`
+    t =   205.78s         Capturing element debug description
+    t =   206.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   206.43s         Checking existence of `Any (First Match)`
+    t =   206.61s         Capturing element debug description
+    t =   207.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   207.37s         Checking existence of `Any (First Match)`
+    t =   207.51s         Capturing element debug description
+    t =   208.44s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   208.44s         Checking existence of `Any (First Match)`
+    t =   208.55s         Capturing element debug description
+    t =   209.38s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   209.38s         Checking existence of `Any (First Match)`
+    t =   209.49s         Capturing element debug description
+    t =   210.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   210.45s         Checking existence of `Any (First Match)`
+    t =   210.55s         Capturing element debug description
+    t =   211.42s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   211.42s         Checking existence of `Any (First Match)`
+    t =   211.70s Added attachment named '7_off'
+    t =   211.85s Find the "OK" Button
+    t =   211.97s Find the "Type" Button
+    t =   212.11s Find the WebView (First Match)
+    t =   212.14s Tear Down
+Test Case '-[UITests.RemoteUITests testWholeApp]' passed (212.724 seconds).
+Test Suite 'RemoteUITests' passed at 2027-01-02 01:13:49.199.
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.729) seconds
+Test Suite 'UITests.xctest' passed at 2027-01-02 01:13:49.200.
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.731) seconds
+Test Suite 'All tests' passed at 2027-01-02 01:13:49.202.
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.734) seconds
+2027-01-02 01:13:55.714 xcodebuild[4321:19325] [MT] IDETestOperationsObserverDebug: 253.834 elapsed -- Testing started completed.
+2027-01-02 01:13:55.714 xcodebuild[4321:19325] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 01:13:55.714 xcodebuild[4321:19325] [MT] IDETestOperationsObserverDebug: 253.834 sec, +253.834 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-TVRemote-2027.01.02_01-08-25-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

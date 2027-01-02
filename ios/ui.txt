@@ -1,0 +1,6 @@
+Test Case '-[UITests.RemoteUITests testWholeApp]' started.
+Test Case '-[UITests.RemoteUITests testWholeApp]' passed (212.724 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.729) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.731) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 212.724 (212.734) seconds
+** TEST SUCCEEDED **
