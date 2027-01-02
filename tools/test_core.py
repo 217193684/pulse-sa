@@ -3,6 +3,7 @@ import atexit, os, re, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); cp = sys.argv[1]; fails = 0
 def ok(c, name):
     global fails; fails += not c; print("PASS" if c else "FAIL", name, flush=True)
+    if not c: print("    app:", "".join(a.o[-4:]), "    tv:", tv.log()[-300:])
 class App:
     def __init__(s, st, mine="127.0.0.77"):
         s.p = subprocess.Popen([*(["java", "-cp", cp, "Try"] if os.path.isdir(cp) else [os.path.abspath(cp)]), mine, st], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); atexit.register(s.p.kill); s.o = []

@@ -191,7 +191,10 @@ def plain(port, h):
 if "adb" in KINDS: threading.Thread(target=plain, args=(5555, adbd), daemon=True).start()
 if "atv" in KINDS:
     threading.Thread(target=tls, args=(6467, False, pair), daemon=True).start(); threading.Thread(target=tls, args=(6466, True, remote), daemon=True).start()
-if "roku" in KINDS: threading.Thread(target=http.server.ThreadingHTTPServer(("0.0.0.0", 8060), RokuH).serve_forever, daemon=True).start()
+class RokuS(http.server.ThreadingHTTPServer):
+    def server_bind(self): # the usual one looks up this computer's name, which can take half a minute on a Mac
+        import socketserver; socketserver.TCPServer.server_bind(self); self.server_name = "fake"; self.server_port = 8060
+if "roku" in KINDS: threading.Thread(target=RokuS(("0.0.0.0", 8060), RokuH).serve_forever, daemon=True).start()
 if "webos" in KINDS: threading.Thread(target=lambda: asyncio.run(webos()), daemon=True).start()
 log("UP", *KINDS)
 while True: time.sleep(60)
