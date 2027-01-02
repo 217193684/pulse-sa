@@ -142,6 +142,53 @@ class RokuH(http.server.BaseHTTPRequestHandler):
     def do_POST(self): log("ROKU", self.path); self.out("")
     def log_message(self, *a): pass
 
+adbkeys = []
+def adbd(c):
+    import base64, struct
+    from cryptography.hazmat.primitives.asymmetric import padding, utils
+    def rd(n):
+        d = b""
+        while len(d) < n:
+            x = c.recv(n - len(d))
+            if not x: raise EOFError
+            d += x
+        return d
+    def rx():
+        cmd, a, b_, n, s, mg = struct.unpack("<6I", rd(24)); d = rd(n); assert sum(d) & 0xffffffff == s and cmd ^ 0xffffffff == mg
+        return struct.pack("<I", cmd).decode(), a, b_, d
+    def tx(cmd, a, b_, d=b""):
+        v = struct.unpack("<I", cmd.encode())[0]; c.sendall(struct.pack("<6I", v, a, b_, len(d), sum(d), v ^ 0xffffffff) + d)
+    assert rx()[0] == "CNXN"
+    while True:
+        tok = os.urandom(20); tx("AUTH", 1, 0, tok); cmd, a, _, d = rx(); assert cmd == "AUTH"
+        if a == 2:
+            good = False
+            for k in adbkeys:
+                try: k.verify(d, tok, padding.PKCS1v15(), utils.Prehashed(hashes.SHA1())); good = True
+                except Exception: pass
+            if good: log("SIGNED"); break
+        if a == 3:
+            r = base64.b64decode(d.split(b" ")[0]); w, inv = struct.unpack("<2I", r[:8]); n = int.from_bytes(r[8:264], "little"); rr = int.from_bytes(r[264:520], "little")
+            assert w == 64 and (n * inv + 1) % 2**32 == 0 and rr == pow(2, 4096, n) and struct.unpack("<I", r[520:])[0] == 65537
+            adbkeys.append(rsa.RSAPublicNumbers(65537, n).public_key()); log("ADB KEY OK"); time.sleep(1); break
+    tx("CNXN", 0x01000000, 4096, b"device::\0"); cmd, loc, _, d = rx(); assert (cmd, d) == ("OPEN", b"shell:\0"); tx("OKAY", 9, loc)
+    app = "com.home"
+    while True:
+        cmd, a, b_, d = rx()
+        if cmd != "WRTE": continue
+        t = d.decode().strip(); log("SH", t); tx("OKAY", 9, loc)
+        if t.startswith("monkey"): app = t.split()[2]
+        tx("WRTE", 9, loc, (t + "\r\n").encode())
+        if "TVR_APP" in t: tx("WRTE", 9, loc, f"TVR_APP mCurrentFocus=Window{{1 u0 {app}/{app}.Main}}\r\n".encode())
+def plain(port, h):
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen(20)
+    def one(c):
+        try: h(c)
+        except (EOFError, OSError): pass
+        except Exception as e: log("adb", repr(e))
+        finally: c.close()
+    while True: threading.Thread(target=one, args=(s.accept()[0],), daemon=True).start()
+if "adb" in KINDS: threading.Thread(target=plain, args=(5555, adbd), daemon=True).start()
 if "atv" in KINDS:
     threading.Thread(target=tls, args=(6467, False, pair), daemon=True).start(); threading.Thread(target=tls, args=(6466, True, remote), daemon=True).start()
 if "roku" in KINDS: threading.Thread(target=http.server.ThreadingHTTPServer(("0.0.0.0", 8060), RokuH).serve_forever, daemon=True).start()

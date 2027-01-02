@@ -1,11 +1,11 @@
-"""Checks the remote's engine against the pretend TV. usage: test_core.py CLASSES_DIR"""
+"""Checks the remote's engine against the pretend TV. usage: test_core.py CLASSES_DIR (Android) or PROGRAM (iPhone)"""
 import atexit, os, re, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); cp = sys.argv[1]; fails = 0
 def ok(c, name):
     global fails; fails += not c; print("PASS" if c else "FAIL", name, flush=True)
 class App:
     def __init__(s, st, mine="127.0.0.77"):
-        s.p = subprocess.Popen(["java", "-cp", cp, "Try", mine, st], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); atexit.register(s.p.kill); s.o = []
+        s.p = subprocess.Popen([*(["java", "-cp", cp, "Try"] if os.path.isdir(cp) else [os.path.abspath(cp)]), mine, st], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); atexit.register(s.p.kill); s.o = []
         threading.Thread(target=lambda: [s.o.append(l) for l in s.p.stdout], daemon=True).start()
     def do(s, *c):
         for x in c: s.p.stdin.write(x + "\n")
@@ -67,5 +67,10 @@ clean("/tmp/r.st"); tv = TV("roku"); a = App("/tmp/r.st"); a.do("scan"); ok(a.se
 a.do("open 127.0.0.1 roku R"); ok(a.see('"s":"ready"') and a.see('"id":"12"'), "Roku: connects"); a.do("key OK", "text a b&", "launch 837", "key GUIDE"); tv.see("launch/837"); l = tv.log()
 ok(all(x in l for x in ["/keypress/Select", "Lit_a", "Lit_%20", "Lit_%26"]), "Roku: buttons and typing"); ok(a.see("doesn't have that button"), "Roku: says when a button is missing")
 a.do("quit"); tv.p.kill(); tv.p.wait()
+clean("/tmp/d.st"); tv = TV("adb"); a = App("/tmp/d.st"); a.do("scan"); ok(a.see('"type":"adb"'), "plain Android: found")
+a.do("open 127.0.0.1 adb D"); ok(a.see('"allow"'), "plain Android: asks to allow"); ok(a.see('"s":"ready"'), "plain Android: key accepted, connects")
+a.do("key UP", "key OK 1", "text it's ok", "launch com.netflix.ninja", "app"); ok(a.see('"id":"com.netflix.ninja"'), "plain Android: names the app"); l = tv.log()
+ok(all(x in l for x in ["SH input keyevent 19", "--longpress 23", "SH input text 'it'\\''s%sok'", "monkey -p com.netflix.ninja"]), "plain Android: buttons and typing")
+n = len(a.o); a.do("sleep", "wake"); ok(a.see('"s":"ready"', frm=n) and "SIGNED" in tv.log() and not any('"allow"' in x for x in a.o[n:]), "plain Android: remembered"); a.do("quit"); tv.p.kill(); tv.p.wait()
 a = App("/tmp/r2.st", "127.0.0.77"); a.do("ip 127.0.0.9"); ok(a.see("Nothing answered", 30), "wrong address explains itself"); a.do("quit")
 print("FAILED:" if fails else "ALL PASSED", fails or ""); sys.exit(fails > 0)

@@ -2,6 +2,7 @@ name: TV Remote APK
 on:
   push:
     branches: [tvremote]
+    paths-ignore: ["ios/**", ".github/workflows/tvremote-ios.yml", README.md]
   workflow_dispatch:
 permissions:
   contents: read

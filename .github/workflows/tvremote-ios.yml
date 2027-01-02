@@ -1,0 +1,76 @@
+name: TV Remote iPhone
+on:
+  push:
+    branches: [tvremote]
+    paths: ["ios/**", "app/src/main/assets/**", "tools/**", ".github/workflows/tvremote-ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: tvremote-ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Engine tests
+        run: |
+          mkdir -p out/ios /tmp/shots; xcodebuild -version | tee out/ios/build.txt
+          swiftc -swift-version 5 -O ios/Core/*.swift ios/CLI/main.swift -o /tmp/try 2>&1 | tee -a out/ios/build.txt
+          test -x /tmp/try
+          pip install -q androidtvremote2 pyOpenSSL cryptography websockets
+          set -o pipefail
+          python tools/test_core.py /tmp/try 2>/dev/null | tee out/ios/core.txt
+      - name: Build for iPhone
+        if: always()
+        run: |
+          set -o pipefail
+          which xcodegen || brew install -q xcodegen
+          cd ios && xcodegen generate -q
+          xcodebuild -project TVRemote.xcodeproj -scheme TVRemote -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build 2>&1 | tee /tmp/dev.log | grep -E "error|warning: |BUILD" | tee -a ../out/ios/build.txt
+          mkdir -p /tmp/ipa/Payload && cp -r /tmp/dd/Build/Products/Release-iphoneos/TVRemote.app /tmp/ipa/Payload/
+          (cd /tmp/ipa && zip -qry "$GITHUB_WORKSPACE/out/ios/TVRemote.ipa" Payload)
+      - name: Use the app on a simulated iPhone
+        if: always()
+        run: |
+          set -o pipefail
+          cd ios
+          : > /tmp/ui_tv.log; python ../tools/fake_tv.py /tmp/ui_tv.log atv & TV=$!
+          (while [ ! -f /tmp/kill_tv ]; do sleep 1; done; kill $TV) &
+          ID=$(xcrun simctl list devices available -j | python -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus $ID -b > /dev/null
+          xcodebuild test -project TVRemote.xcodeproj -scheme TVRemote -configuration Debug -destination "id=$ID" -derivedDataPath /tmp/dd 2>&1 | tee /tmp/ui.log | grep -E "error:|Test Case|Executed|\*\* TEST" | tee ../out/ios/ui.txt
+      - name: Collect
+        if: always()
+        run: |
+          cp /tmp/shots/*.png /tmp/ui_tv.log out/ios/ 2>/dev/null || true
+          tail -c 60000 /tmp/ui.log > out/ios/ui_full.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios, path: out }
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ios, path: got }
+      - name: Publish
+        if: needs.build.result == 'success'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete tvremote-ios-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create tvremote-ios-latest got/ios/TVRemote.ipa --target "${{ github.sha }}" --latest=false \
+            --title "TV Remote for iPhone (build ${{ github.run_number }})" --notes "Install TVRemote.ipa with Sideloadly and a free Apple ID. It needs a refresh every 7 days, which Sideloadly can do by itself."
+      - name: Save results
+        run: |
+          mv got /tmp/got
+          echo "build=${{ needs.build.result }} run=${{ github.run_number }} sha=${{ github.sha }}" > /tmp/got/status.txt
+          git config user.name "tvremote-bot"; git config user.email "tvremote-bot@users.noreply.github.com"
+          git checkout -q --orphan tvremote-ios-log; git rm -rfq .; cp -r /tmp/got/* .
+          git add -A; git commit -qm "results ${{ github.run_number }}"; git push -qf origin tvremote-ios-log

@@ -4,7 +4,7 @@
 <title>TV Remote</title>
 <style>
 :root{--body:#0d1b20;--key:#183039;--key2:#21404b;--line:#2b4c58;--ink:#e3eff0;--soft:#93aeb5;--lamp:#f4bf4f;--lampink:#2a1d02;--red:#e5645a;--green:#54b689;--blue:#5a93e0}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;overflow:hidden;background:var(--body);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:none}
 button:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
@@ -232,7 +232,7 @@ $("#go").onclick=()=>{$("#go").disabled=true;go("code",$("#code").value)};
 $("#retry").onclick=()=>{$("#note").classList.remove("on");go("wake")};
 $("#who").onclick=()=>ask($("#name").textContent,"Connect this remote to a different TV?","Choose another TV",find);
 function pick(d){
-  if(d.type=="vidaa")ask("This TV runs VIDAA","VIDAA only accepts its maker's own free remote app. It works like this one, over Wi‑Fi.","Get the VIDAA app",()=>go("web","https://play.google.com/store/search?q=VIDAA&c=apps"));
+  if(d.type=="vidaa")ask("This TV runs VIDAA","VIDAA only accepts its maker's own free remote app. It works like this one, over Wi‑Fi.","Get the VIDAA app",()=>go("web",window.IOS?"https://apps.apple.com/app/vidaa/id1526408639":"https://play.google.com/store/search?q=VIDAA&c=apps"));
   else if(d.type=="other")ask("This one isn't recognised",d.name+" at "+d.ip+" doesn't offer a remote connection this app knows. If it is your TV, copy these details and send them to Claude.","Copy details",()=>{go("copy","TV Remote: "+d.name+" "+d.ip+" "+d.info);toast("Copied")});
   else go("open",d.ip,d.type,d.name)}
 function pairing(t,p,code){show("pair");$("#pt").textContent=t;$("#pp").textContent=p;for(const i of["#code","#bad","#go"])$(i).style.display=code?"":"none";$("#code").value="";$("#bad").textContent="";$("#go").disabled=true;if(code){$("#code").focus();go("kb")}}
@@ -244,12 +244,12 @@ window.onTv=m=>{
     const rank=d=>["atv","webos","roku","adb","vidaa","other"].indexOf(d.type);b.rank=rank(m);const after=[...$("#list").children].find(x=>x.rank>b.rank);$("#list").insertBefore(b,after||null);$("#ft").textContent="Tap your TV"}
   else if(m.t=="scan"){$("#look").classList.toggle("on",m.on);if(!m.on){$("#again").style.display="";const n=Object.keys(devs).length;
     if(m.why=="nowifi"){$("#ft").textContent="This phone isn't on Wi‑Fi";$("#fp").textContent="Connect to the same Wi‑Fi as the TV, then search again."}
-    else if(!n){$("#ft").textContent="No TV found";$("#fp").textContent="Check that the TV is on and on this Wi‑Fi, not a guest network. If this phone uses a VPN, switch it off and search again."}
+    else if(!n){$("#ft").textContent="No TV found";$("#fp").textContent="Check that the TV is on and on this Wi‑Fi, not a guest network. If this phone uses a VPN, switch it off and search again."+(window.IOS?" On iPhone, also check Settings, Privacy & Security, Local Network: TV Remote must be on.":"")}
     else $("#fp").textContent="Not in the list? Switch the TV on and search again."}}
   else if(m.t=="state"){
     if(m.type&&m.type!=type){type=m.type;apps()}if(m.name)$("#name").textContent=m.name;
     if(m.s=="connecting"){status("wait","Connecting");if($("#find").classList.contains("on"))show("remote");$("#note").classList.remove("on")}
-    else if(m.s=="code"){status("wait","Waiting for the code");pairing("Type the code on your TV","The TV is showing 6 letters and numbers. You only do this once.",true)}
+    else if(m.s=="code"){status("wait","Waiting for the code");pairing("Type the code on your TV","The TV is showing 6 letters and numbers. You only do this once."+(window.IOS?" Tap the box to type.":""),true)}
     else if(m.s=="allow"){status("wait","Waiting for the TV");pairing("Say yes on the TV","The TV is asking if this phone may connect. Choose Allow or Yes, using the buttons on the TV itself or a USB mouse if the old remote is gone.",false)}
     else if(m.s=="ready"){saved=true;now="";status("good","Connected");$("#note").classList.remove("on");if(!$("#remote").classList.contains("on"))show("remote");$("#vol").textContent="Volume"}
     else if(m.s=="failed"){$("#look").classList.remove("on");status("bad","Not connected");

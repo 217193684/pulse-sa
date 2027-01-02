@@ -3,3 +3,5 @@ build/
 local.properties
 *.class
 __pycache__/
+ios/*.xcodeproj
+ios/App/Info.plist
